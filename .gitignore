@@ -1,0 +1,35 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+assets/fonts/*.zip
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dependencies and generated output (apply when a stack is approved)
+node_modules/
+dist/
+build/
+.next/
+coverage/
+playwright-report/
+test-results/
+
+# Temporary local workspace used for MagicPath archive uploads
+.magicpath-staging/
+.magicpath-edit/
+.magicpath-edit2/
+.magicpath-libfix/
+.magicpath-libfix2/
+component.tgz
+component-fix.tgz
+component-fix2.tgz
+component-fix3.tgz
+character-lib-fix.tgz
+character-lib-fix2.tgz

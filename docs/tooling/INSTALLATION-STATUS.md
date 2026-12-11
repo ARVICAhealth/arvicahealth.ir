@@ -1,0 +1,14 @@
+# Tool installation and connection status
+
+Updated 2026-12-12 from checks in this task.
+
+| Capability | Evidence | Current status |
+|---|---|---|
+| ARVICA design skills | Orchestrator, brand guardian, design QA, localization, motion design, UI UX Pro Max and ImageGen workflows were available and used for the homepage. | Available in host; not installed into the application. |
+| Image generation | Native ImageGen produced original homepage artwork and the conversion-banner teaser, referencing local character assets. | Used; optimized generated artwork is local. |
+| Local browser | `mcp__cua_repl` inspected the live site at desktop and its earlier character movement; generated captures rechecked desktop/tablet/mobile after ambient color and motion updates. | Available; live browser QA of the latest section-entry animations remains pending. |
+| MagicPath | Existing project `482134546494664704` read-only lookup returned `EXTERNAL_AGENT_API_QUOTA_EXCEEDED`; account quota showed 50/50. | Blocked until quota restoration; no paid upgrade attempted. |
+| GitHub connector | Tools appear in host catalog; this task did not verify repository write access. | Not used. |
+| Local checks | `npm run lint`, `npm test`, `npm run build`, and `npm run capture:visual` ran after the section motion and color updates. | All passed. |
+
+No paid calls, external sharing, deployment, or publication were performed.
