@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { resolve, sep, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { normalizeRoute, renderPage } from "./site-pages.mjs";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const serveDist = process.argv.includes("--dist");
@@ -44,7 +45,24 @@ const server = createServer(async (request, response) => {
   }
 
   const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-  const filePath = resolve(siteRoot, relative);
+  if (!serveDist && normalizeRoute(pathname)) {
+    try {
+      const rendered = await renderPage(pathname, repoRoot);
+      response.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Cache-Control": "no-cache",
+      });
+      response.end(request.method === "HEAD" ? undefined : rendered);
+    } catch (error) {
+      console.error(`Unable to render ${pathname}:`, error);
+      response.writeHead(500).end("Unable to render page");
+    }
+    return;
+  }
+  let filePath = resolve(siteRoot, relative);
+  if (serveDist && pathname !== "/" && (pathname.endsWith("/") || !extname(pathname))) filePath = resolve(filePath, "index.html");
   if (filePath !== siteRoot && !filePath.startsWith(siteRoot + sep)) {
     response.writeHead(403).end("Forbidden");
     return;

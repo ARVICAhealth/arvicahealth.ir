@@ -7,6 +7,7 @@ const menuToggle = document.querySelector(".menu-toggle");
 const mainNav = document.querySelector(".main-nav");
 const themeToggle = document.querySelector(".theme-toggle");
 const themeColor = document.querySelector('meta[name="theme-color"]');
+document.body.classList.toggle("solutions-page", Boolean(document.querySelector(".solutions-atlas-hero")));
 let lastInvoker = null;
 let dialogState = null;
 
@@ -260,6 +261,30 @@ document.addEventListener("keydown", (event) => {
 window.matchMedia("(min-width: 761px)").addEventListener("change", () => setMenuOpen(false));
 
 document.addEventListener("click", (event) => {
+  const contextChoice = event.target.closest("[data-solution-context]");
+  if (contextChoice) {
+    const section = contextChoice.closest(".solutions-context-map");
+    if (section) {
+      const contextDetails = {
+        visitor: { title: "مراجعه‌کننده", copy: "چه اطلاعاتی برای مراجعه‌کنندگان روشن و قابل‌دسترس باشد؟ با این پرسش می‌توان نیازهای اطلاعاتی را بهتر شناخت.", index: "۰۱" },
+        team: { title: "تیم و پذیرش", copy: "کدام پرسش‌ها و نیازها در کار روزانه تیم و پذیرش تکرار می‌شوند؟ این موضوع می‌تواند نقطه شروع بررسی باشد.", index: "۰۲" },
+        management: { title: "مدیریت", copy: "چه نیازهایی برای مرور و اولویت‌بندی در گفت‌وگو مطرح‌اند؟ پاسخ به این پرسش به شناخت زمینه هر مجموعه کمک می‌کند.", index: "۰۳" },
+        organizations: { title: "همکاری بین مجموعه‌ای", copy: "کدام زمینه‌های سازمانی و ارتباط‌های کاری باید در گفت‌وگو بررسی شوند؟ تناسب هر مسیر نیازمند بررسی جداگانه است.", index: "۰۴" },
+      };
+      const detail = contextDetails[contextChoice.dataset.solutionContext];
+      if (detail) {
+        section.querySelectorAll("[data-solution-context]").forEach((choice) => {
+          const active = choice === contextChoice;
+          choice.setAttribute("aria-pressed", String(active));
+          choice.classList.toggle("is-active", active);
+        });
+        section.querySelector("[data-solution-title]").textContent = detail.title;
+        section.querySelector("[data-solution-copy]").textContent = detail.copy;
+        section.querySelector(".solutions-detail-index").textContent = detail.index;
+      }
+    }
+    return;
+  }
   const requestButton = event.target.closest("[data-open-request]");
   if (requestButton) {
     requestDialog(requestButton.dataset.openRequest, requestButton);
@@ -350,9 +375,15 @@ const motionPreference = window.matchMedia("(prefers-reduced-motion: no-preferen
 if (motionPreference.matches && "IntersectionObserver" in window) {
   const motionTargets = [
     ".topbar",
-    ".hero-art", ".hero-copy",
+    ".hero-copy",
     "#products .section-heading", "#products .product-card", "#products .product-art img",
+    "#products-preview .section-heading", "#products-preview .product-card", "#products-preview .product-art img",
     "#solutions .section-heading", "#solutions .solution-tile",
+    "#solutions-preview .section-heading", "#solutions-preview .solution-tile",
+    "#home-how .section-heading", "#home-how .workflow-art", "#home-how .home-role-step",
+    "#home-principles .home-principle",
+    "#contact-preview",
+    "#home-faq .home-faq-item",
     "#how .workflow-art", "#how .workflow-copy", "#how .workflow-mobile",
     "#why .section-heading", "#why .reason-tile",
     "#contact", "#contact .conversion-art img", "#contact .conversion-copy",
@@ -361,7 +392,7 @@ if (motionPreference.matches && "IntersectionObserver" in window) {
   const motionObserver = new IntersectionObserver((entries, observer) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      const className = entry.target.matches(".hero-art, .product-art img, .conversion-art img")
+      const className = entry.target.matches(".product-art img, .conversion-art img")
         ? "motion-awake"
         : "motion-entered";
       entry.target.classList.add(className);
