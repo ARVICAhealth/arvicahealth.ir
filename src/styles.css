@@ -26,6 +26,9 @@
   --ambient-blue: rgb(91 152 242 / 9%);
   --ambient-teal: rgb(49 172 153 / 8%);
   --ambient-coral: rgb(238 150 132 / 7%);
+  --glow-one: rgb(211 207 255 / 30%);
+  --glow-two: rgb(222 228 255 / 25%);
+  --glow-three: rgb(146 226 209 / 18%);
   --content: 1320px;
   font-family: "Vazirmatn", Tahoma, sans-serif;
   font-synthesis: none;
@@ -196,10 +199,11 @@ svg { display: block; }
 .section-heading h2, .workflow-copy h2 { margin: 0; color: var(--ink-strong); font-size: clamp(30px, 3vw, 42px); font-weight: 800; line-height: 1.5; letter-spacing: -.025em; }
 .section-heading > p { margin: 8px auto 0; color: var(--muted); font-size: 15px; line-height: 1.9; }
 .products-section {
+  position: relative;
+  isolation: isolate;
   padding-top: 44px;
-  background: radial-gradient(ellipse at 93% 12%, var(--ambient-blue), transparent 48%), radial-gradient(ellipse at 8% 88%, var(--ambient-violet), transparent 46%);
-  border-radius: 34px;
 }
+.products-section::before { position: absolute; z-index: -1; inset-block: -5% 0; inset-inline: -4%; border-radius: 50%; content: ""; background: radial-gradient(ellipse at 91% 24%, var(--ambient-blue), transparent 53%), radial-gradient(ellipse at 8% 87%, var(--ambient-violet), transparent 51%); pointer-events: none; }
 .product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; direction: rtl; }
 .product-card {
   display: grid;
@@ -281,10 +285,11 @@ svg { display: block; }
 .text-action:hover .icon { transform: translateX(-4px); }
 
 .solutions-section {
+  position: relative;
+  isolation: isolate;
   padding-top: 76px;
-  background: radial-gradient(ellipse at 8% 55%, var(--ambient-teal), transparent 44%), radial-gradient(ellipse at 92% 12%, var(--ambient-violet), transparent 46%);
-  border-radius: 34px;
 }
+.solutions-section::before { position: absolute; z-index: -1; inset-block: -4% 0; inset-inline: -4%; border-radius: 50%; content: ""; background: radial-gradient(ellipse at 8% 52%, var(--ambient-teal), transparent 48%), radial-gradient(ellipse at 92% 12%, var(--ambient-violet), transparent 52%); pointer-events: none; }
 .solution-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .solution-tile {
   display: flex;
@@ -310,9 +315,10 @@ svg { display: block; }
   gap: clamp(36px, 6vw, 88px);
   padding-block: 83px 82px;
   direction: ltr;
-  background: radial-gradient(ellipse at 16% 45%, var(--ambient-blue), transparent 43%), radial-gradient(ellipse at 82% 25%, var(--ambient-teal), transparent 43%);
-  border-radius: 34px;
+  position: relative;
+  isolation: isolate;
 }
+.workflow-section::before { position: absolute; z-index: -1; inset-block: 0; inset-inline: -5%; border-radius: 50%; content: ""; background: radial-gradient(ellipse at 16% 45%, var(--ambient-blue), transparent 48%), radial-gradient(ellipse at 82% 25%, var(--ambient-teal), transparent 48%); pointer-events: none; }
 .workflow-art { position: relative; min-width: 0; min-height: 400px; display: grid; align-items: center; isolation: isolate; }
 .workflow-art::before { position: absolute; z-index: -1; inset: 6% 4% 13%; border-radius: 50%; content: ""; background: radial-gradient(ellipse, #eeeaff 0%, rgb(242 240 255 / 64%) 46%, transparent 74%); }
 .laptop-scene { position: relative; width: min(100%, 590px); margin-inline: auto; transform: perspective(1000px) rotateY(4deg) rotateX(1deg); }
@@ -364,10 +370,11 @@ svg { display: block; }
 .workflow-mobile { display: none; }
 
 .reasons-section {
+  position: relative;
+  isolation: isolate;
   padding-top: 61px;
-  background: radial-gradient(ellipse at 88% 12%, var(--ambient-coral), transparent 42%), radial-gradient(ellipse at 10% 85%, var(--ambient-violet), transparent 44%);
-  border-radius: 34px;
 }
+.reasons-section::before { position: absolute; z-index: -1; inset-block: -2% 0; inset-inline: -4%; border-radius: 50%; content: ""; background: radial-gradient(ellipse at 88% 12%, var(--ambient-coral), transparent 46%), radial-gradient(ellipse at 10% 85%, var(--ambient-violet), transparent 49%); pointer-events: none; }
 .reason-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .reason-tile { display: flex; min-height: 194px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; border: 1px solid #ebe8f4; border-radius: 23px; background: rgb(255 255 255 / 70%); text-align: center; }
 .reason-icon { display: grid; width: 54px; height: 54px; place-items: center; border-radius: 18px; background: #f1eeff; color: #8068df; }

@@ -102,12 +102,13 @@ try {
       await command("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
       await command("Page.navigate", { url: baseUrl }, sessionId);
       const pageOrigin = new URL(baseUrl).origin;
+      let pageReady = false;
       for (let attempt = 0; attempt < 100; attempt += 1) {
-        let ready = false;
-        try { ready = await evaluate(`document.readyState === 'complete' && location.origin === ${JSON.stringify(pageOrigin)}`, sessionId); } catch {}
-        if (ready) break;
+        try { pageReady = await evaluate(`document.readyState === 'complete' && location.origin === ${JSON.stringify(pageOrigin)}`, sessionId); } catch {}
+        if (pageReady) break;
         await delay(100);
       }
+      if (!pageReady) throw new Error(`Preview at ${baseUrl} did not load at ${width}px.`);
       const assetsReady = await evaluate("(async()=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,0);await document.fonts.ready;const images=[...document.images];for(const image of images)image.loading='eager';await Promise.all(images.map(image=>image.decode().catch(()=>{})));await new Promise(requestAnimationFrame);return images.every(image=>image.complete&&image.naturalWidth>0)})()", sessionId);
       if (!assetsReady) throw new Error(`Page assets did not finish loading at ${width}px.`);
       const metrics = await evaluate(`(()=>{const d=document.documentElement,b=document.body,hero=document.querySelector('.hero-art img');return {width:innerWidth,clientWidth:d.clientWidth,scrollWidth:d.scrollWidth,bodyScrollWidth:b.scrollWidth,theme:d.dataset.theme||'light',lang:d.lang,dir:d.dir,brokenImages:[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.getAttribute('src')),vazirmatn:document.fonts.check('500 16px Vazirmatn'),heroImageVisible:!!hero&&getComputedStyle(hero).visibility!=='hidden'&&Number(getComputedStyle(hero).opacity)>0,mobileDiagram:getComputedStyle(document.querySelector('.workflow-mobile')).display}})()`, sessionId);
