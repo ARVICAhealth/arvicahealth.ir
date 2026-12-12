@@ -22,8 +22,22 @@ export function initAmbientScientificBackground() {
   const layer = document.querySelector(".ambient-science");
   if (!layer) return;
 
-  const icons = ambientSymbols.map((symbol, index) => {
+  const visibleItems = ambientSymbols.flatMap((symbol, index) => {
     const [top, left, size, motion] = placements[index];
+    const innerLeft = left < 50 ? left + 13 : left - 13;
+    return [
+      { symbol, top, left, size, motion },
+      {
+        symbol: ambientSymbols[(index + 11) % ambientSymbols.length],
+        top: Math.min(top + 1.35, 98),
+        left: innerLeft,
+        size: Math.round(size * 0.88),
+        motion: ["orbit", "float", "figure-eight", "diagonal", "drift"][index % 5],
+      },
+    ];
+  });
+
+  const icons = visibleItems.map(({ symbol, top, left, size, motion }, index) => {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.classList.add("ambient-icon", `ambient-motion-${motion}`);
     svg.setAttribute("viewBox", "0 0 24 24");
@@ -32,9 +46,9 @@ export function initAmbientScientificBackground() {
     svg.style.left = `${left}%`;
     svg.style.width = `${size}px`;
     svg.style.height = `${size}px`;
-    svg.style.animationDuration = `${28 + (index * 13 % 29)}s`;
-    svg.style.animationDelay = `${-(index * 7 % 31)}s`;
-    svg.style.setProperty("--ambient-tilt", `${index % 2 ? 6 : -6}deg`);
+    svg.style.animationDuration = `${9 + (index * 7 % 12)}s`;
+    svg.style.animationDelay = `${-(index * 5 % 19)}s`;
+    svg.style.setProperty("--ambient-tilt", `${index % 2 ? 10 : -10}deg`);
 
     const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
     use.setAttribute("href", `#${symbol}`);
