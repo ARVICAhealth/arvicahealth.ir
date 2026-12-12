@@ -126,7 +126,7 @@ svg { display: block; }
 .main-nav a:hover::after, .main-nav a:focus-visible::after { inset-inline: 0; }
 .top-cta { justify-self: end; }
 .menu-toggle { display: none; }
-.theme-toggle { display: grid; width: 46px; height: 46px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); color: var(--ink-strong); cursor: pointer; transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+.theme-toggle { display: grid; width: 46px; height: 46px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink-strong); cursor: pointer; transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
 .theme-toggle:hover { transform: translateY(-2px); background: var(--violet-soft); }
 .theme-toggle .icon { width: 21px; height: 21px; }
 .theme-toggle:focus-visible { outline-offset: 4px; }
@@ -522,7 +522,7 @@ svg { display: block; }
   .brand-mark { width: 32px; height: 32px; }
   .brand-word b { font-size: 18px; }
   .brand-word small { margin-top: 3px; font-size: 8px; }
-  .theme-toggle { grid-column: 2; grid-row: 1; width: 42px; height: 42px; border-radius: 14px; }
+  .theme-toggle { grid-column: 2; grid-row: 1; width: 42px; height: 42px; border-radius: 50%; }
   .menu-toggle { display: grid; grid-column: 3; grid-row: 1; width: 46px; height: 46px; place-items: center; justify-self: end; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); color: var(--ink-strong); cursor: pointer; }
   .menu-toggle .icon { width: 22px; height: 22px; }
   .top-cta { display: none; }
