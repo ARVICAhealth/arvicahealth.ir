@@ -1,3 +1,5 @@
+import { initAmbientScientificBackground } from "./ambient-scientific-background.js";
+
 const dialog = document.querySelector(".app-dialog");
 const dialogContent = dialog.querySelector(".dialog-content");
 const dialogClose = dialog.querySelector(".dialog-close");
@@ -23,6 +25,7 @@ function setTheme(theme, persist = false) {
 }
 
 setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+initAmbientScientificBackground();
 themeToggle.addEventListener("click", () => {
   setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
 });

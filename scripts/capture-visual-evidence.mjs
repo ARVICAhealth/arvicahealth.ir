@@ -36,7 +36,7 @@ let messageId = 0;
 const pending = new Map();
 const delay = (ms) => new Promise((done) => setTimeout(done, ms));
 
-function command(method, params = {}, sessionId) {
+function command(method, params = {}, sessionId, timeoutMs = 15000) {
   const id = ++messageId;
   const message = { id, method, params };
   if (sessionId) message.sessionId = sessionId;
@@ -44,7 +44,7 @@ function command(method, params = {}, sessionId) {
     const timeout = setTimeout(() => {
       pending.delete(id);
       rejectCommand(new Error(`Timed out waiting for ${method}`));
-    }, 15000);
+    }, timeoutMs);
     pending.set(id, { resolve: resolveCommand, reject: rejectCommand, timeout });
     socket.send(JSON.stringify(message));
   });
@@ -109,23 +109,38 @@ try {
         await delay(100);
       }
       if (!pageReady) throw new Error(`Preview at ${baseUrl} did not load at ${width}px.`);
+      const initialTheme = await evaluate("document.documentElement.dataset.theme || 'light'", sessionId);
+      if (initialTheme !== "light") {
+        await evaluate("document.querySelector('.theme-toggle').click()", sessionId);
+        await delay(600);
+      }
       const assetsReady = await evaluate("(async()=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,0);await document.fonts.ready;const images=[...document.images];for(const image of images)image.loading='eager';await Promise.all(images.map(image=>image.decode().catch(()=>{})));await new Promise(requestAnimationFrame);return images.every(image=>image.complete&&image.naturalWidth>0)})()", sessionId);
       if (!assetsReady) throw new Error(`Page assets did not finish loading at ${width}px.`);
-      const metrics = await evaluate(`(()=>{const d=document.documentElement,b=document.body,hero=document.querySelector('.hero-art img');return {width:innerWidth,clientWidth:d.clientWidth,scrollWidth:d.scrollWidth,bodyScrollWidth:b.scrollWidth,theme:d.dataset.theme||'light',lang:d.lang,dir:d.dir,brokenImages:[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.getAttribute('src')),vazirmatn:document.fonts.check('500 16px Vazirmatn'),heroImageVisible:!!hero&&getComputedStyle(hero).visibility!=='hidden'&&Number(getComputedStyle(hero).opacity)>0,mobileDiagram:getComputedStyle(document.querySelector('.workflow-mobile')).display}})()`, sessionId);
+      const metrics = await evaluate(`(()=>{const d=document.documentElement,b=document.body,hero=document.querySelector('.hero-art img'),icons=[...document.querySelectorAll('.ambient-icon')];return {width:innerWidth,clientWidth:d.clientWidth,scrollWidth:d.scrollWidth,bodyScrollWidth:b.scrollWidth,theme:d.dataset.theme||'light',lang:d.lang,dir:d.dir,brokenImages:[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.getAttribute('src')),vazirmatn:document.fonts.check('500 16px Vazirmatn'),heroImageVisible:!!hero&&getComputedStyle(hero).visibility!=='hidden'&&Number(getComputedStyle(hero).opacity)>0,mobileDiagram:getComputedStyle(document.querySelector('.workflow-mobile')).display,ambientIcons:icons.length,ambientReducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,ambientAnimations:icons.length?getComputedStyle(icons[0]).animationName:'missing',ambientActive:icons.filter(i=>i.classList.contains('is-moving')).length}})()`, sessionId);
+      if (metrics.ambientIcons !== 30) throw new Error(`Expected 30 background icons at ${width}px.`);
+      if (metrics.ambientReducedMotion && (metrics.ambientAnimations !== "none" || metrics.ambientActive !== 0)) throw new Error(`Reduced motion was not static at ${width}px.`);
       responsiveResults.push(metrics);
       if ([390, 768, 1440].includes(width)) {
         const layout = await command("Page.getLayoutMetrics", {}, sessionId);
         const pageSize = layout.cssContentSize || layout.contentSize;
-        const captured = await command("Page.captureScreenshot", {
+        const captureOptions = {
           format: "png",
           fromSurface: true,
           captureBeyondViewport: true,
           clip: { x: 0, y: 0, width, height: Math.ceil(pageSize.height), scale: 1 },
-        }, sessionId);
-        const file = join(screenshotDir, `homepage-${width}.png`);
-        await mkdir(dirname(file), { recursive: true });
-        await writeFile(file, Buffer.from(captured.data, "base64"));
-        console.log(`${file} (${width}×${Math.ceil(pageSize.height)} CSS px)`);
+        };
+        const saveScreenshot = async (file) => {
+          const captured = await command("Page.captureScreenshot", captureOptions, sessionId, 45000);
+          await mkdir(dirname(file), { recursive: true });
+          await writeFile(file, Buffer.from(captured.data, "base64"));
+          console.log(`${file} (${width}×${Math.ceil(pageSize.height)} CSS px)`);
+        };
+        await saveScreenshot(join(screenshotDir, `homepage-${width}.png`));
+        await evaluate("document.querySelector('.theme-toggle').click()", sessionId);
+        await delay(600);
+        const darkTheme = await evaluate("document.documentElement.dataset.theme === 'dark'", sessionId);
+        if (!darkTheme) throw new Error(`Dark theme did not activate at ${width}px.`);
+        await saveScreenshot(join(screenshotDir, `homepage-${width}-dark.png`));
       }
     } finally {
       await command("Target.closeTarget", { targetId: target.targetId });
@@ -143,6 +158,6 @@ try {
   try { socket?.close(); } catch {}
   const tempRoot = resolve(tmpdir()) + sep;
   if (isAbsolute(profileDir) && profileDir.startsWith(tempRoot) && profileDir.split(sep).at(-1).startsWith("arvica-ir-cdp-")) {
-    await rm(profileDir, { recursive: true, force: true });
+    await rm(profileDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 500 });
   }
 }

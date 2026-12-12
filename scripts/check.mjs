@@ -7,6 +7,7 @@ const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const html = await readFile(resolve(root, "index.html"), "utf8");
 const css = await readFile(resolve(root, "src/styles.css"), "utf8");
 const js = await readFile(resolve(root, "src/app.js"), "utf8");
+const ambient = await readFile(resolve(root, "src/ambient-scientific-background.js"), "utf8");
 
 assert.match(html, /<html lang="fa" dir="rtl">/);
 assert.match(html, /سلامت هوشمند آرویکا/);
@@ -25,6 +26,11 @@ assert.match(js, /showModal\(\)/);
 assert.match(js, /localStorage\.setItem\("arvica-theme"/);
 assert.match(js, /aria-live/);
 assert.match(js, /بدون اتصال زنده/);
+assert.match(html, /class="ambient-science" aria-hidden="true"/);
+assert.equal([...ambient.split("];", 1)[0].matchAll(/"(?:ambient-|i-)[^"]+"/g)].length, 30, "The scientific background has 30 unique icon symbols");
+assert.match(ambient, /IntersectionObserver/);
+assert.match(css, /\.ambient-science \{[^}]*pointer-events: none/);
+assert.match(css, /\.ambient-icon \{ animation: none !important; transform: none !important; \}/);
 
 const localAssets = new Set();
 for (const match of html.matchAll(/(?:src|href)="(\/(?:assets|src)\/[^"#?]+)"/g)) localAssets.add(match[1]);
