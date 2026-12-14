@@ -7,17 +7,21 @@
     <meta name="theme-color" content="#f8f7ff">
     <meta name="description" content="{{PAGE_DESCRIPTION}}">
     <title>{{PAGE_TITLE}}</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
+    <link rel="icon" type="image/svg+xml" href="/assets/illustrations/solutions-map-mark.svg">
+    <link rel="preload" href="/assets/fonts/vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
     <script>
       try {
         const savedTheme = localStorage.getItem("arvica-theme");
         if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
       } catch {}
     </script>
-    <link rel="preload" href="/assets/fonts/vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/src/styles.css">
   </head>
   <body>
     <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+    <noscript><p class="noscript-notice">برای کنترل منو، پوسته و پیش‌نمایش‌های تعاملی، اسکریپت‌های صفحه را فعال کنید. متن مراحل و اطلاعات صفحه همچنان قابل‌خواندن است.</p></noscript>
+    <div class="interaction-feedback" role="alert" hidden><span data-interaction-message></span><button class="feedback-close" type="button" aria-label="بستن پیام">بستن</button></div>
 
     <svg class="icon-library" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -93,7 +97,7 @@
 
       <div class="header-actions">
         <button class="theme-toggle" type="button" aria-label="فعال کردن حالت تاریک" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span class="sr-only">تغییر پوسته رنگی</span></button>
-        <button class="button button-dark top-cta" type="button" data-open-request="demo">درخواست دمو <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button class="button button-dark top-cta" type="button" data-open-request="demo">پیش‌نمایش دمو <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
       </div>
     </header>
 
@@ -107,13 +111,13 @@
           <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 9.5 9 25m9-15.5L27 25M11 27h14"/><circle cx="18" cy="7" r="4.2"/><circle cx="7.5" cy="27" r="4.2"/><circle cx="28.5" cy="27" r="4.2"/></svg>
           <span class="brand-word" dir="ltr"><b>ARVICA</b><small lang="fa" dir="rtl">سلامت هوشمند آرویکا</small></span>
         </a>
-        <p>راهکارهای دیجیتال و هوش مصنوعی برای مسیرهای آزمایشگاه.</p>
+        <p>پلتفرم دیجیتال آزمایشگاه و دستیارهای هوشمند وظیفه‌محور.</p>
       </div>
       <div class="footer-column"><h2>محصولات</h2><a href="/products/">پلتفرم دیجیتال آزمایشگاه</a><a href="/products/">دستیارهای هوشمند</a></div>
       <div class="footer-column"><h2>راهکارها</h2><a href="/solutions/">بیمارستان‌ها و مراکز درمانی</a><a href="/solutions/">آزمایشگاه‌ها و شبکه‌ها</a></div>
       <div class="footer-column"><h2>درباره ما</h2><a href="/about/#how">نحوه عملکرد</a><a href="/about/#why">اصول طراحی</a></div>
-      <div class="footer-column"><h2>تماس با ما</h2><a href="/contact/">درخواست گفت‌وگو</a><button type="button" data-open-request="consultation">درخواست مشاوره</button></div>
-      <p class="footer-note">پیش‌نمایش‌های این سایت مفهومی‌اند؛ قابلیت‌ها و اتصال‌های نهایی نیازمند تأیید هستند.</p>
+      <div class="footer-column"><h2>تماس با ما</h2><a href="/contact/">جزئیات گفت‌وگو</a><button type="button" data-open-request="consultation">پیش‌نمایش گفت‌وگو</button></div>
+      <p class="footer-note">فرم‌های این سایت محلی‌اند و اطلاعاتی ذخیره یا ارسال نمی‌کنند؛ پیش‌نمایش‌ها داده واقعی ندارند.</p>
     </footer>
 
     <dialog class="app-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">

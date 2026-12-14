@@ -3,11 +3,11 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const pages = {
-  "/": { key: "home", file: "home.html", title: "ARVICA | سلامت هوشمند آرویکا", description: "راهکارهای دیجیتال برای آزمایشگاه؛ پلتفرم دیجیتال و دستیارهای هوشمند آرویکا." },
-  "/products/": { key: "products", file: "products.html", title: "محصولات | سلامت هوشمند آرویکا", description: "آشنایی با پلتفرم دیجیتال آزمایشگاه و دستیارهای هوشمند آرویکا." },
-  "/solutions/": { key: "solutions", file: "solutions.html", title: "راهکارها | سلامت هوشمند آرویکا", description: "زمینه‌های کاری و سازمانی آزمایشگاه برای شناخت نیازها و آغاز گفت‌وگو." },
-  "/about/": { key: "about", file: "about.html", title: "درباره ما | سلامت هوشمند آرویکا", description: "نحوه عملکرد مفهومی و اصول طراحی راهکارهای سلامت هوشمند آرویکا." },
-  "/contact/": { key: "contact", file: "contact.html", description: "راهی برای آغاز گفت‌وگو درباره راهکارهای دیجیتال آزمایشگاه آرویکا.", title: "تماس با ما | سلامت هوشمند آرویکا" },
+  "/": { key: "home", file: "home.html", title: "ARVICA | سلامت هوشمند آرویکا", description: "پلتفرم دیجیتال آزمایشگاه و دستیارهای هوشمند وظیفه‌محور برای نیازهای آزمایشگاه." },
+  "/products/": { key: "products", file: "products.html", title: "محصولات | سلامت هوشمند آرویکا", description: "پلتفرم دیجیتال آزمایشگاه و دستیارهای هوشمند، با امکانات وابسته به طرح و دسترسی." },
+  "/solutions/": { key: "solutions", file: "solutions.html", title: "راهکارها | سلامت هوشمند آرویکا", description: "بررسی نیازهای کاری آزمایشگاه و گفت‌وگو درباره پیکربندی مناسب." },
+  "/about/": { key: "about", file: "about.html", title: "درباره ما | سلامت هوشمند آرویکا", description: "روش شناخت نیاز آزمایشگاه و بررسی پلتفرم دیجیتال و دستیارهای وظیفه‌محور." },
+  "/contact/": { key: "contact", file: "contact.html", description: "پیش‌نمایش محلی برای گفت‌وگو درباره پلتفرم دیجیتال آزمایشگاه آرویکا.", title: "تماس با ما | سلامت هوشمند آرویکا" },
 };
 
 export function normalizeRoute(pathname) {
@@ -31,8 +31,5 @@ export async function renderPage(pathname, root = resolve(fileURLToPath(new URL(
     .replaceAll("{{PAGE_DESCRIPTION}}", page.description)
     .replace(/<a href="([^"]+)" data-nav-page="([^"]+)">/g, (match, href, key) =>
       key === page.key ? `<a href="${href}" aria-current="page">` : `<a href="${href}">`,
-    )
-    .replace("</head>", route === "/solutions/"
-      ? '    <link rel="icon" type="image/svg+xml" href="/assets/illustrations/solutions-map-mark.svg">\n  </head>'
-      : "</head>");
+    );
 }

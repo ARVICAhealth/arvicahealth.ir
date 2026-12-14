@@ -7,6 +7,7 @@ const menuToggle = document.querySelector(".menu-toggle");
 const mainNav = document.querySelector(".main-nav");
 const themeToggle = document.querySelector(".theme-toggle");
 const themeColor = document.querySelector('meta[name="theme-color"]');
+const interactionFeedback = document.querySelector(".interaction-feedback");
 document.body.classList.toggle("solutions-page", Boolean(document.querySelector(".solutions-atlas-hero")));
 let lastInvoker = null;
 let dialogState = null;
@@ -15,6 +16,7 @@ const icon = (name, className = "icon") => `<svg class="${className}" aria-hidde
 
 function setTheme(theme, persist = false) {
   const isDark = theme === "dark";
+  if (persist) document.documentElement.classList.add("theme-switching");
   document.documentElement.dataset.theme = isDark ? "dark" : "light";
   themeToggle.setAttribute("aria-pressed", String(isDark));
   themeToggle.setAttribute("aria-label", isDark ? "فعال کردن حالت روشن" : "فعال کردن حالت تاریک");
@@ -22,6 +24,7 @@ function setTheme(theme, persist = false) {
   themeColor.content = isDark ? "#12121d" : "#f8f7ff";
   if (persist) {
     try { localStorage.setItem("arvica-theme", isDark ? "dark" : "light"); } catch {}
+    window.requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching"));
   }
 }
 
@@ -70,15 +73,46 @@ function openDialog(content, trigger) {
   const isAlreadyOpen = dialog.open;
   if (!isAlreadyOpen) lastInvoker = trigger instanceof HTMLElement ? trigger : document.activeElement;
   dialogContent.innerHTML = content;
-  if (!isAlreadyOpen) dialog.showModal();
+  if (!isAlreadyOpen) {
+    if (typeof dialog.showModal !== "function") {
+      dialogContent.innerHTML = "";
+      lastInvoker = null;
+      showInteractionFailure("این مرورگر امکان باز کردن پنجره پیش‌نمایش را ندارد. صفحه محصولات را برای توضیحات ثابت ببینید.");
+      return false;
+    }
+    try {
+      dialog.showModal();
+      interactionFeedback.hidden = true;
+    } catch {
+      dialogContent.innerHTML = "";
+      lastInvoker = null;
+      showInteractionFailure("پیش‌نمایش در این لحظه باز نشد. صفحه محصولات را برای توضیحات ثابت ببینید.");
+      return false;
+    }
+  }
   window.requestAnimationFrame(() => {
     const firstField = dialog.querySelector("input, button:not(.dialog-close)");
     (firstField || dialogClose).focus();
   });
+  return true;
+}
+
+function showInteractionFailure(message) {
+  interactionFeedback.querySelector("[data-interaction-message]").textContent = message;
+  interactionFeedback.hidden = false;
+}
+
+function focusDialogInvoker(invoker) {
+  if (invoker instanceof HTMLElement && invoker.isConnected) {
+    invoker.focus({ preventScroll: true });
+  }
 }
 
 function closeDialog() {
-  if (dialog.open) dialog.close();
+  if (!dialog.open) return;
+  const invoker = lastInvoker;
+  dialog.close();
+  focusDialogInvoker(invoker);
 }
 
 function requestDialog(topic, trigger) {
@@ -88,9 +122,9 @@ function requestDialog(topic, trigger) {
     <h2 class="dialog-title" id="dialog-title">برای گفت‌وگو درباره راهکارها</h2>
     <p class="dialog-description" id="dialog-description">این فرم به سامانه‌ای متصل نیست. اطلاعات واردشده ذخیره یا ارسال نمی‌شود؛ لطفاً اطلاعات پزشکی وارد نکنید.</p>
     <form class="request-form" id="request-form" novalidate>
-      <label>نام<input name="name" autocomplete="name" required maxlength="80" aria-describedby="request-note"></label>
-      <label>نام سازمان<input name="organization" autocomplete="organization" required maxlength="120"></label>
-      <label class="form-wide">شماره تماس<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required minlength="8" maxlength="20"></label>
+      <label>نام<input name="name" autocomplete="name" required maxlength="80" aria-describedby="request-note form-feedback"></label>
+      <label>نام سازمان<input name="organization" autocomplete="organization" required maxlength="120" aria-describedby="request-note form-feedback"></label>
+      <label class="form-wide">شماره تماس<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required minlength="8" maxlength="20" aria-describedby="request-note form-feedback"></label>
       <p class="form-note form-wide" id="request-note">پیش‌نمایش محلی است؛ هیچ پیامی برای ARVICA ارسال نمی‌شود.</p>
       <div class="form-feedback" id="form-feedback" role="status" aria-live="polite" hidden></div>
       <button class="button button-dark form-wide" type="submit">آزمایش فرم <span>${icon("arrow")}</span></button>
@@ -239,8 +273,22 @@ function renderDemo() {
     ${roleMarkup}`;
 }
 
+let menuCloseTimer = null;
 function setMenuOpen(open) {
-  mainNav.classList.toggle("is-open", open);
+  window.clearTimeout(menuCloseTimer);
+  if (open) {
+    mainNav.classList.remove("is-closing");
+    mainNav.classList.add("is-open");
+  } else {
+    const wasOpen = mainNav.classList.contains("is-open");
+    mainNav.classList.remove("is-open");
+    if (wasOpen && window.matchMedia("(max-width: 760px)").matches && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      mainNav.classList.add("is-closing");
+      menuCloseTimer = window.setTimeout(() => mainNav.classList.remove("is-closing"), 150);
+    } else {
+      mainNav.classList.remove("is-closing");
+    }
+  }
   menuToggle.setAttribute("aria-expanded", String(open));
   menuToggle.setAttribute("aria-label", open ? "بستن فهرست" : "باز کردن فهرست");
   menuToggle.innerHTML = icon(open ? "close" : "menu");
@@ -255,7 +303,10 @@ mainNav.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") setMenuOpen(false);
+  if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+    setMenuOpen(false);
+    menuToggle.focus();
+  }
 });
 
 window.matchMedia("(min-width: 761px)").addEventListener("change", () => setMenuOpen(false));
@@ -302,21 +353,57 @@ document.addEventListener("click", (event) => {
 });
 
 dialogClose.addEventListener("click", closeDialog);
+dialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeDialog();
+});
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) closeDialog();
 });
 dialog.addEventListener("close", () => {
   dialogContent.innerHTML = "";
   dialogState = null;
-  if (lastInvoker instanceof HTMLElement && lastInvoker.isConnected) lastInvoker.focus();
+  const invoker = lastInvoker;
   lastInvoker = null;
+  focusDialogInvoker(invoker);
 });
 
 dialogContent.addEventListener("submit", (event) => {
   if (event.target.id !== "request-form") return;
   event.preventDefault();
   const form = event.target;
-  if (!form.reportValidity()) return;
+  const feedback = form.querySelector(".form-feedback");
+  const labels = { name: "نام", organization: "نام سازمان", phone: "شماره تماس" };
+  const errors = [];
+  for (const field of form.querySelectorAll("input")) {
+    const value = field.value.trim();
+    field.value = value;
+    field.setCustomValidity("");
+    field.removeAttribute("aria-invalid");
+    if (!value) {
+      field.setCustomValidity(`${labels[field.name]} را وارد کنید.`);
+      field.setAttribute("aria-invalid", "true");
+      errors.push(`${labels[field.name]} را وارد کنید`);
+    } else if (field.name === "phone") {
+      const asciiPhone = value
+        .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+        .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+      const digitCount = asciiPhone.replace(/\D/g, "").length;
+      if (!/^[+0-9\s().-]{8,20}$/.test(asciiPhone) || digitCount < 8 || digitCount > 15) {
+        field.setCustomValidity("شماره تماس را با ۸ تا ۱۵ رقم معتبر وارد کنید.");
+        field.setAttribute("aria-invalid", "true");
+        errors.push("شماره تماس باید ۸ تا ۱۵ رقم داشته باشد");
+      }
+    }
+  }
+  if (errors.length || !form.reportValidity()) {
+    feedback.hidden = false;
+    feedback.setAttribute("role", "alert");
+    feedback.setAttribute("aria-live", "assertive");
+    feedback.textContent = `${errors.join("؛ ")}؛ هیچ اطلاعاتی ذخیره یا ارسال نمی‌شود.`;
+    form.querySelector('[aria-invalid="true"]')?.focus();
+    return;
+  }
   form.innerHTML = `
     <div class="form-success form-wide" role="status" aria-live="polite" tabindex="-1">
       ${icon("check")}
@@ -371,6 +458,31 @@ dialogContent.addEventListener("click", (event) => {
   }
 });
 
+dialogContent.addEventListener("input", (event) => {
+  if (!(event.target instanceof HTMLInputElement)) return;
+  event.target.setCustomValidity("");
+  event.target.removeAttribute("aria-invalid");
+  const feedback = dialogContent.querySelector(".form-feedback");
+  if (feedback) feedback.hidden = true;
+});
+
+interactionFeedback.addEventListener("click", (event) => {
+  if (event.target.closest(".feedback-close")) interactionFeedback.hidden = true;
+});
+
+function reportImageFailure(image) {
+  if (image.dataset.loadFailureReported) return;
+  image.dataset.loadFailureReported = "true";
+  showInteractionFailure("تصویر مفهومی بارگذاری نشد؛ متن جایگزین و توضیحات این صفحه همچنان در دسترس‌اند.");
+}
+
+document.addEventListener("error", (event) => {
+  if (event.target instanceof HTMLImageElement) reportImageFailure(event.target);
+}, true);
+document.querySelectorAll("img").forEach((image) => {
+  if (image.complete && image.naturalWidth === 0) reportImageFailure(image);
+});
+
 const motionPreference = window.matchMedia("(prefers-reduced-motion: no-preference)");
 if (motionPreference.matches && "IntersectionObserver" in window) {
   const motionTargets = [
@@ -401,4 +513,80 @@ if (motionPreference.matches && "IntersectionObserver" in window) {
   }, { threshold: 0.14, rootMargin: "0px 0px -6% 0px" });
 
   motionTargets.forEach((target) => motionObserver.observe(target));
+}
+
+const platformStory = document.querySelector("[data-platform-story]");
+if (platformStory) {
+  const stepDurations = [2000, 3000, 3000, 4000];
+  const stepLabels = ["پلتفرم", "پیکربندی", "دستیار اختیاری", "بررسی تناسب"];
+  const stepAnnouncements = [
+    "پلتفرم دیجیتال آزمایشگاه",
+    "گفت‌وگو درباره ماژول منتخب",
+    "دستیار اختیاری، وابسته به طرح و دسترسی",
+    "بررسی طرح یا پیکربندی متناسب با نیاز",
+  ];
+  let storyIndex = 0;
+  let storyTimer = null;
+  let storyPlaying = false;
+
+  function renderStory(announce = false) {
+    platformStory.dataset.step = String(storyIndex);
+    const current = platformStory.querySelector("[data-story-current]");
+    const live = platformStory.querySelector("[data-story-live]");
+    if (current) current.textContent = `مرحله ${storyIndex + 1} از ۴ · ${stepLabels[storyIndex]}`;
+    if (live && announce) live.textContent = stepAnnouncements[storyIndex];
+    platformStory.querySelectorAll("[data-story-step]").forEach((step) => {
+      if (Number(step.dataset.storyStep) === storyIndex) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    });
+    const play = platformStory.querySelector('[data-story-control="play"]');
+    const pause = platformStory.querySelector('[data-story-control="pause"]');
+    if (play) play.hidden = storyPlaying;
+    if (pause) pause.hidden = !storyPlaying;
+  }
+
+  function scheduleStoryStep() {
+    window.clearTimeout(storyTimer);
+    if (!storyPlaying) return;
+    storyTimer = window.setTimeout(() => {
+      if (storyIndex === stepDurations.length - 1) {
+        storyPlaying = false;
+        renderStory();
+        return;
+      }
+      storyIndex += 1;
+      renderStory();
+      scheduleStoryStep();
+    }, stepDurations[storyIndex]);
+  }
+
+  function startStory(restart = false) {
+    if (restart || storyIndex === stepDurations.length - 1) storyIndex = 0;
+    storyPlaying = true;
+    renderStory(true);
+    scheduleStoryStep();
+  }
+
+  function setStoryStep(nextIndex) {
+    storyIndex = Math.min(stepDurations.length - 1, Math.max(0, nextIndex));
+    renderStory(true);
+    if (storyPlaying) scheduleStoryStep();
+  }
+
+  platformStory.addEventListener("click", (event) => {
+    const control = event.target.closest("[data-story-control]");
+    if (!control) return;
+    switch (control.dataset.storyControl) {
+      case "play": startStory(); break;
+      case "pause":
+        storyPlaying = false;
+        window.clearTimeout(storyTimer);
+        renderStory();
+        break;
+      case "previous": setStoryStep(storyIndex - 1); break;
+      case "next": setStoryStep(storyIndex + 1); break;
+      case "replay": startStory(true); break;
+    }
+  });
+  renderStory();
 }
