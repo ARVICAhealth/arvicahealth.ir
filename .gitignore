@@ -20,6 +20,8 @@ build/
 coverage/
 playwright-report/
 test-results/
+/.codex/cache/
+/.codex/goal-redesign/
 
 # Temporary local workspace used for MagicPath archive uploads
 .magicpath-staging/
