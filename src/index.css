@@ -1,0 +1,264 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@import "@fontsource/vazirmatn/400.css";
+@import "@fontsource/vazirmatn/500.css";
+@import "@fontsource/vazirmatn/600.css";
+@import "@fontsource/vazirmatn/700.css";
+@import "@fontsource/vazirmatn/800.css";
+@import "@fontsource/vazirmatn/900.css";
+
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+
+:root {
+  --font-persian: "Vazirmatn", system-ui, -apple-system, sans-serif;
+  --font-latin: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --hero-ink-primary: #110d3c;
+  --hero-ink-secondary: #464166;
+  --hero-accent-purple: #6328df;
+  --hero-accent-violet: #7b3aef;
+}
+
+.dark {
+  --hero-ink-primary: #f3f4ff;
+  --hero-ink-secondary: #b8b7d8;
+  --hero-accent-purple: #a78bfa;
+  --hero-accent-violet: #c4b5fd;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-persian);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.font-latin {
+  font-family: var(--font-latin);
+}
+
+/* Give every landing-page section a consistent, responsive breathing space. */
+#top > section + section {
+  margin-block-start: clamp(3rem, 5vw, 5rem);
+}
+
+/* Smooth GPU-composited animations */
+@keyframes float-gentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, var(--float-amp, -6px), 0);
+  }
+}
+
+@keyframes float-card {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--card-tilt, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(calc(var(--card-tilt, 0deg) + 0.8deg));
+  }
+}
+
+@keyframes leaf-sway {
+  0%,
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-2.5deg) translate3d(-2px, -2px, 0);
+  }
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.045);
+  }
+}
+
+@keyframes scroll-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+@keyframes draw-hero-underline {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes dna-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes bar-breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.07);
+  }
+}
+
+@keyframes molecule-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes fade-slide-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.anim-float {
+  animation: float-gentle var(--float-dur, 5.5s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+.anim-card {
+  animation: float-card var(--float-dur, 6.2s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+.anim-leaf {
+  animation: leaf-sway 5.2s ease-in-out infinite;
+}
+
+.anim-pulse-soft {
+  animation: pulse-soft 3.6s ease-in-out infinite;
+}
+
+.anim-scroll-bob {
+  animation: scroll-bob 2.2s ease-in-out infinite;
+}
+
+.hero-underline-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-underline-draw {
+    stroke-dashoffset: 1;
+    animation: draw-hero-underline 700ms cubic-bezier(0.2, 0, 0, 1) 1.4s forwards;
+  }
+}
+
+.anim-dna {
+  animation: dna-drift 8s ease-in-out infinite;
+}
+
+.anim-molecule {
+  animation: molecule-pulse 4.5s ease-in-out infinite;
+}
+
+.hero-mascot-hover {
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.hero-mascot-press {
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.hero-mascot-press:active {
+  transform: translate3d(0, -2px, 0);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-mascot-hover:hover {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+.is-static .hero-mascot-hover {
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1) !important;
+}
+
+.is-static .hero-mascot-press {
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1) !important;
+}
+
+/* Deterministic Static Reference State & Reduced Motion */
+.is-static *,
+.is-static *::before,
+.is-static *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.is-static .hero-underline-draw {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .hero-underline-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+}

@@ -2,11 +2,13 @@
 
 ## Scope
 - This repository is only for `arvicahealth.ir`. Do not change `arvicahealth.com`, patient systems, or other ARVICA products.
-- The repository is currently an empty website repository. Do not scaffold a production app, choose a permanent visual direction, publish, deploy, change DNS, or push without explicit authorization.
+- This repository contains the active React, TypeScript, and Vite website for `arvicahealth.ir`. Preserve that stack. Do not choose a permanent visual direction without approval. Do not publish, deploy, change DNS, or push without explicit authorization.
 - Treat offerings, medical statements, audience, language strategy, brand assets, and visual identity as unknown unless verified or approved.
 
 ## Working method
-- For design requests, start with `.agents/skills/arvica-design-orchestrator/SKILL.md`; load only relevant specialist skills.
+- Before any Iran-site work, the lead and every subagent must read the relevant sections of `docs/ARVICA-IR-CONTEXT.md`. It is the source of truth for the `.ir` offering and public claims. It replaces the old layout lock while preserving the mockup's theme and style; existing privacy, approval, and test requirements remain in force.
+- For every design request, automatically follow `.agents/skills/arvica-design-orchestrator/SKILL.md` and use only the relevant roles in `.codex/agents/`. Stop at its approval gate before UI edits.
+- Use the Awwwards MCP only for public, curated reference discovery. Never give it private files, local previews, or private URLs; use references for inspiration, not cloning.
 - Read `docs/tooling/TOOLKIT.md` and relevant design notes before selecting tools. Use actual available tool identifiers; never infer that a listed plugin is connected or authenticated.
 - For a major new direction, clarify goals, inspect evidence, make three distinct concepts with previews, and wait for selection before production work. Small refinements and bug fixes do not need this cycle.
 - Preserve approved decisions and user changes. Keep Git changes scoped. Do not push, publish, share externally, deploy, or perform destructive actions unless asked.
@@ -18,7 +20,7 @@
 - Verify relevant pages in a browser. Check keyboard use, semantics, focus, contrast, responsive layouts, motion preferences, and console/network errors.
 - For Persian/English work, verify real localized content, `lang`/`dir`, logical CSS, mixed-script behavior, and mobile RTL/LTR.
 - Prefer responsive semantic HTML, efficient media, simple motion, and accessible text alternatives for graphics. Never claim compliance or performance without evidence.
-- Run scoped checks for changes; skip application tests while no application exists. Report unavailable tools and untested areas plainly.
+- Run the relevant application checks for changes. Report unavailable tools and untested areas plainly.
 
 ## Routing
 - New design: orchestrator → creative direction → approved preview → implementation → design QA.

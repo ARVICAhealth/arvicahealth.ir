@@ -1,15 +1,45 @@
 ---
 name: arvica-design-orchestrator
-description: Route ARVICA website design, infographic, motion, localization, UI review, and frontend bug requests to the smallest relevant workflow. Use for ordinary design prompts; do not use for unrelated repositories or routine non-design tasks.
+description: Route ARVICA website design, motion, diagram, localization, UI review, and frontend fix requests through the smallest relevant repo roles, approved tools, and review gates.
 ---
 
-# ARVICA design orchestrator
+# ARVICA design orchestration
 
-Input: the user's plain-language goal, affected page/component if known, constraints, and approved content. Ask only when an unknown materially changes scope or outcome.
+Use for website design, motion, diagram, localization, UI review, and frontend bug requests in this repository. The parent agent leads and owns decisions. Read `AGENTS.md`, `docs/tooling/INSTALLATION-STATUS.md`, `docs/tooling/TOOLKIT.md`, and the relevant approved records in `docs/design/` before selecting tools. Inspect the live repository instead of relying on historical project notes.
 
-1. Confirm repository scope and read `AGENTS.md`, `docs/tooling/INSTALLATION-STATUS.md`, and relevant approved design records.
-2. Classify: major direction, refinement, infographic, motion, localization, bug, or release review. Never run bootstrap again for ordinary tasks.
-3. Route only to relevant skills: creative direction, infographic design, motion design, design QA, brand guardian, and/or localization. Select a native available tool from the registry; do not claim unavailable integrations.
-4. Major new direction: research a few relevant references, present three distinct concepts and actual previews, then pause for selection before production implementation. Preserve previously approved direction for smaller tasks.
-5. Implement only approved scope in the existing stack. If no app/stack exists, prepare a preview only when requested and do not scaffold production code without approval.
-6. Verify the affected behavior visually and functionally; report evidence, assumptions, tools actually used, and remaining gaps.
+## 1. Discover
+
+- Assign `repo-mapper` to inspect the current pages, routes, HTML/CSS/JS stack, assets, design tokens, and relevant approved decisions. It is read-only.
+- When public inspiration will help, assign `reference-scout` to search Awwwards' curated public references. Use it for inspiration, never cloning. Do not pass repository content, local previews, private files, or private URLs to Awwwards.
+- The parent checks both reports against repository files and source pages before design begins. Record unknown brand, product, and medical claims as unknown.
+
+## 2. Explore
+
+- Assign `ui-designer` to use the `oil-ui` skill to compare new layout directions. For a major direction, prepare three distinct concepts with previews. The layout may change freely; preserve approved facts and identify assumptions.
+- Assign a different `impeccable-reviewer` to check originality, readability, mobile behavior, and fidelity to the user's mockup theme and style. The reviewer returns `PASS`, `FIX`, or `BLOCKED` with evidence and never edits the design.
+
+## 3. Plan motion and pause
+
+- Assign `interaction-planner` to use Stageshow for fictional product demos with synthetic content and Better Motion for site interactions. Add Diagram Design only when the workflow needs a diagram; use it as a skill, not an MCP server.
+- Assign a separate `accessibility-motion-reviewer` to check the plan for keyboard use, touch alternatives, and reduced motion.
+- Stop for the user's approval before changing the UI. Do not begin implementation before approval.
+
+## 4. Build and review
+
+- After approval, assign one `frontend-builder` as the sole owner of shared HTML/CSS/JS edits. Keep the existing static stack and do not add site runtime dependencies.
+- Have a separate `impeccable-reviewer` inspect the rendered result. Have `unslop-reviewer` independently check layout and copy for generic or invented material. Reviewers do not edit.
+
+## 5. Verify
+
+- `browser-qa` and `performance-reviewer` independently inspect the integrated build. Cover all five routes in Persian RTL, light and dark themes, at 320, 390, 768, and 1440 px (40 route/theme/viewport combinations).
+- Check keyboard and touch use, semantic structure, focus, contrast, links, interactions, reduced motion, browser console and network errors, page load, and layout shift. Measure actual performance; do not infer scores.
+- Then run `npm run lint`, `npm test`, and `npm run build`. Report each result. Mark unavailable or unrun checks as unrun, never as passed.
+
+## Review and delegation rules
+
+- Use only roles needed for a smaller task, while keeping an independent reviewer for every affected gate.
+- Keep at most two subagents active. No subagent may delegate or spawn another agent. Only the frontend builder edits shared frontend files.
+- At every gate, a reviewer who did not do the work returns `PASS`, `FIX`, or `BLOCKED`, with evidence and the owner for any fix.
+- A `FIX` goes back to the same owner and is retested by the same independent reviewer. After two failed fixes, stop and report `BLOCKED` with the evidence.
+- Do not install plugins, hooks, paid tools, or website runtime dependencies. Do not run tool installers or update scripts. Keep tool caches under `.codex/cache/`; when using the Impeccable CLI, set `IMPECCABLE_HOME` to `.codex/cache/impeccable` for that process so its verified engine cache stays in this repository.
+- Use browser and helper scripts only for the requested public or local synthetic material. Do not launch Diagram Design's optional MCP helper or run its issue-reporting script.

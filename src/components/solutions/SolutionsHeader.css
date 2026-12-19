@@ -1,0 +1,43 @@
+.solutions-header__brand {
+  --brand-gradient: linear-gradient(90deg, #5b24db 0%, #8b5cf6 100%);
+  --cursor-x: 50%;
+  --cursor-y: 50%;
+  display: inline-block;
+  background-image: var(--brand-gradient);
+  transition: filter 160ms ease-out;
+}
+
+.solutions-header__brand[data-theme='dark'] {
+  --brand-gradient: linear-gradient(90deg, #9e7bff 0%, #c4b5fd 100%);
+}
+
+.solutions-header__brand[data-hovered='true'] {
+  background-image:
+    radial-gradient(
+      ellipse 38% 150% at var(--cursor-x) var(--cursor-y),
+      #6d28d9 0%,
+      #9333ea 22%,
+      #c084fc 40%,
+      transparent 72%
+    ),
+    var(--brand-gradient);
+  filter: saturate(1.18) brightness(1.03);
+}
+
+.solutions-header__brand[data-theme='dark'][data-hovered='true'] {
+  background-image:
+    radial-gradient(
+      ellipse 38% 150% at var(--cursor-x) var(--cursor-y),
+      #fff 0%,
+      #e879f9 22%,
+      #a78bfa 40%,
+      transparent 72%
+    ),
+    var(--brand-gradient);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solutions-header__brand {
+    transition: none;
+  }
+}

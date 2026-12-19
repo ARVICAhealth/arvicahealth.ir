@@ -1,128 +1,25 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f8f7ff">
-    <meta name="description" content="{{PAGE_DESCRIPTION}}">
-    <title>{{PAGE_TITLE}}</title>
-    <script>
-      try {
-        const savedTheme = localStorage.getItem("arvica-theme");
-        if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
-      } catch {}
-    </script>
-    <link rel="preload" href="/assets/fonts/vazirmatn-variable.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/src/styles.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/arvica-mark-48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/arvica-mark-180.png" />
+    <title>ARVICA Health — آزمایشگاه هوشمند، تجربه‌ای متفاوت</title>
+    <meta
+      name="description"
+      content="با پلتفرم یکپارچه و دستیاران هوشمند ARVICA، مدیریت آزمایشگاه و ارتباط با بیماران را ساده‌تر کنید."
+    />
+    <meta property="og:title" content="ARVICA Health — آزمایشگاه هوشمند، تجربه‌ای متفاوت" />
+    <meta
+      property="og:description"
+      content="با پلتفرم یکپارچه و دستیاران هوشمند ARVICA، مدیریت آزمایشگاه و ارتباط با بیماران را ساده‌تر کنید."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
-
-    <svg class="icon-library" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></symbol>
-      <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 6 10 6-10 6z" fill="currentColor" stroke="none"/></symbol>
-      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.7 8.7 0 1 0 20.5 15.2Z"/></symbol>
-      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
-      <symbol id="i-hospital" viewBox="0 0 24 24"><path d="M3 21V5h7v16M10 9h11v12M6.5 8h.01M6.5 12h.01M6.5 16h.01M14 12h.01M17.5 12h.01M14 16h.01M17.5 16h.01M13 21v-2h5v2M12 5h6M15 2v6"/></symbol>
-      <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.2 9.1A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.9L14 9V3M8 15h8M9.5 12h5"/></symbol>
-      <symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M15 9h5a2 2 0 0 1 2 2v10M2 21h20M8 7h3M9.5 5.5v3M8 12h.01M11 12h.01M8 16h.01M11 16h.01M17 13h3M18.5 11.5v3"/></symbol>
-      <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="m10.8 7.2-4.6 9.6m7-9.6 4.6 9.6M7.5 19h9"/></symbol>
-      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 3 1.5 6.5L20 11l-6.5 1.5L12 19l-1.5-6.5L4 11l6.5-1.5L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15ZM5 2l.6 1.4L7 4l-1.4.6L5 6l-.6-1.4L3 4l1.4-.6L5 2Z"/></symbol>
-      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
-      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></symbol>
-      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-3 9h7L9 22l3-9H5l8-11Z"/></symbol>
-      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 9 9 0 0 1-4-.9L3 20l1.7-4.3A7 7 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 2.9 8 7Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
-      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-      <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></symbol>
-      <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2Zm16 0h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-1-2ZM17 19c-1 2-3 2-5 2"/></symbol>
-      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h17M8 16v-4h3v4M13 16V8h3v8M18 16V5h3v11"/></symbol>
-      <symbol id="ambient-microscope" viewBox="0 0 24 24"><path d="m8 3 4 2-3 6-4-2 3-6Zm4 2 2-2m-7 7-2 3m5-1a6 6 0 0 0 8 8M5 21h15M14 18h7M9 14a5 5 0 0 0-2 4v3"/></symbol>
-      <symbol id="ambient-dna" viewBox="0 0 24 24"><path d="M6 3c12 4 12 14 0 18M18 3C6 7 6 17 18 21M8 5h8M6.5 9h11M6.5 15h11M8 19h8"/></symbol>
-      <symbol id="ambient-molecule" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="5" r="2.2"/><circle cx="19" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="m6.8 10.6 3.4-4.2m3.6 0 3.4 4.2m0 2.8-3.4 4.2m-3.6 0-3.4-4.2"/></symbol>
-      <symbol id="ambient-petri" viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="8.5" ry="4"/><path d="M3.5 9v5c0 2.3 3.8 4.2 8.5 4.2s8.5-1.9 8.5-4.2V9M8 9h.01M13 8h.01M16 11h.01M10 14h.01"/></symbol>
-      <symbol id="ambient-pipette" viewBox="0 0 24 24"><path d="m15 3 6 6M13 5l6 6M5 13l6 6m-8 2 2-5 10-10 5 5L10 21H3Z"/></symbol>
-      <symbol id="ambient-bacteria" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="10" rx="5"/><path d="M9 4V2m6 2V2M9 22v-3m6 3v-3M3 9l2 1m14 4 2 1M3 15l2-1m14-4 2-1M9 11h.01M14 13h.01"/><circle cx="12" cy="9" r=".6"/></symbol>
-      <symbol id="ambient-cell" viewBox="0 0 24 24"><path d="M20 12c0 4.6-3.7 8-8.4 8S3 16.7 3 12s3.7-8 8.6-8 8.4 3.4 8.4 8Z"/><circle cx="11" cy="12" r="2.4"/><circle cx="16.5" cy="9" r=".8"/><circle cx="7" cy="15.5" r=".7"/><path d="M9 6.5 10 8m6 7 1 1"/></symbol>
-      <symbol id="ambient-sample" viewBox="0 0 24 24"><path d="M8 3h8m-7 0v13.5a4 4 0 0 0 8 0V3m-8 10h8M9 7h6"/><path d="M11 17h2"/></symbol>
-      <symbol id="ambient-neuron" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="m10 10-4-4m6-1V2m2 8 4-4m-4 8 5 4m-7-3v7m-2-6-4 4M7 12H3m15-3 3-2m-1 10 2 2M5 6 3 4"/></symbol>
-      <symbol id="ambient-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 9h6v6H9zM9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></symbol>
-      <symbol id="ambient-brain" viewBox="0 0 24 24"><path d="M12 4a3 3 0 0 0-5.7 1.3A3.5 3.5 0 0 0 4 11a3.5 3.5 0 0 0 2 6.4A3 3 0 0 0 12 19V4Zm0 0a3 3 0 0 1 5.7 1.3A3.5 3.5 0 0 1 20 11a3.5 3.5 0 0 1-2 6.4A3 3 0 0 1 12 19M8 8l2 2m-4 4 3-1m7-5-2 2m4 4-3-1"/></symbol>
-      <symbol id="ambient-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5m-16 7v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
-      <symbol id="ambient-automation" viewBox="0 0 24 24"><path d="M4 5h7v6H4zM13 13h7v6h-7zM7.5 11v3a2 2 0 0 0 2 2H13m0-11h3a2 2 0 0 1 2 2v6m-2-2 2 2 2-2"/></symbol>
-      <symbol id="ambient-heartbeat" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/><path d="M12 21s-8-4.8-8-11a4.5 4.5 0 0 1 8-2 4.5 4.5 0 0 1 8 2"/></symbol>
-      <symbol id="ambient-cross" viewBox="0 0 24 24"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></symbol>
-      <symbol id="ambient-research" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10h5m-2.5-2.5v5"/></symbol>
-      <symbol id="ambient-bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-5-6a7 7 0 1 1 6 0c-.8.6-1 1.2-1 3h-4c0-1.8-.2-2.4-1-3ZM12 1v2m9 9h-2M5 12H3m15.4-6.4L17 7m-10 0L5.6 5.6"/></symbol>
-      <symbol id="ambient-workflow" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="15" width="6" height="5" rx="1"/><path d="M9 6.5h4a3 3 0 0 1 3 3v5.5m-2-2 2 2 2-2"/></symbol>
-      <symbol id="ambient-analytics" viewBox="0 0 24 24"><path d="M3 20h18M5 16l4-5 3 2 6-8m-1 0h4v4"/><circle cx="5" cy="16" r="1"/><circle cx="9" cy="11" r="1"/><circle cx="12" cy="13" r="1"/></symbol>
-      <symbol id="ambient-droplet" viewBox="0 0 24 24"><path d="M12 3C9 8 5 12 5 16a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/><path d="M9 17a3 3 0 0 0 3 3"/></symbol>
-      <symbol id="ambient-algorithm" viewBox="0 0 24 24"><path d="M5 4h5v5H5zM14 15h5v5h-5zM10 6.5h3a3 3 0 0 1 3 3V15m-2-2 2 2 2-2M5 15h5m-2.5-2.5v5"/></symbol>
-      <symbol id="ambient-helix" viewBox="0 0 24 24"><path d="M6 3c4 0 8 4 12 4M6 21c4 0 8-4 12-4M7 7l10 10M7 17l10-10M8 4l8 16"/></symbol>
-      <symbol id="ambient-plate" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h2m4 0h2M8 13h2m4 0h2M8 17h2m4 0h2"/><circle cx="6" cy="7" r=".4"/><circle cx="18" cy="17" r=".4"/></symbol>
-      <symbol id="ambient-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 3-7 2 2h3"/></symbol>
-      <symbol id="ambient-atom" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1"/></symbol>
-      <symbol id="ambient-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3M7 12h10"/><circle cx="7" cy="12" r="1"/><circle cx="17" cy="12" r="1"/></symbol>
-      <symbol id="ambient-circuit" viewBox="0 0 24 24"><path d="M4 5h5v5H4zM15 14h5v5h-5zM9 7.5h4a3 3 0 0 1 3 3V14m-2-2 2 2 2-2M4 17h6m-3-3v6"/></symbol>
-      <symbol id="ambient-beaker" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3m-7 12h12"/></symbol>
-      <symbol id="ambient-lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7 10h6m-3-3v6"/></symbol>
-      <symbol id="ambient-molecule-small" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="19" cy="17" r="2"/><path d="m7 6 9-.5M6 8l5 8m3 1 3-1"/></symbol>
-    </svg>
-    <div class="ambient-science" aria-hidden="true"></div>
-
-    <header class="topbar" id="top">
-      <a class="brand" href="/" aria-label="سلامت هوشمند آرویکا، رفتن به ابتدای صفحه">
-        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 9.5 9 25m9-15.5L27 25M11 27h14"/><circle cx="18" cy="7" r="4.2"/><circle cx="7.5" cy="27" r="4.2"/><circle cx="28.5" cy="27" r="4.2"/></svg>
-        <span class="brand-word" dir="ltr"><b>ARVICA</b><small lang="fa" dir="rtl">سلامت هوشمند آرویکا</small></span>
-      </a>
-
-      <button class="menu-toggle" type="button" aria-label="باز کردن فهرست" aria-controls="main-nav" aria-expanded="false">
-        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
-      </button>
-
-      <nav class="main-nav" id="main-nav" aria-label="ناوبری اصلی">
-        <a href="/" data-nav-page="home">خانه</a>
-        <a href="/products/" data-nav-page="products">محصولات</a>
-        <a href="/solutions/" data-nav-page="solutions">راهکارها</a>
-        <a href="/about/" data-nav-page="about">درباره ما</a>
-        <a href="/contact/" data-nav-page="contact">تماس با ما</a>
-      </nav>
-
-      <div class="header-actions">
-        <button class="theme-toggle" type="button" aria-label="فعال کردن حالت تاریک" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span class="sr-only">تغییر پوسته رنگی</span></button>
-        <button class="button button-dark top-cta" type="button" data-open-request="demo">درخواست دمو <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-      </div>
-    </header>
-
-    <main id="main">
-      {{PAGE_CONTENT}}
-    </main>
-
-    <footer class="footer section-wrap" id="footer">
-      <div class="footer-brand">
-        <a class="brand" href="/" aria-label="سلامت هوشمند آرویکا، رفتن به ابتدای صفحه">
-          <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 9.5 9 25m9-15.5L27 25M11 27h14"/><circle cx="18" cy="7" r="4.2"/><circle cx="7.5" cy="27" r="4.2"/><circle cx="28.5" cy="27" r="4.2"/></svg>
-          <span class="brand-word" dir="ltr"><b>ARVICA</b><small lang="fa" dir="rtl">سلامت هوشمند آرویکا</small></span>
-        </a>
-        <p>راهکارهای دیجیتال و هوش مصنوعی برای مسیرهای آزمایشگاه.</p>
-      </div>
-      <div class="footer-column"><h2>محصولات</h2><a href="/products/">پلتفرم دیجیتال آزمایشگاه</a><a href="/products/">دستیارهای هوشمند</a></div>
-      <div class="footer-column"><h2>راهکارها</h2><a href="/solutions/">بیمارستان‌ها و مراکز درمانی</a><a href="/solutions/">آزمایشگاه‌ها و شبکه‌ها</a></div>
-      <div class="footer-column"><h2>درباره ما</h2><a href="/about/#how">نحوه عملکرد</a><a href="/about/#why">اصول طراحی</a></div>
-      <div class="footer-column"><h2>تماس با ما</h2><a href="/contact/">درخواست گفت‌وگو</a><button type="button" data-open-request="consultation">درخواست مشاوره</button></div>
-      <p class="footer-note">پیش‌نمایش‌های این سایت مفهومی‌اند؛ قابلیت‌ها و اتصال‌های نهایی نیازمند تأیید هستند.</p>
-    </footer>
-
-    <dialog class="app-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
-      <div class="dialog-inner">
-        <button class="dialog-close" type="button" aria-label="بستن پنجره"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
-        <div class="dialog-content"></div>
-      </div>
-    </dialog>
-
-    <script type="module" src="/src/app.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

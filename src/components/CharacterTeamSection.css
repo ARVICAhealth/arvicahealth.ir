@@ -1,0 +1,331 @@
+.character-team {
+  --team-text: #0b143a;
+  --team-body: #222b51;
+  --team-accent: #6827e9;
+  --team-primary: linear-gradient(105deg, #4322bb, #4124af);
+  --team-primary-shadow: #5427d965;
+  --team-secondary: #f5f2ffbc;
+  --team-secondary-border: #faf8ff99;
+  --team-secondary-shadow: #514ce153;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: transparent;
+  color: var(--team-text);
+  scroll-margin-top: 4.5rem;
+}
+
+.character-team[data-theme='dark'] {
+  --team-text: #f6f6ff;
+  --team-body: #eeeefa;
+  --team-accent: #9c66ff;
+  --team-primary: linear-gradient(105deg, #6d30df, #7032e6);
+  --team-primary-shadow: #7c37ff63;
+  --team-secondary: #1c2144de;
+  --team-secondary-border: #8179da;
+  --team-secondary-shadow: #040616a6;
+}
+
+.character-team__copy {
+  position: relative;
+  z-index: 1;
+  margin-inline: auto;
+  max-width: 36rem;
+  padding: 2rem 1rem 1rem;
+  text-align: center;
+}
+
+.character-team h2 {
+  font-size: clamp(1.65rem, 7vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1.27;
+}
+
+.character-team__accent {
+  position: relative;
+  display: inline-block;
+  color: var(--team-accent);
+}
+
+.character-team__accent::after {
+  position: absolute;
+  inset: auto 0 -0.18em;
+  height: 0.12em;
+  border-radius: 85% 20% 0 0;
+  background: currentColor;
+  clip-path: polygon(0 85%, 36% 10%, 68% 0, 100% 65%, 66% 46%, 32% 55%, 0 100%);
+  content: '';
+}
+
+.character-team p {
+  margin-block-start: 1em;
+  color: var(--team-body);
+  font-size: clamp(0.9rem, 3.8vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.65;
+}
+
+.character-team__actions {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.5rem, 1.65vw, 1.9rem);
+  margin-block-start: 1.15em;
+  font-size: clamp(0.83rem, 3.6vw, 1.15rem);
+}
+
+.character-team__actions button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42em;
+  padding-inline: 0.8em;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.character-team__actions button:focus-visible {
+  outline: 2px solid var(--team-accent);
+  outline-offset: 3px;
+}
+
+.character-team__actions button:hover {
+  filter: brightness(1.08);
+}
+
+.character-team__actions svg {
+  width: 1.32em;
+  height: 1.32em;
+}
+
+@property --team-demo-border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.character-team__actions .character-team__demo {
+  position: relative;
+  background: var(--team-primary);
+  color: white;
+  box-shadow: 0 0.34em 0.72em var(--team-primary-shadow);
+}
+
+.character-team__demo::after {
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--team-demo-border-angle),
+    var(--team-lab-glow),
+    var(--team-neon) 24%,
+    var(--team-lab-rim) 40%,
+    var(--team-lab-glow) 64%,
+    var(--team-accent) 84%,
+    var(--team-lab-glow)
+  );
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  content: '';
+}
+
+.character-team__demo:focus-visible::after {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .character-team__demo:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .character-team__demo:hover::after {
+    animation: character-team-border-orbit 2s linear infinite;
+  }
+}
+
+@keyframes character-team-border-orbit {
+  to { --team-demo-border-angle: 360deg; }
+}
+
+.character-team__actions .character-team__consultation {
+  border-color: var(--team-secondary-border);
+  background: var(--team-secondary);
+  color: var(--team-text);
+  box-shadow: 0 0.34em 0.72em var(--team-secondary-shadow);
+}
+
+.character-team__consultation svg {
+  color: var(--team-accent);
+}
+
+
+.character-team {
+  --team-haze: #d9d1fd;
+  --team-lab-glow: #8f74f6;
+  --team-lab-rim: #fffaff;
+  --team-stage: #e1deff;
+  --team-neon: #7cbaff;
+  --team-panel-ink: #6853b8;
+  --team-molecule: #9764f3;
+  --team-dna: #fffaff;
+  background: transparent;
+}
+
+.character-team[data-theme='dark'] {
+  --team-haze: #292358;
+  --team-lab-glow: #962fff;
+  --team-lab-rim: #edc5ff;
+  --team-stage: #29205a;
+  --team-neon: #508dff;
+  --team-panel-ink: #aaa8ff;
+  --team-molecule: #925ffb;
+  --team-dna: #9966fc;
+}
+
+.character-team__art {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 43rem);
+  aspect-ratio: 800 / 355;
+  margin: 0 auto 1rem;
+  direction: ltr;
+}
+
+.character-team__lab {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.character-team__art img {
+  position: absolute;
+  display: block;
+  height: auto;
+}
+
+.character-team__reception { inset: 19.15% auto auto 14%; width: 27.25%; }
+.character-team__manager { inset: 12.4% auto auto 64.125%; width: 33.5%; }
+.character-team__patient { inset: 19.44% auto auto 39.125%; width: 35.75%; }
+.character-team__rack { inset: 64.23% auto auto 2.75%; width: 17.875%; }
+.character-team__flask { inset: 63.1% auto auto 80.125%; width: 9.875%; }
+
+.character-team__halo {
+  position: absolute;
+  inset: 6% 24% 10% 29%;
+  border: clamp(2px, .32vw, 5px) solid var(--team-lab-rim);
+  border-radius: 50%;
+  background: radial-gradient(circle at 46% 14%, var(--team-lab-glow), transparent 69%);
+  box-shadow: 0 0 1.25rem var(--team-lab-glow), inset 0 0 .85rem var(--team-lab-glow);
+  mask-image: linear-gradient(black 43%, transparent 94%);
+}
+
+.character-team__panel {
+  position: absolute;
+  border: 1px solid color-mix(in srgb, var(--team-panel-ink), transparent 45%);
+  border-radius: 10%;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--team-panel-ink), transparent 74%), transparent);
+  box-shadow: inset 0 0 .6rem color-mix(in srgb, var(--team-panel-ink), transparent 60%);
+}
+
+.character-team__panel--rear { inset: 12% 32% 25% 24%; }
+.character-team__panel--front {
+  inset: 15% 80% 53% 7%;
+  display: grid;
+  align-items: center;
+  padding: 3%;
+  color: var(--team-panel-ink);
+  transform: skewY(7deg);
+}
+
+.character-team__platform {
+  position: absolute;
+  inset: 79% 6% 3% 2%;
+  border: 2px solid var(--team-lab-rim);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--team-neon), var(--team-stage) 70%);
+  box-shadow: 0 0 1.25rem var(--team-lab-glow), inset 0 0 1rem var(--team-neon);
+}
+
+.character-team__platform::after {
+  position: absolute;
+  inset: 2% 15% 4% 18%;
+  border: 2px solid var(--team-lab-rim);
+  border-radius: 50%;
+  box-shadow: 0 0 .55rem var(--team-neon);
+  content: '';
+}
+
+.character-team[data-theme='dark'] .character-team__art img {
+  filter: brightness(.97) saturate(1.08) drop-shadow(0 0 .35rem color-mix(in srgb, var(--team-neon), transparent 45%));
+}
+
+.character-team__molecule,
+.character-team__dna {
+  position: absolute;
+  z-index: -1;
+  width: clamp(3rem, 8vw, 9rem);
+  opacity: .56;
+  pointer-events: none;
+}
+
+.character-team__molecule,
+.character-team__dna {
+  display: none;
+}
+
+.character-team__molecule { top: .8rem; left: -1rem; color: var(--team-molecule); }
+.character-team__dna { top: 0; right: -1rem; color: var(--team-dna); }
+
+@media (max-width: 899px) {
+  .character-team__molecule,
+  .character-team__dna { opacity: .26; }
+}
+
+@media (min-width: 900px) {
+  .character-team {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+    grid-template-areas: "scene copy";
+    gap: 2%;
+    align-items: center;
+    direction: ltr;
+    padding: clamp(1.5rem, 3vw, 3.5rem) 7.5% clamp(1.5rem, 3vw, 3.5rem) 3%;
+  }
+
+  .character-team__copy {
+    grid-area: copy;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    direction: rtl;
+    text-align: right;
+  }
+
+  .character-team h2 { font-size: clamp(1.75rem, 3vw, 3.3rem); line-height: 1.2; }
+  .character-team p { font-size: clamp(.9rem, 1.25vw, 1.375rem); }
+
+  .character-team__actions {
+    justify-content: flex-start;
+    margin-block-start: 1.1em;
+    font-size: clamp(.85rem, 1.27vw, 1.4rem);
+  }
+
+  .character-team__actions button {
+    flex: 1;
+    min-height: clamp(44px, 3.35vw, 60px);
+  }
+
+  .character-team__art {
+    grid-area: scene;
+    width: min(100%, 61rem);
+    margin: 0 auto;
+  }
+}

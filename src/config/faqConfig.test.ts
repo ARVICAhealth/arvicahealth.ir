@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  computeFaqSectionScale,
+  computeHandHorizontalScale,
+  FAQ_DEFAULT_ACTIVE_ID,
+  FAQ_ITEMS,
+  resolveFaqParam,
+  stepFaqItemByKey,
+  toggleFaqItem,
+} from './faqConfig';
+
+test('FAQ_ITEMS preserves exact 4-question structure with Question 2 expanded by default', () => {
+  assert.equal(FAQ_ITEMS.length, 4);
+  assert.equal(FAQ_DEFAULT_ACTIVE_ID, 'ai-workflow');
+  assert.equal(FAQ_ITEMS[1].id, FAQ_DEFAULT_ACTIVE_ID);
+  assert.deepEqual(
+    FAQ_ITEMS.map((item) => item.emergenceSide),
+    ['left', 'right', 'left', 'right']
+  );
+});
+
+test('toggleFaqItem enforces single expanded FAQ and collapses when re-selected', () => {
+  assert.equal(toggleFaqItem('ai-workflow', 'what-is-arvica'), 'what-is-arvica');
+  assert.equal(toggleFaqItem('what-is-arvica', 'what-is-arvica'), null);
+  assert.equal(toggleFaqItem(null, 'demo-request'), 'demo-request');
+});
+
+test('stepFaqItemByKey navigates accordion headers via ArrowUp, ArrowDown, Home, End', () => {
+  assert.equal(stepFaqItemByKey('what-is-arvica', 'ArrowDown'), 'ai-workflow');
+  assert.equal(stepFaqItemByKey('demo-request', 'ArrowDown'), 'what-is-arvica');
+  assert.equal(stepFaqItemByKey('what-is-arvica', 'ArrowUp'), 'demo-request');
+  assert.equal(stepFaqItemByKey('pricing', 'Home'), 'what-is-arvica');
+  assert.equal(stepFaqItemByKey('what-is-arvica', 'End'), 'demo-request');
+  assert.equal(stepFaqItemByKey('pricing', 'Enter'), null);
+});
+
+test('resolveFaqParam parses query overrides safely and defaults to Question 2', () => {
+  assert.equal(resolveFaqParam(null), 'ai-workflow');
+  assert.equal(resolveFaqParam('none'), null);
+  assert.equal(resolveFaqParam('pricing'), 'pricing');
+  assert.equal(resolveFaqParam('unknown-slug'), 'ai-workflow');
+});
+
+test('computeHandHorizontalScale mirrors hand asset cleanly when emergence side opposes asset orientation', () => {
+  assert.equal(computeHandHorizontalScale('right', 'right'), 1);
+  assert.equal(computeHandHorizontalScale('left', 'left'), 1);
+  assert.equal(computeHandHorizontalScale('right', 'left'), -1);
+});
+
+test('computeFaqSectionScale switches cleanly across desktop, tablet, and mobile viewports', () => {
+  assert.deepEqual(computeFaqSectionScale(1774), { scale: 1, layout: 'desktop' });
+  assert.equal(computeFaqSectionScale(1280).layout, 'desktop');
+  assert.equal(computeFaqSectionScale(900).layout, 'tablet');
+  assert.equal(computeFaqSectionScale(390).layout, 'mobile');
+});
+
+test('Pricing FAQ avoids invented currency figures or unverified financial claims', () => {
+  const pricing = FAQ_ITEMS.find((i) => i.id === 'pricing');
+  assert.ok(pricing);
+  assert.equal(/[0-9۰-۹$€]/.test(pricing.answer), false);
+});

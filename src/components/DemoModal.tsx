@@ -1,0 +1,447 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AlertCircle, Info, X } from 'lucide-react';
+import type { ThemeMode } from '../config/heroConfig';
+import { ThemedSelect } from './ThemedSelect';
+import {
+  createEmptyDemoRequest,
+  DEMO_ORGANIZATION_TYPES,
+  DEMO_TOPIC_OPTIONS,
+  validateDemoRequest,
+  type DemoRequestErrors,
+  type DemoRequestField,
+  type DemoRequestValues,
+} from '../config/demoRequest';
+
+const PREFERRED_CONTACT_OPTIONS = [
+  { value: 'email', label: 'ایمیل (پیش‌فرض)' },
+  { value: 'phone', label: 'تماس تلفنی' },
+];
+const ORGANIZATION_TYPE_OPTIONS = DEMO_ORGANIZATION_TYPES.map(({ id, label }) => ({ value: id, label }));
+
+interface DemoModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  theme: ThemeMode;
+}
+
+interface FieldProps {
+  id: string;
+  label: string;
+  isDark: boolean;
+  required?: boolean;
+  optional?: boolean;
+  error?: string;
+  hint?: string;
+  children: React.ReactNode;
+}
+
+function Field({ id, label, isDark, required, optional, error, hint, children }: FieldProps) {
+  const descriptionId = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+
+  return (
+    <div className="min-w-0">
+      <div className="mb-1.5 flex items-center gap-2">
+        <label id={`${id}-label`} htmlFor={id} className="text-sm font-semibold">
+          {label}
+          {required && <span className="ms-1 text-violet-600" aria-hidden="true">*</span>}
+        </label>
+        {optional && (
+          <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+            اختیاری
+          </span>
+        )}
+      </div>
+      {React.isValidElement(children)
+        ? React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
+            'aria-invalid': Boolean(error),
+            'aria-describedby': descriptionId,
+          'aria-labelledby': `${id}-label`,
+          })
+        : children}
+      {error ? (
+        <p id={`${id}-error`} className="mt-1.5 text-xs leading-5 text-rose-500" role="alert">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className={`mt-1.5 text-xs leading-5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) => {
+  const isDark = theme === 'dark';
+  const [form, setForm] = useState<DemoRequestValues>(createEmptyDemoRequest);
+  const [errors, setErrors] = useState<DemoRequestErrors>({});
+  const [unavailableNotice, setUnavailableNotice] = useState(false);
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const [dialogPortalRoot, setDialogPortalRoot] = useState<HTMLElement | null>(null);
+  const closeRef = useRef<() => void>(() => undefined);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const setDialogNode = useCallback((node: HTMLElement | null) => {
+    dialogRef.current = node;
+    setDialogPortalRoot(node);
+  }, []);
+
+  const closeDialog = useCallback(() => {
+    setForm(createEmptyDemoRequest());
+    setErrors({});
+    setUnavailableNotice(false);
+    onCloseRef.current();
+  }, []);
+  closeRef.current = closeDialog;
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      dialogRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    });
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeRef.current();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+      )).filter((element) => element.getClientRects().length > 0);
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialogRef.current.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialogRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus();
+    };
+  }, [isOpen]);
+
+  if (!isOpen || typeof document === 'undefined') return null;
+
+  const controlClass = `h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition-colors focus-visible:border-violet-500 focus-visible:ring-2 focus-visible:ring-violet-500/25 ${
+    isDark
+      ? 'border-white/15 bg-white/[0.045] text-white placeholder:text-slate-500'
+      : 'border-indigo-200 bg-white/80 text-slate-900 placeholder:text-slate-400'
+  }`;
+  const secondaryControlClass = `h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition-colors focus-visible:border-violet-500 focus-visible:ring-2 focus-visible:ring-violet-500/20 ${
+    isDark
+      ? 'border-white/10 bg-white/[0.025] text-white placeholder:text-slate-500'
+      : 'border-indigo-100 bg-indigo-50/30 text-slate-900 placeholder:text-slate-400'
+  }`;
+  const errorBorder = (field: DemoRequestField) => errors[field]
+    ? 'border-rose-500 focus-visible:border-rose-500 focus-visible:ring-rose-500/20'
+    : '';
+
+  const updateField = <K extends DemoRequestField>(field: K, value: DemoRequestValues[K]) => {
+    setForm((current) => ({ ...current, [field]: value }));
+    setErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+    if (field === 'preferredContact' && value === 'email') {
+      setErrors((current) => {
+        if (!current.phone) return current;
+        const next = { ...current };
+        delete next.phone;
+        return next;
+      });
+    }
+    setUnavailableNotice(false);
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextErrors = validateDemoRequest(form);
+    setErrors(nextErrors);
+    setUnavailableNotice(false);
+
+    const firstInvalidField = Object.keys(nextErrors)[0] as DemoRequestField | undefined;
+    if (firstInvalidField) {
+      window.requestAnimationFrame(() => {
+        document.getElementById(`demo-${firstInvalidField}`)?.focus();
+      });
+      return;
+    }
+
+    // No submission endpoint is configured. Keep all data transient and be explicit.
+    setUnavailableNotice(true);
+  };
+
+  return createPortal(
+    <div
+      dir="rtl"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/65 p-2 backdrop-blur-sm sm:p-5"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) closeDialog();
+      }}
+    >
+      <section
+        ref={setDialogNode}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="demo-modal-title"
+        aria-describedby="demo-modal-description"
+        tabIndex={-1}
+        className={`w-full max-w-[760px] overflow-y-auto rounded-3xl border p-4 shadow-2xl sm:p-7 ${
+          isDark
+            ? 'max-h-[calc(100dvh-1rem)] border-violet-300/20 bg-[#151238] text-white shadow-black/40 sm:max-h-[calc(100dvh-2.5rem)]'
+            : 'max-h-[calc(100dvh-1rem)] border-indigo-100 bg-[#FCFBFF] text-[#110D3C] shadow-indigo-950/20 sm:max-h-[calc(100dvh-2.5rem)]'
+        }`}
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <div className="mb-5 flex items-start justify-between gap-4 sm:mb-6">
+          <div className="min-w-0">
+            <h2 id="demo-modal-title" className="text-lg font-bold sm:text-2xl">
+              درخواست دمو ARVICA
+            </h2>
+            <p id="demo-modal-description" className={`mt-1.5 text-sm leading-6 ${isDark ? 'text-indigo-100/75' : 'text-slate-600'}`}>
+              اطلاعات کاری را وارد کنید تا فرم آن‌ها را در همین صفحه بررسی کند.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={closeDialog}
+            aria-label="بستن فرم درخواست دمو"
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-violet-500 ${
+              isDark ? 'text-indigo-100 hover:bg-white/10' : 'text-slate-600 hover:bg-indigo-100/70'
+            }`}
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className={`mb-5 flex items-start gap-2.5 rounded-2xl border p-3 text-xs leading-5 sm:text-sm ${
+          isDark
+            ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-100/90'
+            : 'border-amber-300/50 bg-amber-50 text-amber-950'
+        }`}>
+          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p>ثبت آنلاین درخواست در حال حاضر فعال نیست. این فرم اطلاعاتی ارسال یا ذخیره نمی‌کند.</p>
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+            <Field id="demo-fullName" label="نام و نام خانوادگی" isDark={isDark} required error={errors.fullName}>
+              <input
+                id="demo-fullName"
+                data-autofocus
+                type="text"
+                name="name"
+                autoComplete="name"
+                required
+                value={form.fullName}
+                onChange={(event) => updateField('fullName', event.target.value)}
+                className={`${controlClass} ${errorBorder('fullName')}`}
+                placeholder="نام و نام خانوادگی"
+              />
+            </Field>
+
+            <Field id="demo-roleTitle" label="نقش یا سمت" isDark={isDark} required error={errors.roleTitle}>
+              <input
+                id="demo-roleTitle"
+                type="text"
+                name="roleTitle"
+                autoComplete="organization-title"
+                required
+                value={form.roleTitle}
+                onChange={(event) => updateField('roleTitle', event.target.value)}
+                className={`${controlClass} ${errorBorder('roleTitle')}`}
+                placeholder="مثال: مدیر آزمایشگاه"
+              />
+            </Field>
+
+            <Field id="demo-workEmail" label="ایمیل کاری" isDark={isDark} required error={errors.workEmail}>
+              <input
+                id="demo-workEmail"
+                type="email"
+                name="email"
+                autoComplete="email"
+                dir="ltr"
+                required
+                value={form.workEmail}
+                onChange={(event) => updateField('workEmail', event.target.value)}
+                className={`${controlClass} text-left ${errorBorder('workEmail')}`}
+                placeholder="name@organization.com"
+              />
+            </Field>
+
+            <Field id="demo-preferredContact" label="روش ترجیحی تماس" isDark={isDark} optional>
+              <ThemedSelect
+                id="demo-preferredContact"
+                name="preferredContact"
+                value={form.preferredContact}
+                options={PREFERRED_CONTACT_OPTIONS}
+                placeholder="انتخاب روش تماس"
+                isDark={isDark}
+                portalRoot={dialogPortalRoot}
+                onChange={(value) => updateField('preferredContact', value as DemoRequestValues['preferredContact'])}
+              />
+            </Field>
+
+            <div className="sm:col-span-2">
+              <Field id="demo-organizationName" label="نام آزمایشگاه یا سازمان" isDark={isDark} required error={errors.organizationName}>
+                <input
+                  id="demo-organizationName"
+                  type="text"
+                  name="organization"
+                  autoComplete="organization"
+                  required
+                  value={form.organizationName}
+                  onChange={(event) => updateField('organizationName', event.target.value)}
+                  className={`${controlClass} ${errorBorder('organizationName')}`}
+                  placeholder="نام مجموعه"
+                />
+              </Field>
+            </div>
+
+            <div className="sm:col-span-2">
+              <Field id="demo-topic" label="موضوع مورد علاقه" isDark={isDark} required error={errors.topic}>
+                <ThemedSelect
+                  id="demo-topic"
+                  name="topic"
+                  required
+                  value={form.topic}
+                  options={DEMO_TOPIC_OPTIONS}
+                  placeholder="انتخاب موضوع"
+                  isDark={isDark}
+                  portalRoot={dialogPortalRoot}
+                  onChange={(value) => updateField('topic', value)}
+                />
+              </Field>
+            </div>
+
+            {form.preferredContact === 'phone' && (
+              <div className="sm:col-span-2">
+                <Field id="demo-phone" label="شماره تماس" isDark={isDark} required error={errors.phone} hint="این شماره فقط زمانی لازم است که تماس تلفنی را انتخاب کنید.">
+                  <input
+                    id="demo-phone"
+                    type="tel"
+                    name="tel"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    dir="ltr"
+                    required
+                    value={form.phone}
+                    onChange={(event) => updateField('phone', event.target.value)}
+                    className={`${controlClass} text-left ${errorBorder('phone')}`}
+                    placeholder="09123456789"
+                  />
+                </Field>
+              </div>
+            )}
+          </div>
+
+          <details className={`group rounded-2xl border p-3.5 sm:p-4 ${
+            isDark ? 'border-white/10 bg-white/[0.025]' : 'border-indigo-100 bg-indigo-50/30'
+          }`}>
+            <summary className={`cursor-pointer list-none text-sm font-semibold outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-violet-500 ${isDark ? 'text-indigo-100' : 'text-indigo-950'}`}>
+              اطلاعات تکمیلی <span className={`ms-1 text-xs font-normal ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>(اختیاری)</span>
+              <span aria-hidden="true" className="ms-2 inline-block text-violet-600 transition-transform group-open:rotate-180">⌄</span>
+            </summary>
+            <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+              <Field id="demo-organizationType" label="نوع مجموعه" isDark={isDark} optional error={errors.organizationType}>
+                <ThemedSelect
+                  id="demo-organizationType"
+                  name="organizationType"
+                  value={form.organizationType}
+                  options={ORGANIZATION_TYPE_OPTIONS}
+                  placeholder="انتخاب کنید"
+                  isDark={isDark}
+                  portalRoot={dialogPortalRoot}
+                  onChange={(value) => updateField('organizationType', value)}
+                />
+              </Field>
+
+              <Field id="demo-city" label="شهر" isDark={isDark} optional>
+                <input
+                  id="demo-city"
+                  type="text"
+                  name="city"
+                  autoComplete="address-level2"
+                  value={form.city}
+                  onChange={(event) => updateField('city', event.target.value)}
+                  className={secondaryControlClass}
+                  placeholder="نام شهر"
+                />
+              </Field>
+
+              <div className="sm:col-span-2">
+                <Field id="demo-description" label="توضیحات کوتاه" isDark={isDark} optional hint="لطفاً اطلاعات بیماران یا پرونده‌های پزشکی را وارد نکنید.">
+                  <textarea
+                    id="demo-description"
+                    name="description"
+                    rows={3}
+                    maxLength={300}
+                    value={form.description}
+                    onChange={(event) => updateField('description', event.target.value)}
+                    className={`${secondaryControlClass} h-auto min-h-24 resize-y py-3`}
+                    placeholder="اگر نکته‌ای برای هماهنگی دمو دارید، کوتاه بنویسید."
+                  />
+                </Field>
+              </div>
+            </div>
+          </details>
+
+          <p className={`flex items-start gap-2 text-xs leading-5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            فقط اطلاعات کاری لازم برای هماهنگی دمو را وارد کنید. از ثبت اطلاعات بیماران، پرونده پزشکی یا شناسه‌های حساس خودداری کنید.
+          </p>
+
+          {unavailableNotice && (
+            <p role="status" aria-live="polite" className={`rounded-2xl border p-3.5 text-sm leading-6 ${
+              isDark ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-100' : 'border-amber-300/50 bg-amber-50 text-amber-950'
+            }`}>
+              اطلاعات واردشده بررسی شد، اما ثبت آنلاین این درخواست در حال حاضر در دسترس نیست. هیچ اطلاعاتی ارسال یا ذخیره نشد.
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="h-12 w-full cursor-pointer rounded-2xl px-5 text-sm font-bold text-white shadow-lg shadow-violet-950/15 outline-none transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white active:scale-[0.99] dark:focus-visible:ring-offset-[#151238] sm:h-13"
+            style={{
+              background: isDark
+                ? 'linear-gradient(100deg, #4B32C8 0%, #7C5CFF 100%)'
+                : 'linear-gradient(100deg, #211975 0%, #613AD8 100%)',
+            }}
+          >
+            بررسی اطلاعات درخواست دمو
+          </button>
+        </form>
+      </section>
+    </div>,
+    document.body
+  );
+};

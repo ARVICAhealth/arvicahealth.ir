@@ -1,0 +1,93 @@
+# ARVICA Health Hero — Component & Animation Editing Guide
+
+## Modular File Structure
+
+- `src/config/heroConfig.ts`: Centralized tokens, brand colors (light/dark), navigation links, mascot coordinates, eye blink offsets, parallax depth factors, console & platform bounding boxes.
+- `src/config/heroLayout.ts`: Pure coordinate conversion (`rectToPercent`), viewport artboard scaling (`computeArtboardScale`), cursor parallax normalization, and Persian demo form validation.
+- `src/components/Navbar.tsx`: Frosted glass pill navbar, `ArvicaLogoMark`, `ARVICA Health` wordmark, RTL links, theme switch, Demo CTA button, and slide-down mobile/drawer menu.
+- `src/components/HeroContent.tsx`: Persian RTL headline with curved SVG brush underlines, supporting paragraph, Demo CTA button, and `ScrollIndicator`.
+- `src/components/ScientificBackground.tsx`: 7 independent background layers (gradient mesh, volumetric light shafts, molecular networks, microscope & test-tube rack silhouettes, DNA double helices, floating spheres, bottom waves).
+- `src/components/hero3d/`:
+  - `HeroCluster3D.tsx`: Orchestrator stage for all 3D layers.
+  - `MascotCharacter.tsx`: Individual character wrapper with independent `transform-origin`, floating keyframes, dual-eyelid blinking shutters, dynamic contact shadow, and hover/parallax controls.
+  - `CentralConsole.tsx`: Central ARVICA lab console with independent glowing flask aura and contact shadow.
+  - `CircularPlatform.tsx`: 3D circular platform disc, SVG glowing orbital rings, and orbiting 3D spheres.
+  - `DecorativeLeaves.tsx`: Dual translucent SVG botanical leaves with independent sway.
+  - `FloatingInterfaces.tsx`: Three 3D-perspective frosted glass SVG cards (test tubes, checklist, analytics bar chart).
+- `src/components/DemoModal.tsx`: Responsive, localized demo request form dialog. `src/config/demoRequest.ts` contains its form data and validation helpers.
+
+## Transparent 3D Assets (`src/assets/hero/`)
+
+- `mascot-blue.webp`
+- `mascot-green.webp`
+- `mascot-purple.webp`
+- `central-console.webp`
+- `circular-platform.webp`
+
+## Animation & Static Reference Controls
+
+- **Deterministic Static Reference Mode**: Append `?static=1` to the URL (e.g., `http://localhost:3000/?static=1`) to apply `.is-static`, freeze all CSS animations, disable blinking timers, and zero out cursor parallax for pixel-exact screenshot comparison.
+- **Theme Preview**: Append `?theme=dark` or toggle the navbar sun/moon switch.
+- **Per-Element Motion**: Edit `floatDurationSec`, `floatDelaySec`, `floatAmplitudePx`, `parallax`, and `eyes.blinkIntervalMs` in `src/config/heroConfig.ts`.
+
+## Product Ecosystem Showcase (`src/components/ecosystem/`)
+
+- `src/config/ecosystemConfig.ts`: Centralized configuration for the `1774 × 446` desktop reference artboard, header copy, `ARVICA Lab` and `AI Agents` product cards, cycling chat messages, KPI metrics, animation timings (`ECOSYSTEM_ANIMATION_CONFIG`), and hash route helpers (`#products/arvica-lab`, `#products/ai-agents`).
+- `src/components/ecosystem/ProductEcosystemSection.tsx`: Responsive container with `IntersectionObserver` animation gating, proportional desktop scaling (`1774px` reference), and mobile vertical flow (`ARVICA Lab` → vertical connector → `AI Agents`).
+- `src/components/ecosystem/EcosystemBackground.tsx`: Multi-radial light/dark backdrop, top-left hexagonal molecular network, sweeping curves, bottom-left tilted DNA fragment, far-right vertical DNA double helix, and floating spheres.
+- `src/components/ecosystem/SectionHeader.tsx`: Editable `محصولات ARVICA` pill badge, headline, and description.
+- `src/components/ecosystem/EcosystemConnector.tsx`: Central glowing ARVICA core, glass ring, rotating orbital ring, and animated energy strands (`horizontal` on desktop, `vertical` on mobile).
+- `src/components/ecosystem/ProductCard.tsx`: Reusable glassmorphism card (`±2°` pointer tilt on desktop) with checkmark list and theme-aware `بیشتر بدانید` CTA button.
+- `src/components/ecosystem/AgentIllustrationScene.tsx`: Green & Purple mascots with blinking eyes, botanical leaves, tilted frosted-glass Chat UI with cycling bubbles, and floating Chat/Sparkle squircles.
+- `src/components/ecosystem/DashboardIllustrationScene.tsx`: Blue headset mascot with curved happy-eye expression, tilted metallic laptop dashboard with animated KPI cards and wave area chart, plus floating Flask and Analytics tiles.
+- `src/components/ecosystem/ProductDetailModal.tsx`: Interactive product detail dialog triggered by card CTA buttons or URL hash navigation.
+
+## Solutions Transformation Section (`src/components/solutions/`)
+
+- `src/config/solutionsConfig.ts`: Centralized configuration for the `1672 × 861` desktop artboard, header copy, 4 industry tab definitions (`diagnostic-labs`, `hospitals`, `clinics`, `lab-networks`), aligned WebP scene pairs, foreground overlay coordinates (`wallSign`, `dashboardScreen`, `beforeScreen`, `mascot`, `signalCard`), before/after comparison lists, qualitative benefit cards (with optional `verifiedMetric` extension slot), animation timings (`SOLUTIONS_ANIMATION_CONFIG`), and pure slider math helpers (`clampSliderPercent`, `stepSliderByKey`, `computeSectionScale`).
+- `src/components/solutions/SolutionsTransformationSection.tsx`: Responsive container (`desktop` proportional `1672 × 861` scaling, `tablet`, `mobile`), image preloading, and `IntersectionObserver` animation/discovery gating.
+- `src/components/solutions/SolutionsBackground.tsx`: Seamless light/dark gradient mesh, sweeping curves, top-left hexagonal molecular network, top-right DNA helix, and ambient floating orb particles.
+- `src/components/solutions/SolutionsHeader.tsx`: `راهکارها` glass pill badge, Persian headline (`تفاوت را با ARVICA تجربه کنید`) with independent curved purple SVG brush underline, and subtitle.
+- `src/components/solutions/IndustrySelector.tsx`: Accessible `role="tablist"` with 4 pill tabs, RTL keyboard navigation (`ArrowLeft`/`ArrowRight`/`Home`/`End`), and 2×2 responsive mobile grid.
+- `src/components/solutions/TransformationComparison.tsx`: Hardware-accelerated `clip-path` + CSS `--split-pct` comparison viewport (`1342 × 424` desktop), 60fps pointer dragging without React re-renders, click-to-jump positioning, `role="slider"` keyboard access, one-time discovery sweep (`42% -> 65% -> 42%`), and mobile stacked panels.
+- `src/components/solutions/ComparisonSceneLayers.tsx`: Independent `BeforeSceneLayer` (aligned WebP + legacy monochrome spreadsheet monitor overlay) and `AfterSceneLayer` (aligned WebP + glowing `ARVICA Health` wall emblem + live animated `ARVICA` monitor dashboard + floating signal card + blinking `mascot-blue.webp` + ambient particles).
+- `src/components/solutions/SolutionInfoPanels.tsx`: Overlapping glassmorphism `قبل از ARVICA` and `با ARVICA` cards with animated list transitions.
+- `src/components/solutions/BenefitCards.tsx`: Four qualitative outcome cards (`2×2` mobile, `4-col` desktop) with icon squircles and optional `verifiedMetric` support.
+
+### Solutions Scene Assets (`public/assets/solutions/`)
+
+- `lab-before-arvica-v3.webp` & `lab-after-arvica-v3.webp`
+- `hospital-before-arvica.webp` & `hospital-after-arvica.webp`
+- `clinics-before-arvica.webp` & `clinics-after-arvica.webp`
+- `network-before-arvica.webp` & `network-after-arvica.webp`
+
+### Interactive & QA Query Controls
+
+- `?split=20` or `?split=75`: Override the initial before/after slider percentage (`0–100`, default `42`).
+- `?faq=what-is-arvica|ai-workflow|pricing|demo-request|none`: Pre-expand a specific FAQ item (`ai-workflow` by default, or `none` to start collapsed).
+- `?static=1`: Freeze CSS/timer animations and discovery sweep for deterministic screenshot comparison.
+- `?theme=dark`: Launch directly in Dark Mode.
+
+## Character Team Section (`src/components/CharacterTeamSection.tsx`)
+
+- Presents the three ARVICA characters as a responsive team section with separate character and laboratory-prop assets in `src/assets/team/`.
+
+## Site Footer (`src/components/footer/SiteFooter.tsx`)
+
+- Responsive Persian RTL footer with themed background, grouped navigation, social links, and newsletter form UI.
+
+## Interactive FAQ Section (`src/components/faq/`)
+
+- `src/config/faqConfig.ts`: Centralized dimensions (`FAQ_REF_WIDTH=1774`, `FAQ_REF_HEIGHT=440`), `FAQ_DEFAULT_ACTIVE_ID='ai-workflow'`, `FAQ_ANIMATION_CONFIG`, `FAQ_HEADER_CONTENT`, `FAQ_ITEMS` (per-question copy, hand asset, held object asset, emergence side, gesture timings, and theme lighting effects), and pure accordion/scaling helpers (`toggleFaqItem`, `stepFaqItemByKey`, `resolveFaqParam`, `computeHandHorizontalScale`, `computeFaqSectionScale`).
+- `src/components/faq/FAQSection.tsx`: Responsive section orchestrator (`id="faq"`) with `IntersectionObserver` animation gating, `prefers-reduced-motion` support, proportional `1774 × 440` desktop artboard scaling, and tablet/mobile flow.
+- `src/components/faq/FAQBackground.tsx`: Light lavender & dark deep-navy gradient backdrop, sweeping curves & luminous ridges, left hexagonal molecular network, and right vertical DNA double helix.
+- `src/components/faq/FAQHeader.tsx`: Centered `سوالات متداول` pill badge, gradient heading (`پاسخ به سوالات شما`), and `آنچه درباره ARVICA بیشتر می‌خواهید بدانید.` subtitle.
+- `src/components/faq/FAQAccordion.tsx`: Single-expanded accordion manager with `ArrowUp`/`ArrowDown`/`Home`/`End` keyboard navigation.
+- `src/components/faq/FAQItem.tsx`: Individual glassmorphism FAQ card with smooth grid-row expansion, icon hover micro-interaction, and optional CTA link (`ثبت درخواست دمو` / `هماهنگی مشاوره`).
+- `src/components/faq/AnimatedRoboticHand.tsx`: Exterior card-edge emergence choreography (`RoboticWristConnector`, clipped slide stage, `QuestionSpecificObject`, `DecorativeMotionLines`, `LightingEffects`), clean timeout cancellation on rapid switching, and responsive tablet/mobile sizing & corner placement.
+
+### FAQ Transparent Assets (`src/assets/faq/`)
+
+- `hands/blue-robotic-hand.webp`, `hands/purple-robotic-hand.webp`, `hands/green-robotic-hand.webp`
+- `objects/arvica-symbol.webp`, `objects/ai-processor.webp`, `objects/calculator.webp`, `objects/calendar.webp`, `objects/confirmation-check.webp`
+

@@ -1,0 +1,8 @@
+{
+  "name": "ARVICA Health — Smart Laboratory Platform",
+  "description": "پلتفرم یکپارچه و دستیاران هوشمند ARVICA Health برای مدیریت آزمایشگاه و ارتباط با بیماران",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
