@@ -118,6 +118,9 @@
 .site-footer__bottom-mark .arvica-logo-mark { width: 40px; height: 40px; }
 .site-footer__policies { display: flex; flex-wrap: wrap; justify-content: start; gap: .45rem 1.15em; }
 .site-footer__policies li + li { border-inline-start: 1px solid var(--footer-edge); padding-inline-start: 1.15em; }
+.site-footer__policies a { border-radius: 4px; text-decoration: none; transition: color 160ms ease; }
+.site-footer__policies a:hover { color: var(--footer-accent); text-decoration: underline; text-underline-offset: 3px; }
+.site-footer__policies a:focus-visible { outline: 2px solid var(--footer-accent); outline-offset: 3px; }
 .site-footer__copyright { justify-self: end; }
 
 .site-footer__modal-backdrop {

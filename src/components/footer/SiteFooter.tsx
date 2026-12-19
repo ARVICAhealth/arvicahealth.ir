@@ -4,6 +4,7 @@ import {
   BookOpen, Building2, CheckCircle2, ChevronLeft, Layers3, Linkedin, Mail, Network, Send, X,
 } from 'lucide-react';
 import type { ThemeMode } from '../../config/heroConfig';
+import type { SitePageId } from '../../config/sitePages';
 import flask from '../../assets/team/flask.webp';
 import { ArvicaLogoMark } from '../Navbar';
 import './SiteFooter.css';
@@ -16,7 +17,7 @@ interface FooterLink {
 const groups: { title: string; icon: typeof BookOpen; links: FooterLink[] }[] = [
   {
     title: 'منابع', icon: BookOpen,
-    links: [{ label: 'وبلاگ' }, { label: 'مقالات و تحقیقات' }, { label: 'مرکز راهنما' }, { label: 'سوالات متداول', href: '#faq' }],
+    links: [{ label: 'وبلاگ' }, { label: 'مقالات و تحقیقات' }, { label: 'مرکز راهنما' }, { label: 'سوالات متداول', href: '/#faq' }],
   },
   {
     title: 'شرکت', icon: Building2,
@@ -28,16 +29,16 @@ const groups: { title: string; icon: typeof BookOpen; links: FooterLink[] }[] = 
   {
     title: 'راهکارها', icon: Network,
     links: [
-      { label: 'آزمایشگاه‌ها', href: '#solutions' }, { label: 'کلینیک‌ها' },
-      { label: 'مراکز درمانی' }, { label: 'شبکه‌های آزمایشگاهی' },
+      { label: 'آزمایشگاه‌ها', href: '/solutions/' }, { label: 'کلینیک‌ها', href: '/solutions/' },
+      { label: 'مراکز درمانی', href: '/solutions/' }, { label: 'شبکه‌های آزمایشگاهی', href: '/solutions/' },
     ],
   },
   {
     title: 'محصولات', icon: Layers3,
     links: [
-      { label: 'پلتفرم آزمایشگاهی', href: '#products/arvica-lab' },
-      { label: 'دستیاران هوشمند', href: '#products/ai-agents' },
-      { label: 'نقشه راه محصول' },
+      { label: 'پلتفرم آزمایشگاهی', href: '/products/#products/arvica-lab' },
+      { label: 'دستیاران هوشمند', href: '/products/#products/ai-agents' },
+      { label: 'نقشه راه محصول', href: '/products/' },
     ],
   },
 ];
@@ -46,7 +47,11 @@ const socials = [
   { label: 'LinkedIn', icon: Linkedin },
   { label: 'ایمیل', icon: Mail },
 ];
-const policies = ['حریم خصوصی', 'شرایط استفاده', 'سیاست کوکی‌ها'];
+const policies: { label: string; href: string; page: SitePageId }[] = [
+  { label: 'حریم خصوصی', href: '/privacy/', page: 'privacy' },
+  { label: 'شرایط استفاده', href: '/terms/', page: 'terms' },
+  { label: 'سیاست کوکی‌ها', href: '/cookies/', page: 'cookies' },
+];
 
 function FooterDecoration() {
   return (
@@ -83,7 +88,7 @@ function FooterDecoration() {
   );
 }
 
-export function SiteFooter({ theme }: { theme: ThemeMode }) {
+export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavigatePage: (page: SitePageId) => void }) {
   const isDark = theme === 'dark';
   const [newsletterConfirmationOpen, setNewsletterConfirmationOpen] = useState(false);
 
@@ -125,7 +130,7 @@ export function SiteFooter({ theme }: { theme: ThemeMode }) {
             </nav>
           ))}
           <div className="site-footer__brand">
-            <a href="#top" className="site-footer__wordmark font-latin" dir="ltr" aria-label="ARVICA Health">
+            <a href="/" className="site-footer__wordmark font-latin" dir="ltr" aria-label="ARVICA Health">
               <ArvicaLogoMark />
               <span aria-hidden="true">ARVICA<small>Health</small></span>
             </a>
@@ -144,9 +149,13 @@ export function SiteFooter({ theme }: { theme: ThemeMode }) {
             <path d="M1 35Q24 2 59 2H656C705 2 700 42 738 42H778C816 42 811 2 860 2H1457Q1492 2 1515 35" vectorEffect="non-scaling-stroke" />
           </svg>
           <ul className="site-footer__policies" aria-label="سیاست‌ها">
-            {policies.map((label) => <li key={label}><span aria-disabled="true">{label}</span></li>)}
+            {policies.map(({ label, href, page }) => (
+              <li key={label}>
+                <a href={href} onClick={(event) => { event.preventDefault(); onNavigatePage(page); }}>{label}</a>
+              </li>
+            ))}
           </ul>
-          <a href="#top" className="site-footer__bottom-mark" aria-label="ARVICA Health"><ArvicaLogoMark /></a>
+          <a href="/" className="site-footer__bottom-mark" aria-label="ARVICA Health"><ArvicaLogoMark /></a>
           <p className="site-footer__copyright font-latin" dir="ltr">ARVICA Health® — All rights reserved.</p>
         </div>
       </div>

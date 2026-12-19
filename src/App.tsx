@@ -13,6 +13,8 @@ import { SolutionsTransformationSection } from './components/solutions/Solutions
 import { CharacterTeamSection } from './components/CharacterTeamSection';
 import { SiteFooter } from './components/footer/SiteFooter';
 import { FAQSection } from './components/faq/FAQSection';
+import { InformationalPage } from './components/InformationalPage';
+import { LegalPage } from './components/LegalPage';
 import {
   resolveProductByHash,
   type EcosystemProductId,
@@ -32,6 +34,7 @@ import {
   resolveFaqParam,
   type FaqItemId,
 } from './config/faqConfig';
+import { getSitePagePath, resolveSitePage, type SitePageId } from './config/sitePages';
 
 const STATIC_HERO_PARALLAX = { nx: 0, ny: 0 };
 const MAX_BACKGROUND_WIDTH = 3840;
@@ -71,7 +74,10 @@ export default function App() {
     w: typeof window !== 'undefined' ? window.innerWidth : REFERENCE_WIDTH,
     h: typeof window !== 'undefined' ? window.innerHeight : REFERENCE_HEIGHT,
   });
-  const [activeNavId, setActiveNavId] = useState<string>('home');
+  const [sitePage, setSitePage] = useState<SitePageId>(() =>
+    typeof window === 'undefined' ? 'home' : resolveSitePage(window.location.pathname),
+  );
+  const [activeNavId, setActiveNavId] = useState<string>(sitePage);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDemoOpen, setIsDemoOpen] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState<EcosystemProductId | null>(() => {
@@ -92,6 +98,20 @@ export default function App() {
   const selectThemePreference = useCallback((preference: ThemePreference) => {
     setThemePreference(preference);
   }, []);
+
+  const navigateToPage = useCallback((pageId: string) => {
+    const knownPage = (['home', 'products', 'solutions', 'about', 'contact', 'privacy', 'terms', 'cookies'] as const).find((page) => page === pageId);
+    if (!knownPage) return;
+    const nextPath = getSitePagePath(knownPage);
+    if (window.location.pathname !== nextPath || window.location.hash) {
+      window.history.pushState(null, '', nextPath);
+    }
+    setSitePage(knownPage);
+    setActiveNavId(knownPage);
+    setSelectedProductId(null);
+    setIsMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: isStatic ? 'instant' : 'smooth' });
+  }, [isStatic]);
 
   useEffect(() => {
     const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -115,12 +135,35 @@ export default function App() {
 
   // Track hash changes for #products/arvica-lab & #products/ai-agents
   useEffect(() => {
-    const onHashChange = () => {
+    const onLocationChange = () => {
+      const nextPage = resolveSitePage(window.location.pathname);
+      setSitePage(nextPage);
+      setActiveNavId(nextPage);
       setSelectedProductId(resolveProductByHash(window.location.hash));
+      window.scrollTo({ top: 0, behavior: 'instant' });
     };
+    const onHashChange = () => setSelectedProductId(resolveProductByHash(window.location.hash));
+    window.addEventListener('popstate', onLocationChange);
     window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    return () => {
+      window.removeEventListener('popstate', onLocationChange);
+      window.removeEventListener('hashchange', onHashChange);
+    };
   }, []);
+
+  useEffect(() => {
+    const titles: Record<SitePageId, string> = {
+      home: 'سلامت هوشمند آرویکا | صفحه اصلی',
+      products: 'محصولات | سلامت هوشمند آرویکا',
+      solutions: 'راهکارها | سلامت هوشمند آرویکا',
+      about: 'درباره ما | سلامت هوشمند آرویکا',
+      contact: 'تماس با ما | سلامت هوشمند آرویکا',
+      privacy: 'حریم خصوصی | سلامت هوشمند آرویکا',
+      terms: 'شرایط استفاده | سلامت هوشمند آرویکا',
+      cookies: 'سیاست کوکی‌ها | سلامت هوشمند آرویکا',
+    };
+    document.title = titles[sitePage];
+  }, [sitePage]);
 
   const handleExploreProduct = useCallback((productId: EcosystemProductId) => {
     setSelectedProductId(productId);
@@ -151,20 +194,25 @@ export default function App() {
     [viewport.w, viewport.h]
   );
 
-  const scrollToSection = (navId: string) => {
-    setActiveNavId(navId);
-    if (navId === 'home') {
-      heroRef.current?.scrollIntoView({ behavior: isStatic ? 'auto' : 'smooth' });
-      return;
-    }
-    if (navId === 'products') {
-      document.getElementById('ecosystem')?.scrollIntoView({ behavior: isStatic ? 'auto' : 'smooth' });
-      return;
-    }
-    if (navId === 'solutions') {
-      document.getElementById('solutions')?.scrollIntoView({ behavior: isStatic ? 'auto' : 'smooth' });
-      return;
-    }
+  const sharedNavbar = (
+    <Navbar
+      theme={theme}
+      themePreference={themePreference}
+      onSelectThemePreference={selectThemePreference}
+      onToggleTheme={toggleTheme}
+      onOpenDemo={() => setIsDemoOpen(true)}
+      onSelectNavLink={navigateToPage}
+      activeNavId={activeNavId}
+      isMenuOpen={isMenuOpen}
+      onToggleMenu={toggleMenu}
+      onCloseMenu={closeMenu}
+      isStatic={isStatic}
+    />
+  );
+
+  const scrollToSection = (sectionId: string) => {
+    const elementId = sectionId === 'products' ? 'ecosystem' : sectionId;
+    document.getElementById(elementId)?.scrollIntoView({ behavior: isStatic ? 'auto' : 'smooth' });
   };
 
   const isDark = theme === 'dark';
@@ -230,6 +278,8 @@ export default function App() {
         )}
       </div>
 
+      {sitePage === 'home' ? (
+      <>
       {/* HERO VIEWPORT SECTION */}
       <section
         ref={heroRef}
@@ -253,19 +303,7 @@ export default function App() {
                 transformOrigin: 'top center',
               }}
             >
-              <Navbar
-                theme={theme}
-                themePreference={themePreference}
-                onSelectThemePreference={selectThemePreference}
-                onToggleTheme={toggleTheme}
-                onOpenDemo={() => setIsDemoOpen(true)}
-                onSelectNavLink={scrollToSection}
-                activeNavId={activeNavId}
-                isMenuOpen={isMenuOpen}
-                onToggleMenu={toggleMenu}
-                onCloseMenu={closeMenu}
-                isStatic={isStatic}
-              />
+              {sharedNavbar}
             </div>
 
             <div className="relative z-10 flex h-full w-full items-center justify-center">
@@ -317,19 +355,7 @@ export default function App() {
           /* TABLET & MOBILE RESPONSIVE LAYOUT */
           <div className="relative z-10 mx-auto flex w-full max-w-[960px] flex-col px-4 pt-4 pb-12 sm:px-6 sm:pt-6">
             <div className="h-[62px] sm:h-[68px] w-full">
-              <Navbar
-                theme={theme}
-                themePreference={themePreference}
-                onSelectThemePreference={selectThemePreference}
-                onToggleTheme={toggleTheme}
-                onOpenDemo={() => setIsDemoOpen(true)}
-                onSelectNavLink={scrollToSection}
-                activeNavId={activeNavId}
-                isMenuOpen={isMenuOpen}
-                onToggleMenu={toggleMenu}
-                onCloseMenu={closeMenu}
-                isStatic={isStatic}
-              />
+              {sharedNavbar}
             </div>
 
             <div className="mt-8 sm:mt-10 flex flex-col items-center gap-6">
@@ -404,8 +430,28 @@ export default function App() {
         initialFaqId={initialParams.faqId}
         onRequestDemo={() => setIsDemoOpen(true)}
       />
+      </>
+      ) : (
+        <>
+          <header className="relative z-50 mx-auto w-full max-w-[1540px] px-4 pt-4 sm:px-6 sm:pt-6">
+            <div className="h-[62px] sm:h-[72px]">{sharedNavbar}</div>
+          </header>
+          {sitePage === 'products' && (
+            <ProductEcosystemSection theme={theme} isStatic={isStatic} onExploreProduct={handleExploreProduct} />
+          )}
+          {sitePage === 'solutions' && (
+            <SolutionsTransformationSection theme={theme} isStatic={isStatic} initialSplitPct={initialParams.splitPct} />
+          )}
+          {(sitePage === 'about' || sitePage === 'contact') && (
+            <InformationalPage page={sitePage} theme={theme} onRequestDemo={() => setIsDemoOpen(true)} />
+          )}
+          {(sitePage === 'privacy' || sitePage === 'terms' || sitePage === 'cookies') && (
+            <LegalPage page={sitePage} theme={theme} onNavigatePage={navigateToPage} />
+          )}
+        </>
+      )}
 
-      <SiteFooter theme={theme} />
+      <SiteFooter theme={theme} onNavigatePage={navigateToPage} />
 
       {/* Modals */}
       <DemoModal isOpen={isDemoOpen} onClose={() => setIsDemoOpen(false)} theme={theme} />

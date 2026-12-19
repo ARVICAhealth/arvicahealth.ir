@@ -307,7 +307,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       >
         {/* Left Zone: ARVICA Health Brand Lockup */}
         <a
-          href="#top"
+          href="/"
           className="flex items-center gap-3.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded-full py-1 pr-2"
           aria-label="ARVICA Health Home"
         >
@@ -333,7 +333,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Center Zone: Persian Navigation Links (exact screenshot left-to-right visual order) */}
         <nav
           aria-label="منوی اصلی"
-          className="hidden min-[1100px]:flex items-center gap-10 xl:gap-[68px]"
+          className="hidden min-[1100px]:flex items-center gap-3 xl:gap-6 2xl:gap-8"
         >
           {[...NAV_LINKS].reverse().map((link) => {
             const isActive = activeNavId === link.id;
@@ -476,7 +476,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span aria-hidden="true" className="h-10 w-10 shrink-0" />
               <h2 id="mobile-navigation-title" className="min-w-0">
                 <a
-                  href="#top"
+                  href="/"
                   aria-label="ARVICA Health Home"
                   onClick={(event) => {
                     event.preventDefault();

@@ -1,0 +1,31 @@
+export type SitePageId = 'home' | 'products' | 'solutions' | 'about' | 'contact' | 'privacy' | 'terms' | 'cookies';
+
+const PAGE_PATHS: Record<SitePageId, string> = {
+  home: '/',
+  products: '/products/',
+  solutions: '/solutions/',
+  about: '/about/',
+  contact: '/contact/',
+  privacy: '/privacy/',
+  terms: '/terms/',
+  cookies: '/cookies/',
+};
+
+export function resolveSitePage(pathname: string): SitePageId {
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+
+  switch (normalizedPath) {
+    case '/products': return 'products';
+    case '/solutions': return 'solutions';
+    case '/about': return 'about';
+    case '/contact': return 'contact';
+    case '/privacy': return 'privacy';
+    case '/terms': return 'terms';
+    case '/cookies': return 'cookies';
+    default: return 'home';
+  }
+}
+
+export function getSitePagePath(page: SitePageId): string {
+  return PAGE_PATHS[page];
+}

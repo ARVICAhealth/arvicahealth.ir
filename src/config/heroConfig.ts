@@ -84,9 +84,11 @@ export const HERO_COLORS = {
 } as const;
 
 export const NAV_LINKS: NavLinkItem[] = [
-  { id: 'home', label: 'خانه', href: '#top' },
-  { id: 'products', label: 'محصولات', href: '#products' },
-  { id: 'solutions', label: 'راهکارها', href: '#solutions' },
+  { id: 'home', label: 'خانه', href: '/' },
+  { id: 'products', label: 'محصولات', href: '/products/' },
+  { id: 'solutions', label: 'راهکارها', href: '/solutions/' },
+  { id: 'about', label: 'درباره ما', href: '/about/' },
+  { id: 'contact', label: 'تماس با ما', href: '/contact/' },
 ];
 
 export const MASCOTS_CONFIG: MascotConfig[] = [
