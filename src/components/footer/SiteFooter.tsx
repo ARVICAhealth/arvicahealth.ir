@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   BookOpen, Building2, CheckCircle2, ChevronLeft, Layers3, Linkedin, Mail, Network, Send, X,
@@ -91,12 +91,58 @@ function FooterDecoration() {
 export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavigatePage: (page: SitePageId) => void }) {
   const isDark = theme === 'dark';
   const [newsletterConfirmationOpen, setNewsletterConfirmationOpen] = useState(false);
+  const newsletterDialogRef = useRef<HTMLElement>(null);
 
   const handleNewsletterSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setNewsletterConfirmationOpen(true);
     event.currentTarget.reset();
   };
+
+  useEffect(() => {
+    if (!newsletterConfirmationOpen) return undefined;
+
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusFrame = window.requestAnimationFrame(() => {
+      newsletterDialogRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    });
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setNewsletterConfirmationOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab' || !newsletterDialogRef.current) return;
+      const focusable = Array.from(newsletterDialogRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )).filter((element) => element.getClientRects().length > 0);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        newsletterDialogRef.current.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !newsletterDialogRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !newsletterDialogRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus();
+    };
+  }, [newsletterConfirmationOpen]);
 
   return (
     <footer id="site-footer" className="site-footer" dir="rtl" data-theme={theme}>
@@ -164,6 +210,7 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
           if (event.target === event.currentTarget) setNewsletterConfirmationOpen(false);
         }}>
           <section
+            ref={newsletterDialogRef}
             aria-labelledby="footer-newsletter-title"
             aria-describedby="footer-newsletter-message"
             aria-modal="true"
@@ -171,7 +218,7 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
             className="site-footer__modal"
             dir="rtl"
           >
-            <button className="site-footer__modal-close" type="button" onClick={() => setNewsletterConfirmationOpen(false)} aria-label="بستن پیام">
+            <button data-autofocus className="site-footer__modal-close" type="button" onClick={() => setNewsletterConfirmationOpen(false)} aria-label="بستن پیام">
               <X aria-hidden="true" />
             </button>
             <CheckCircle2 className="site-footer__modal-icon" aria-hidden="true" />

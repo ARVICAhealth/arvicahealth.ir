@@ -308,7 +308,7 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
               zIndex: 30,
               touchAction: 'none',
             }}
-            className="group/handle absolute -translate-x-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing focus:outline-none"
+            className="group/handle absolute -translate-x-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-500 focus-visible:ring-4 focus-visible:ring-violet-500/75"
           >
             {/* Outer Luminous Halo Ring */}
             <div
