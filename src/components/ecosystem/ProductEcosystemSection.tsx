@@ -5,6 +5,7 @@ import {
   type EcosystemProductId,
 } from '../../config/ecosystemConfig';
 import type { ThemeMode } from '../../config/heroConfig';
+import { RESPONSIVE_LAYOUT_BREAKPOINTS } from '../../config/layout';
 import { AgentIllustrationScene } from './AgentIllustrationScene';
 import { DashboardIllustrationScene } from './DashboardIllustrationScene';
 import { EcosystemConnector } from './EcosystemConnector';
@@ -62,14 +63,14 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
     return () => obs.disconnect();
   }, [isStatic]);
 
-  const isDesktopTwoCol = viewportW >= 1200;
+  const isDesktopTwoCol = viewportW >= RESPONSIVE_LAYOUT_BREAKPOINTS.desktop;
   const pauseCardMotion = hoveredCard !== null;
 
   return (
     <section
       ref={sectionRef}
       id="ecosystem"
-      aria-label="محصولات و اکوسیستم هوشمند ARVICA"
+      aria-label="محصولات و اکوسیستم هوشمند آرویکا"
       className="relative w-full overflow-hidden"
     >
       {isDesktopTwoCol ? (

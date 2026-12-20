@@ -49,7 +49,7 @@
 .site-footer__inner { margin: auto; width: min(86%, 1530px); padding-block-start: clamp(2.75rem, 4.25vw, 4.75rem); }
 .site-footer__grid {
   display: grid;
-  grid-template-columns: 1.65fr .83fr 1.04fr 1fr .95fr 1.55fr;
+  grid-template-columns: 1.65fr 1.18fr 1fr 1.05fr 1.55fr;
   gap: clamp(.7rem, 1.4vw, 1.65rem);
   align-items: start;
   font-size: clamp(.78rem, .93vw, 1.04rem);
@@ -95,15 +95,17 @@
 .site-footer__brand { text-align: center; padding-block-start: .25em; }
 .site-footer__wordmark { display: inline-flex; align-items: center; gap: .44em; font-size: clamp(1.45rem, 1.85vw, 2rem); font-weight: 900; line-height: 1; }
 .site-footer__wordmark .arvica-logo-mark { width: 2.15em; height: 2.15em; }
-.site-footer__wordmark small { display: block; margin-block-start: .35em; letter-spacing: .27em; text-align: start; font-size: .56em; }
+.site-footer__wordmark small { display: block; margin-block-start: .35em; text-align: start; font-size: .56em; }
 .site-footer__brand p { margin: .8em 0 1.45em; font-weight: 750; line-height: 1.85; }
 .site-footer__social { display: flex; gap: clamp(.3rem, .45vw, .55rem); justify-content: center; }
-.site-footer__social button {
-  display: grid; place-items: center; width: clamp(29px, 2.35vw, 42px); aspect-ratio: 1;
+.site-footer__social a {
+  display: grid; place-items: center; width: clamp(38px, 2.75vw, 48px); aspect-ratio: 1;
   color: var(--footer-accent); background: var(--footer-panel); border-radius: .7rem;
   border: 1px solid color-mix(in srgb, var(--footer-edge), transparent 45%); box-shadow: 0 3px 10px var(--footer-shadow);
-  font-size: 1.2em;
+  font-size: 1.2em; transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }
+.site-footer__social a:hover { transform: translateY(-2px); border-color: var(--footer-accent); }
+.site-footer__social a:focus-visible { outline: 2px solid var(--footer-accent); outline-offset: 3px; }
 .site-footer__social svg { width: 54%; height: 54%; }
 
 .site-footer__bottom {
@@ -175,13 +177,26 @@
 
 @media (max-width: 1150px) {
   .site-footer__inner { width: 90%; }
-  .site-footer__grid { grid-template-columns: 1.6fr .8fr 1.1fr 1fr 1fr 1.35fr; }
-}
-@media (max-width: 1150px) {
-  .site-footer__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.7rem .9rem; }
-  .site-footer__newsletter { grid-column: span 2; padding-block: 0; }
-  .site-footer__brand { grid-column: 3 / 5; grid-row: 1; }
+  .site-footer__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.7rem .9rem; }
+  .site-footer__newsletter { grid-column: span 3; padding-block: 0; }
+  .site-footer__group { grid-column: span 2; }
+  .site-footer__group h2 { width: 100%; box-sizing: border-box; padding-inline: .65em; }
+  .site-footer__brand { grid-column: 4 / 7; grid-row: 1; }
   .site-footer__flask { opacity: .45; left: -1%; }
+}
+@media (max-width: 780px) {
+  .site-footer__bottom {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: .65rem;
+    margin-block-start: 2rem;
+    padding-block: 2rem .9rem;
+  }
+  .site-footer__bottom-mark { position: absolute; top: -.6rem; transform: none; }
+  .site-footer__bottom-mark .arvica-logo-mark { width: 32px; height: 32px; }
+  .site-footer__bottom-line { height: 1.7rem; }
+  .site-footer__policies { justify-content: center; }
+  .site-footer__copyright { justify-self: center; text-align: center; }
 }
 @media (max-width: 560px) {
   .site-footer__decoration {
@@ -192,13 +207,9 @@
   .site-footer__inner { width: 88%; }
   .site-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.7rem 1rem; }
   .site-footer__newsletter { grid-column: 1 / -1; border: 0; border-block-end: 1px solid var(--footer-edge); padding: 0 0 1.25rem; }
+  .site-footer__group:last-of-type { grid-column: 1 / -1; }
+  .site-footer__group:last-of-type ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-footer__brand { grid-column: 1 / -1; grid-row: auto; padding-block: .8rem 0; }
   .site-footer__dna { top: -1%; opacity: .37; }
   .site-footer__flask { bottom: 18%; }
-  .site-footer__bottom { grid-template-columns: 1fr; justify-items: center; gap: .65rem; margin-block-start: 2rem; padding-block-start: 2rem; }
-  .site-footer__bottom-mark { position: absolute; top: -.6rem; transform: none; }
-  .site-footer__bottom-mark .arvica-logo-mark { width: 32px; height: 32px; }
-  .site-footer__bottom-line { height: 1.7rem; }
-  .site-footer__policies { justify-content: center; }
-  .site-footer__copyright { justify-self: center; }
 }

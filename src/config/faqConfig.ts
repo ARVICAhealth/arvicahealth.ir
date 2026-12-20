@@ -1,3 +1,5 @@
+import { RESPONSIVE_LAYOUT_BREAKPOINTS } from './layout';
+
 export type FaqItemId =
   | 'what-is-arvica'
   | 'ai-workflow'
@@ -62,27 +64,27 @@ export const FAQ_ANIMATION_CONFIG = {
 
 export const FAQ_HEADER_CONTENT = {
   badgeLabel: 'سوالات متداول',
-  headingBefore: 'پاسخ به ',
-  headingHighlight: 'سوالات',
-  headingAfter: ' شما',
-  descBefore: 'آنچه درباره ',
-  descHighlight: 'ARVICA',
-  descAfter: ' بیشتر می‌خواهید بدانید.',
+  headingBefore: 'آینده آزمایشگاه، ',
+  headingHighlight: 'در چند پرسش',
+  headingAfter: '',
+  descBefore: 'درباره زیرساخت دیجیتال و ',
+  descHighlight: 'دستیارهای هوشمند',
+  descAfter: ' بیشتر بدانید.',
 };
 
 export const FAQ_ITEMS: FaqItemConfig[] = [
   {
     id: 'what-is-arvica',
-    question: 'ARVICA دقیقاً چیست؟',
+    question: 'زیرساخت دیجیتال آرویکا چه کاری انجام می‌دهد؟',
     answer:
-      'ARVICA یک اکوسیستم هوشمند مدیریت آزمایشگاه با دو محصول مکمل است: سامانه جامع آزمایشگاه (ARVICA Lab) برای مدیریت پذیرش، نمونه‌ها و گزارش‌دهی، و دستیاران هوشمند (AI Agents) برای پاسخ‌گویی به بیماران و اتوماسیون فرآیندها.',
+      'آرویکا پایه‌ای دیجیتال برای سامان‌دهی حضور و گردش‌کارهای منتخب آزمایشگاه فراهم می‌کند. دستیارهای هوشمند می‌توانند به این پایه افزوده شوند تا از وظایف مشخص پشتیبانی کنند. دامنه امکانات بر اساس نیاز، ماژول‌های انتخابی و دسترسی‌های تعریف‌شده تعیین می‌شود.',
     icon: 'layers',
     handAsset: '/src/assets/faq/hands/blue-robotic-hand.webp',
     handFacing: 'left',
     characterColor: 'blue',
     emergenceSide: 'left',
     heldObjectAsset: '/src/assets/faq/objects/arvica-symbol.webp',
-    heldObjectAlt: 'نماد سه‌گانه اکوسیستم ARVICA',
+    heldObjectAlt: 'نماد سه‌گانه اکوسیستم آرویکا',
     gestureType: 'present-symbol',
     hasMotionLines: true,
     animationDurationMs: 440,
@@ -98,16 +100,16 @@ export const FAQ_ITEMS: FaqItemConfig[] = [
   },
   {
     id: 'ai-workflow',
-    question: 'هوش مصنوعی در ARVICA چگونه کار می‌کند؟',
+    question: 'هوش مصنوعی در گردش‌کار آزمایشگاه چه نقشی دارد؟',
     answer:
-      'ARVICA از مدل‌های پیشرفته هوش مصنوعی برای خودکارسازی فرآیندهای آزمایشگاهی، تحلیل نتایج و افزایش دقت و سرعت استفاده می‌کند.',
+      'دستیارهای وظیفه‌محور می‌توانند در پاسخ به پرسش‌های عمومی و کارهای تکراریِ ازپیش‌تعریف‌شده کمک کنند. هر اقدام به اطلاعات در دسترس، مجوزها و پیکربندی وابسته است؛ تصمیم‌ها و گام‌های حساس باید زیر نظر نیروی انسانی بمانند.',
     icon: 'cpu',
     handAsset: '/src/assets/faq/hands/purple-robotic-hand.webp',
     handFacing: 'right',
     characterColor: 'purple',
     emergenceSide: 'right',
     heldObjectAsset: '/src/assets/faq/objects/ai-processor.webp',
-    heldObjectAlt: 'پردازنده هوش مصنوعی ARVICA',
+    heldObjectAlt: 'پردازنده هوش مصنوعی آرویکا',
     gestureType: 'hold-ai-processor',
     hasMotionLines: true,
     animationDurationMs: 450,
@@ -123,16 +125,16 @@ export const FAQ_ITEMS: FaqItemConfig[] = [
   },
   {
     id: 'pricing',
-    question: 'هزینه استفاده از ARVICA چقدر است؟',
+    question: 'هزینه استفاده از راهکارهای آرویکا چقدر است؟',
     answer:
-      'هزینه استفاده از ARVICA بر اساس محصول انتخابی، ماژول‌های مورد نیاز و ابعاد آزمایشگاه شما تعیین می‌شود. برای دریافت برآورد متناسب با نیازهای مرکز خود می‌توانید با تیم ما جلسه مشاوره هماهنگ کنید.',
+      'هزینه به اندازه مجموعه، ماژول‌های انتخابی و دامنه پیکربندی بستگی دارد و در این وب‌سایت عددی اعلام نمی‌شود. برای شناخت مسیر مناسب، ابتدا نیازها و گردش‌کارهای مجموعه بررسی می‌شوند.',
     icon: 'coins',
     handAsset: '/src/assets/faq/hands/purple-robotic-hand.webp',
     handFacing: 'right',
     characterColor: 'purple',
     emergenceSide: 'left',
     heldObjectAsset: '/src/assets/faq/objects/calculator.webp',
-    heldObjectAlt: 'ماشین‌حساب برآورد امکانات ARVICA',
+    heldObjectAlt: 'ماشین‌حساب برآورد امکانات آرویکا',
     secondaryObjectAsset: '/src/assets/faq/objects/confirmation-check.webp',
     gestureType: 'calculate-pricing',
     hasMotionLines: false,
@@ -150,20 +152,20 @@ export const FAQ_ITEMS: FaqItemConfig[] = [
   },
   {
     id: 'demo-request',
-    question: 'چگونه می‌توانیم درخواست دمو ثبت کنیم؟',
+    question: 'برای گفت‌وگو درباره نیاز مجموعه از کجا شروع کنیم؟',
     answer:
-      'در حال حاضر ثبت آنلاین درخواست دمو فعال نیست. فرم فقط اطلاعات را بررسی می‌کند و آن‌ها را ارسال یا ذخیره نمی‌کند.',
+      'می‌توانید فرم نمایشی درخواست دمو را باز کنید تا با پرسش‌های اولیه آشنا شوید. این نسخه اطلاعات را ارسال یا ذخیره نمی‌کند و ثبت آنلاین درخواست فعال نیست.',
     icon: 'calendar',
     handAsset: '/src/assets/faq/hands/green-robotic-hand.webp',
     handFacing: 'right',
     characterColor: 'green',
     emergenceSide: 'right',
     heldObjectAsset: '/src/assets/faq/objects/calendar.webp',
-    heldObjectAlt: 'کارت زمان‌بندی جلسه دمو ARVICA',
+    heldObjectAlt: 'کارت زمان‌بندی جلسه دمو آرویکا',
     secondaryObjectAsset: '/src/assets/faq/objects/confirmation-check.webp',
     gestureType: 'present-demo-invite',
     hasMotionLines: true,
-    actionLabel: 'ثبت درخواست دمو',
+    actionLabel: 'مشاهده فرم دمو',
     animationDurationMs: 450,
     animationDelayMs: 120,
     movementDistancePx: 114,
@@ -177,9 +179,9 @@ export const FAQ_ITEMS: FaqItemConfig[] = [
   },
   {
     id: 'lab-product',
-    question: 'ARVICA Lab چه بخش‌هایی را پوشش می‌دهد؟',
+    question: 'آیا یک پلتفرم برای همه آزمایشگاه‌ها به یک شکل است؟',
     answer:
-      'ARVICA Lab برای مدیریت پذیرش، انجام آزمایش‌ها، گزارش‌دهی و تحلیل نتایج طراحی شده است.',
+      'خیر. پایه دیجیتال می‌تواند از یک آزمایشگاه مستقل تا مجموعه‌های بزرگ‌تر، متناسب با اندازه، اولویت‌ها و گردش‌کارهای همان مجموعه طراحی شود. امکانات هر بخش پس از نیازسنجی مشخص می‌شوند.',
     icon: 'layers',
     handAsset: '',
     handFacing: 'left',
@@ -197,9 +199,9 @@ export const FAQ_ITEMS: FaqItemConfig[] = [
   },
   {
     id: 'ai-agents',
-    question: 'دستیاران هوشمند ARVICA چه نقشی دارند؟',
+    question: 'دستیارهای هوشمند چه چیزهایی را خودکار می‌کنند؟',
     answer:
-      'دستیاران هوشمند برای پاسخ‌گویی به پرسش‌های بیماران، راهنمایی و پشتیبانی از فرایندهای آزمایشگاه معرفی شده‌اند.',
+      'هر دستیار برای یک وظیفه مشخص تعریف می‌شود. نمونه‌های قابل بررسی می‌توانند پاسخ‌گویی به پرسش‌های عمومی، راهنمایی درباره گام بعدی یا پشتیبانی از کارهای تکراری باشند. سطح اقدام و نیاز به تأیید انسانی در هر پیکربندی روشن می‌شود.',
     icon: 'cpu',
     handAsset: '',
     handFacing: 'right',
@@ -217,9 +219,9 @@ export const FAQ_ITEMS: FaqItemConfig[] = [
   },
   {
     id: 'demo-meeting',
-    question: 'برای آشنایی با ARVICA چطور جلسه هماهنگ کنیم؟',
+    question: 'آیا این مسیر برای کلینیک‌ها و دیگر مراکز درمانی هم مناسب است؟',
     answer:
-      'در حال حاضر ثبت آنلاین درخواست دمو فعال نیست. فرم فقط اطلاعات را بررسی می‌کند و آن‌ها را ارسال یا ذخیره نمی‌کند.',
+      'نیازهای کلینیک‌ها و دیگر مراکز درمانی نیز قابل گفت‌وگو و بررسی است. شکل همکاری و امکانات مناسب هر مجموعه باید پس از شناخت فرایندها و نیازهای آن مشخص شود؛ این صفحه وعده یک بسته آماده و یکسان برای همه مراکز نمی‌دهد.',
     icon: 'calendar',
     handAsset: '',
     handFacing: 'right',
@@ -284,13 +286,13 @@ export function computeFaqSectionScale(viewportWidth: number): {
   scale: number;
   layout: 'desktop' | 'tablet' | 'mobile';
 } {
-  if (viewportWidth >= 1100) {
+  if (viewportWidth >= RESPONSIVE_LAYOUT_BREAKPOINTS.desktop) {
     return {
       scale: Math.min(1, viewportWidth / FAQ_REF_WIDTH),
       layout: 'desktop',
     };
   }
-  if (viewportWidth >= 720) {
+  if (viewportWidth >= RESPONSIVE_LAYOUT_BREAKPOINTS.tablet) {
     return {
       scale: 1,
       layout: 'tablet',

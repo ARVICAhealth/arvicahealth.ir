@@ -58,7 +58,7 @@ export const IndustrySelector: React.FC<IndustrySelectorProps> = ({
       dir="rtl"
       role="tablist"
       aria-label="انتخاب نوع مرکز درمانی و آزمایشگاهی"
-      className="relative z-20 grid w-full grid-cols-2 gap-2.5 sm:gap-3.5 min-[1100px]:flex min-[1100px]:items-center min-[1100px]:justify-center min-[1100px]:gap-4"
+      className="relative z-20 grid w-full grid-cols-2 gap-2.5 sm:gap-3.5 min-[1280px]:flex min-[1280px]:items-center min-[1280px]:justify-center min-[1280px]:gap-4"
     >
       {INDUSTRY_TABS.map((tab, idx) => {
         const Icon = TAB_ICONS[tab.id];
@@ -79,7 +79,7 @@ export const IndustrySelector: React.FC<IndustrySelectorProps> = ({
             data-testid={`industry-tab-${tab.id}`}
             onClick={() => onSelectIndustry(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`group relative flex min-h-[46px] min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 py-2 text-center text-[11px] font-bold leading-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 sm:min-h-[54px] sm:gap-2.5 sm:px-3 sm:text-[14.5px] min-[1100px]:h-[56px] min-[1100px]:min-w-[274px] min-[1100px]:shrink-0 min-[1100px]:whitespace-nowrap min-[1100px]:px-6 min-[1100px]:py-0 min-[1100px]:text-[16px] ${
+              className={`group relative flex min-h-[46px] min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 py-2 text-center text-[11px] font-bold leading-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 sm:min-h-[54px] sm:gap-2.5 sm:px-3 sm:text-[14.5px] min-[1280px]:h-[56px] min-[1280px]:min-w-[274px] min-[1280px]:shrink-0 min-[1280px]:whitespace-nowrap min-[1280px]:px-6 min-[1280px]:py-0 min-[1280px]:text-[16px] ${
               isStatic ? '' : 'transition-all duration-300 ease-out'
             } ${
               isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'

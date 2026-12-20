@@ -289,11 +289,11 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
           <div
             role="slider"
             tabIndex={0}
-            aria-label="مقایسه قبل و بعد از ARVICA"
+            aria-label="مقایسه چالش‌های رایج و مسیر قابل بررسی"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(ariaValue)}
-            aria-valuetext={`${Math.round(ariaValue)} درصد نمای قبل از ARVICA`}
+            aria-valuetext={`${Math.round(ariaValue)} درصد نمای چالش‌های رایج`}
             data-testid="solutions-slider-handle"
             onKeyDown={handleSliderKeyDown}
             onPointerDown={(e) => {

@@ -43,16 +43,16 @@ export const SolutionsHeader: React.FC<SolutionsHeaderProps> = ({
         isStatic ? '' : 'transition-all duration-700 ease-out'
       } ${isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
     >
-      {/* Main Heading: تفاوت را با ARVICA تجربه کنید */}
+      {/* Main Heading: تفاوت را با آرویکا تجربه کنید */}
       <h2
-        className={`text-[30px] sm:text-[42px] lg:text-[58px] font-black leading-[1.18] tracking-tight ${
+        className={`text-[length:var(--home-section-heading-size)] font-black leading-[1.22] tracking-tight ${
           isDark ? 'text-white' : 'text-[#110D3C]'
         }`}
       >
         <span>{SOLUTIONS_HEADER_CONTENT.headingStart}</span>
         <span className="relative inline-block px-1">
           <span
-            className="solutions-header__brand font-latin bg-clip-text text-transparent font-extrabold tracking-tight"
+            className="solutions-header__brand bg-clip-text text-transparent font-extrabold tracking-tight"
             data-theme={theme}
             data-hovered={isBrandHovered}
             onPointerEnter={handleBrandPointerEnter}

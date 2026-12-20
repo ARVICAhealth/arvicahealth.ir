@@ -21,6 +21,7 @@ interface FAQItemProps {
   index: number;
   layoutMode: 'desktop' | 'tablet' | 'mobile';
   onRequestDemo?: () => void;
+  onFreeAdvice?: () => void;
 }
 
 const QUESTION_ICONS: Record<
@@ -46,6 +47,7 @@ export const FAQItem: React.FC<FAQItemProps> = ({
   index,
   layoutMode,
   onRequestDemo,
+  onFreeAdvice,
 }) => {
   const isDark = theme === 'dark';
   const Icon = QUESTION_ICONS[item.icon];
@@ -180,11 +182,11 @@ export const FAQItem: React.FC<FAQItemProps> = ({
                 {item.answer}
               </p>
 
-              {item.actionLabel && onRequestDemo && (
+              {item.actionLabel && (onRequestDemo || onFreeAdvice) && (
                 <div className="mt-2.5 flex justify-start">
                   <button
                     type="button"
-                    onClick={onRequestDemo}
+                    onClick={item.id === 'pricing' ? (onFreeAdvice ?? onRequestDemo) : onRequestDemo}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
                       isDark
                         ? 'bg-violet-500/25 text-violet-200 hover:bg-violet-500/40'

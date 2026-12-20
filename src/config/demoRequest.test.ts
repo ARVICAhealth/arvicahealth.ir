@@ -38,6 +38,20 @@ test('accepts valid work email and defaults to email without requiring a phone n
   assert.deepEqual(validateDemoRequest(values), {});
 });
 
+test('accepts the free consultation subject preselected from the contact link', () => {
+  const values = validRequest();
+  values.topic = 'consultation';
+  assert.ok(DEMO_TOPIC_OPTIONS.some((option) => option.value === values.topic));
+  assert.deepEqual(validateDemoRequest(values), {});
+});
+
+test('accepts the general other-topics contact subject', () => {
+  const values = validRequest();
+  values.topic = 'other';
+  assert.ok(DEMO_TOPIC_OPTIONS.some((option) => option.value === values.topic));
+  assert.deepEqual(validateDemoRequest(values), {});
+});
+
 test('validates topic and optional audience against the site options', () => {
   const values = validRequest();
   values.topic = 'invented-topic';

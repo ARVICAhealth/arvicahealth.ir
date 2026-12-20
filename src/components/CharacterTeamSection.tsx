@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Headset } from 'lucide-react';
 import type { ThemeMode } from '../config/heroConfig';
 import reception from '../assets/team/reception.webp';
@@ -9,10 +10,35 @@ import './CharacterTeamSection.css';
 
 interface CharacterTeamSectionProps {
   theme: ThemeMode;
+  isStatic: boolean;
   onRequestDemo: () => void;
+  onFreeAdvice: () => void;
 }
 
-export function CharacterTeamSection({ theme, onRequestDemo }: CharacterTeamSectionProps) {
+export function CharacterTeamSection({ theme, isStatic, onRequestDemo, onFreeAdvice }: CharacterTeamSectionProps) {
+  const accentRef = useRef<HTMLSpanElement>(null);
+  const [accentInView, setAccentInView] = useState(isStatic);
+
+  useEffect(() => {
+    if (isStatic) {
+      setAccentInView(true);
+      return;
+    }
+
+    const accent = accentRef.current;
+    if (!accent || typeof IntersectionObserver === 'undefined') {
+      setAccentInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setAccentInView(entry.isIntersecting),
+      { threshold: 0.6 }
+    );
+    observer.observe(accent);
+    return () => observer.disconnect();
+  }, [isStatic]);
+
   return (
     <section
       id="character-team"
@@ -23,21 +49,27 @@ export function CharacterTeamSection({ theme, onRequestDemo }: CharacterTeamSect
     >
       <div className="character-team__copy">
         <h2 id="character-team-title">
-          <span className="block">آینده آزمایشگاه شما،</span>
-          از همین‌جا <span className="character-team__accent">آغاز می‌شود.</span>
+          <span className="block">پایه هوشمند آزمایشگاه شما،</span>
+          برای{' '}
+          <span
+            ref={accentRef}
+            className={`character-team__accent${accentInView ? ' is-marked' : ''}`}
+          >
+            آینده ساخته می‌شود.
+          </span>
         </h2>
         <p>
-          با <bdi className="font-latin font-extrabold text-[var(--team-accent)]">ARVICA</bdi>، اولین قدم را به سوی مدیریت هوشمند{' '}
-          <span className="min-[900px]:block">آزمایشگاه خود بردارید</span>
+          با <span className="font-extrabold text-[var(--team-accent)]">آرویکا</span>، زیرساخت دیجیتالی را متناسب با مسیر کاری خود بسازید؛{' '}
+          <span className="min-[1280px]:block">از خودکارسازی کارهای منتخب تا همراهی هوشمندتر.</span>
         </p>
         <div className="character-team__actions">
           <button type="button" onClick={onRequestDemo} className="character-team__demo">
             <ArrowRight aria-hidden="true" />
             درخواست دمو
           </button>
-          <button type="button" onClick={onRequestDemo} className="character-team__consultation">
+          <button type="button" onClick={onFreeAdvice} className="character-team__consultation">
             <Headset aria-hidden="true" />
-            مشاوره رایگان
+            گفت‌وگوی اولیه
           </button>
         </div>
       </div>

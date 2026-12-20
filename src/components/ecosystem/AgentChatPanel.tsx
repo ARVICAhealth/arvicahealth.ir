@@ -37,11 +37,12 @@ export const AgentChatPanel: React.FC<AgentChatPanelProps> = ({
   return (
     <div
     data-annotation-part="ai-chat-window"
-    className={`absolute top-[35%] overflow-hidden rounded-[19px] border shadow-[0_20px_38px_-16px_rgba(60,44,154,0.42)] ${
+    className={`absolute overflow-hidden rounded-[19px] border shadow-[0_20px_38px_-16px_rgba(60,44,154,0.42)] ${
       isDark ? 'border-violet-200/35 bg-[#191445]/95' : 'border-white bg-white/95'
     }`}
     style={{
       zIndex: 16,
+      top: '8%',
       left: '50%',
       width: 'min(330px, calc(100% - 54px))',
       aspectRatio: '330 / 246',

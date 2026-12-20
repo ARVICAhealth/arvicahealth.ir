@@ -10,13 +10,13 @@ import {
   toggleFaqItem,
 } from './faqConfig';
 
-test('FAQ_ITEMS preserves exact 4-question structure with Question 2 expanded by default', () => {
-  assert.equal(FAQ_ITEMS.length, 4);
+test('FAQ_ITEMS preserves the current question structure with Question 2 expanded by default', () => {
+  assert.equal(FAQ_ITEMS.length, 7);
   assert.equal(FAQ_DEFAULT_ACTIVE_ID, 'ai-workflow');
   assert.equal(FAQ_ITEMS[1].id, FAQ_DEFAULT_ACTIVE_ID);
   assert.deepEqual(
     FAQ_ITEMS.map((item) => item.emergenceSide),
-    ['left', 'right', 'left', 'right']
+    ['left', 'right', 'left', 'right', 'left', 'right', 'right']
   );
 });
 
@@ -28,10 +28,10 @@ test('toggleFaqItem enforces single expanded FAQ and collapses when re-selected'
 
 test('stepFaqItemByKey navigates accordion headers via ArrowUp, ArrowDown, Home, End', () => {
   assert.equal(stepFaqItemByKey('what-is-arvica', 'ArrowDown'), 'ai-workflow');
-  assert.equal(stepFaqItemByKey('demo-request', 'ArrowDown'), 'what-is-arvica');
-  assert.equal(stepFaqItemByKey('what-is-arvica', 'ArrowUp'), 'demo-request');
+  assert.equal(stepFaqItemByKey('demo-request', 'ArrowDown'), 'lab-product');
+  assert.equal(stepFaqItemByKey('what-is-arvica', 'ArrowUp'), 'demo-meeting');
   assert.equal(stepFaqItemByKey('pricing', 'Home'), 'what-is-arvica');
-  assert.equal(stepFaqItemByKey('what-is-arvica', 'End'), 'demo-request');
+  assert.equal(stepFaqItemByKey('what-is-arvica', 'End'), 'demo-meeting');
   assert.equal(stepFaqItemByKey('pricing', 'Enter'), null);
 });
 
@@ -51,7 +51,9 @@ test('computeHandHorizontalScale mirrors hand asset cleanly when emergence side 
 test('computeFaqSectionScale switches cleanly across desktop, tablet, and mobile viewports', () => {
   assert.deepEqual(computeFaqSectionScale(1774), { scale: 1, layout: 'desktop' });
   assert.equal(computeFaqSectionScale(1280).layout, 'desktop');
-  assert.equal(computeFaqSectionScale(900).layout, 'tablet');
+  assert.equal(computeFaqSectionScale(1279).layout, 'tablet');
+  assert.equal(computeFaqSectionScale(768).layout, 'tablet');
+  assert.equal(computeFaqSectionScale(767).layout, 'mobile');
   assert.equal(computeFaqSectionScale(390).layout, 'mobile');
 });
 

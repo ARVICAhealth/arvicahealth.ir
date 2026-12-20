@@ -1,3 +1,5 @@
+import { RESPONSIVE_LAYOUT_BREAKPOINTS } from './layout';
+
 export type IndustryId =
   | 'diagnostic-labs'
   | 'hospitals'
@@ -77,10 +79,10 @@ export const SOLUTIONS_ANIMATION_CONFIG = {
 } as const;
 
 export const SOLUTIONS_HEADER_CONTENT = {
-  headingStart: 'تفاوت را با ',
-  headingBrand: 'ARVICA',
-  headingEnd: ' تجربه کنید',
-  description: 'از فرآیندهای سنتی و پراکنده، تا یک اکوسیستم هوشمند و یکپارچه.',
+  headingStart: 'مسیر هوشمندسازی را از ',
+  headingBrand: 'نیاز واقعی',
+  headingEnd: ' شروع کنید',
+  description: 'برای آزمایشگاه‌های مستقل و شبکه‌ای، کلینیک‌ها و دیگر مراکز درمانی؛ ماژول‌ها و نقش هوش مصنوعی پس از شناخت گردش‌کار هر مجموعه، متناسب‌سازی می‌شوند.',
 };
 
 export const INDUSTRY_TABS: IndustryTabItem[] = [
@@ -110,7 +112,7 @@ export const INDUSTRY_SOLUTIONS: Record<IndustryId, IndustrySolutionConfig> = {
       },
       signalCard: { leftPct: 44.5, topPct: 23.2 },
     },
-    beforeTitle: 'قبل از ARVICA',
+    beforeTitle: 'چالش‌های رایج',
     beforeItems: [
       'ثبت دستی پذیرش و نتایج',
       'ارتباط محدود با بیماران',
@@ -118,40 +120,40 @@ export const INDUSTRY_SOLUTIONS: Record<IndustryId, IndustrySolutionConfig> = {
       'عدم یکپارچگی اطلاعات',
       'صرف زمان و هزینه بیشتر',
     ],
-    afterTitle: 'با ARVICA',
+    afterTitle: 'مسیر قابل پیکربندی',
     afterItems: [
-      'مدیریت دیجیتال پذیرش و نتایج',
-      'ارتباط هوشمند با بیماران',
-      'کاهش فرآیندهای دستی',
-      'یکپارچگی فرآیندها',
-      'مدیریت بهینه زمان و منابع',
+      'درگاه دیجیتال متناسب با نیاز مرکز',
+      'گردش‌کارهای منتخب در مسیری روشن‌تر',
+      'آماده‌سازی وظایف مناسب برای خودکارسازی',
+      'دستیار هوشمند با دسترسی‌های تعریف‌شده',
+      'گزارش‌گیری متناسب با پیکربندی',
     ],
-    dashboardSubtitle: 'پایش لحظه‌ای آزمایشگاه تشخیصی',
-    dashboardModules: ['پذیرش دیجیتال', 'پایش نمونه‌ها', 'گزارش هوشمند'],
+    dashboardSubtitle: 'نمونه نمایشیِ مسیر دیجیتال',
+    dashboardModules: ['درگاه دیجیتال', 'گردش‌کار منتخب', 'گزارش‌گیری'],
     benefits: [
       {
         id: 'efficiency',
         icon: 'layers',
-        kicker: 'کارایی عملیاتی',
-        title: 'مدیریت بهینه هزینه‌ها',
+        kicker: 'فرصت قابل بررسی',
+        title: 'سبک‌تر شدن کارهای تکراری',
       },
       {
         id: 'experience',
         icon: 'users',
         kicker: 'تجربه مراجعان',
-        title: 'تجربه بهتر بیماران',
+        title: 'مسیر دیجیتال روشن‌تر برای بیمار',
       },
       {
         id: 'response',
         icon: 'clock',
-        kicker: 'جریان پاسخ‌دهی',
-        title: 'تسریع فرآیند پاسخ‌دهی',
+        kicker: 'گردش‌کار',
+        title: 'زمینه برای پاسخ‌گویی روان‌تر',
       },
       {
         id: 'productivity',
         icon: 'chart',
-        kicker: 'بهره‌وری تیمی',
-        title: 'بهبود بهره‌وری تیم آزمایشگاه',
+        kicker: 'همراهی تیم',
+        title: 'تمرکز بیشتر بر کارهای تخصصی',
       },
     ],
   },
@@ -168,7 +170,7 @@ export const INDUSTRY_SOLUTIONS: Record<IndustryId, IndustrySolutionConfig> = {
       dashboardScreen: { leftPct: 41.4, topPct: 48.2, widthPct: 17.2, heightPct: 32.8 },
       signalCard: { leftPct: 32.0, topPct: 31.0 },
     },
-    beforeTitle: 'قبل از ARVICA',
+    beforeTitle: 'چالش‌های رایج',
     beforeItems: [
       'ارجاع کاغذی نمونه‌های بخش‌های بستری',
       'ناهماهنگی بین آزمایشگاه و پرستاری',
@@ -176,40 +178,40 @@ export const INDUSTRY_SOLUTIONS: Record<IndustryId, IndustrySolutionConfig> = {
       'جستجوی دستی پرونده بیماران',
       'بار کاری بالا در شیفت‌های بیمارستانی',
     ],
-    afterTitle: 'با ARVICA',
+    afterTitle: 'مسیر قابل بررسی',
     afterItems: [
-      'ارجاع دیجیتال درخواست‌های بخش‌ها',
-      'هماهنگی یکپارچه آزمایشگاه و کادر درمان',
-      'ارسال فوری هشدار نتایج حیاتی',
-      'دسترسی سریع به سوابق بیمار',
-      'اولویت‌بندی هوشمند نمونه‌های اورژانس',
+      'بررسی امکان سامان‌دهی ارجاع‌های منتخب',
+      'طراحی مسیر هماهنگی متناسب با دسترسی‌ها',
+      'شفاف‌تر شدن پیگیری وظایف و مسئولیت‌ها',
+      'گزارش‌گیری بر پایه داده‌های در دسترس',
+      'تعریف مرحله‌های نیازمند تأیید انسانی',
     ],
-    dashboardSubtitle: 'هماهنگی آزمایشگاه مرکزی بیمارستان',
-    dashboardModules: ['بخش‌های بستری', 'نمونه‌های اورژانسی', 'گزارش بالینی'],
+    dashboardSubtitle: 'نمونه مفهومی برای گفت‌وگوی نیازسنجی',
+    dashboardModules: ['ارجاع‌ها', 'گردش‌کار', 'گزارش مدیریتی'],
     benefits: [
       {
         id: 'hosp-coordination',
         icon: 'layers',
         kicker: 'هماهنگی بخش‌ها',
-        title: 'یکپارچگی آزمایشگاه و بخش‌های بستری',
+        title: 'طراحی مسیرهای هماهنگ‌تر',
       },
       {
         id: 'hosp-patient',
         icon: 'users',
-        kicker: 'مراقبت بیمار',
-        title: 'پشتیبانی دقیق‌تر از تصمیم پزشک',
+        kicker: 'دسترسی و مجوز',
+        title: 'مرزبندی روشن دسترسی‌ها',
       },
       {
         id: 'hosp-urgent',
         icon: 'clock',
-        kicker: 'نمونه‌های فوری',
-        title: 'گردش کار سریع‌تر نتایج اورژانسی',
+        kicker: 'پیگیری کارها',
+        title: 'دید روشن‌تر از مرحله‌های کار',
       },
       {
         id: 'hosp-team',
         icon: 'chart',
-        kicker: 'مدیریت شیفت',
-        title: 'تعادل بار کاری تیم آزمایشگاه',
+        kicker: 'همراهی نیروی انسانی',
+        title: 'حفظ تأیید انسانی در گام‌های حساس',
       },
     ],
   },
@@ -226,7 +228,7 @@ export const INDUSTRY_SOLUTIONS: Record<IndustryId, IndustrySolutionConfig> = {
       dashboardScreen: { leftPct: 40.9, topPct: 41.0, widthPct: 17.8, heightPct: 33.4 },
       signalCard: { leftPct: 32.5, topPct: 24.0 },
     },
-    beforeTitle: 'قبل از ARVICA',
+    beforeTitle: 'چالش‌های رایج',
     beforeItems: [
       'صف‌های طولانی در پذیرش کلینیک',
       'پیگیری تلفنی مکرر برای دریافت جواب',
@@ -234,40 +236,40 @@ export const INDUSTRY_SOLUTIONS: Record<IndustryId, IndustrySolutionConfig> = {
       'محدودیت دسترسی مراجعان به سوابق',
       'اتلاف وقت پذیرش در کارهای تکراری',
     ],
-    afterTitle: 'با ARVICA',
+    afterTitle: 'مسیر قابل بررسی',
     afterItems: [
-      'پذیرش سریع و نوبت‌دهی آنلاین',
-      'ارسال خودکار نتایج در پنل بیمار',
-      'اتصال مستقیم نسخه و آزمایشگاه',
-      'پاسخ‌گویی هوشمند به سوالات مراجعان',
-      'تجربه منظم و آرام در محیط کلینیک',
+      'سامان‌دهی درخواست‌ها بر اساس نیاز مرکز',
+      'راهنمایی مراجعان با اطلاعات تأییدشده',
+      'بررسی امکان اتصال گردش‌کارهای منتخب',
+      'دستیارهای هوشمند با محدوده روشن',
+      'تجربه دیجیتال منسجم‌تر برای مراجعان',
     ],
-    dashboardSubtitle: 'پنل یکپارچه پذیرش و کلینیک',
-    dashboardModules: ['نوبت‌دهی آنلاین', 'ارجاع پزشک', 'تحویل دیجیتال'],
+    dashboardSubtitle: 'نمونه مفهومی برای گفت‌وگوی نیازسنجی',
+    dashboardModules: ['درگاه دیجیتال', 'درخواست‌ها', 'راهنمای مراجعان'],
     benefits: [
       {
         id: 'clinic-queue',
         icon: 'layers',
         kicker: 'نظم پذیرش',
-        title: 'کاهش شلوغی و انتظار مراجعان',
+        title: 'سامان‌دهی بهتر مسیر مراجعه',
       },
       {
         id: 'clinic-portal',
         icon: 'users',
         kicker: 'ارتباط مستمر',
-        title: 'رضایت بیشتر بیماران و پزشکان',
+        title: 'ارتباط روشن‌تر با مراجعان',
       },
       {
         id: 'clinic-delivery',
         icon: 'clock',
-        kicker: 'تحویل نتیجه',
-        title: 'اطلاع‌رسانی خودکار آماده شدن جواب',
+        kicker: 'پشتیبانی هوشمند',
+        title: 'راهنمایی درباره گام بعدی',
       },
       {
         id: 'clinic-staff',
         icon: 'chart',
         kicker: 'کارایی تیم',
-        title: 'تمرکز کارکنان بر کیفیت خدمات',
+        title: 'فرصت بیشتر برای رسیدگی انسانی',
       },
     ],
   },
@@ -284,7 +286,7 @@ export const INDUSTRY_SOLUTIONS: Record<IndustryId, IndustrySolutionConfig> = {
       dashboardScreen: { leftPct: 38.6, topPct: 26.0, widthPct: 22.8, heightPct: 31.0 },
       signalCard: { leftPct: 29.5, topPct: 16.0 },
     },
-    beforeTitle: 'قبل از ARVICA',
+    beforeTitle: 'چالش‌های رایج',
     beforeItems: [
       'سامانه‌های مجزا در شعب مختلف',
       'پیگیری دشوار نمونه‌های ارسالی بین‌شعبی',
@@ -292,40 +294,40 @@ export const INDUSTRY_SOLUTIONS: Record<IndustryId, IndustrySolutionConfig> = {
       'ناهمگونی فرمت گزارش‌دهی شعب',
       'گزارش‌گیری دستی و زمان‌بر مدیریتی',
     ],
-    afterTitle: 'با ARVICA',
+    afterTitle: 'مسیر قابل پیکربندی',
     afterItems: [
-      'مدیریت متمرکز تمام شعب در یک پنل',
-      'ردیابی لحظه‌ای لجستیک و انتقال نمونه‌ها',
-      'توزیع هوشمند بار کاری بین آزمایشگاه‌ها',
-      'استانداردسازی گزارش‌ها در کل شبکه',
-      'تحلیل یکپارچه عملکرد شعب و مراکز',
+      'بررسی نیازهای هر مرکز و کل شبکه',
+      'گردش اطلاعات بر اساس مجوزهای تعریف‌شده',
+      'هماهنگی وظایف منتخب میان واحدها',
+      'گزارش‌گیری متناسب با داده‌های در دسترس',
+      'طراحی مرحله‌ای برای رشد مجموعه',
     ],
-    dashboardSubtitle: 'مرکز کنترل شبکه آزمایشگاه‌ها',
-    dashboardModules: ['پایش شعب', 'لجستیک نمونه', 'گزارش جامع'],
+    dashboardSubtitle: 'نمونه مفهومی برای شبکه چندمرکزی',
+    dashboardModules: ['واحدها', 'گردش‌کارها', 'گزارش‌ها'],
     benefits: [
       {
         id: 'net-central',
         icon: 'layers',
         kicker: 'مدیریت متمرکز',
-        title: 'نظارت یکپارچه بر تمامی شعب',
+        title: 'دید متمرکز بر نیازهای شبکه',
       },
       {
         id: 'net-transfer',
         icon: 'users',
         kicker: 'شبکه همکاران',
-        title: 'هماهنگی روان مراکز پذیرش و مرجع',
+        title: 'هماهنگی مرحله‌ای میان مراکز',
       },
       {
         id: 'net-logistics',
         icon: 'clock',
         kicker: 'انتقال نمونه',
-        title: 'ردیابی شفاف نمونه‌های ارسالی',
+        title: 'پیگیری روشن‌تر گردش کار',
       },
       {
         id: 'net-scale',
         icon: 'chart',
         kicker: 'توسعه‌پذیری',
-        title: 'بهره‌وری متوازن در کل شبکه',
+        title: 'پایه‌ای قابل توسعه با رشد شبکه',
       },
     ],
   },
@@ -359,13 +361,13 @@ export function computeSectionScale(viewportWidth: number): {
   scale: number;
   layout: 'desktop' | 'tablet' | 'mobile';
 } {
-  if (viewportWidth >= 1100) {
+  if (viewportWidth >= RESPONSIVE_LAYOUT_BREAKPOINTS.desktop) {
     return {
       scale: Math.min(1, viewportWidth / SOLUTIONS_REF_WIDTH),
       layout: 'desktop',
     };
   }
-  if (viewportWidth >= 720) {
+  if (viewportWidth >= RESPONSIVE_LAYOUT_BREAKPOINTS.tablet) {
     return {
       scale: 1,
       layout: 'tablet',

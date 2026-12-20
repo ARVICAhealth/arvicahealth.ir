@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Menu, Monitor, Moon, Sun, X } from 'lucide-react';
 import { NAV_LINKS, type ThemeMode, type ThemePreference } from '../config/heroConfig';
+import { RESPONSIVE_LAYOUT_BREAKPOINTS } from '../config/layout';
 import arvicaMark from '../assets/brand/arvica-mark-256.webp';
 
 interface NavbarProps {
@@ -261,7 +262,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [isMenuOpen, onCloseMenu]);
 
   useEffect(() => {
-    const desktopQuery = window.matchMedia('(min-width: 1100px)');
+    const desktopQuery = window.matchMedia(`(min-width: ${RESPONSIVE_LAYOUT_BREAKPOINTS.desktop}px)`);
     const closeOnDesktop = (event: MediaQueryListEvent) => {
       if (event.matches && isMenuOpen) onCloseMenu();
     };
@@ -295,7 +296,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     <>
       <header
         dir="ltr"
-        className={`relative z-40 flex h-full w-full items-center justify-between rounded-full border px-5 sm:px-7 min-[1100px]:px-9 transition-all duration-300 ${
+        className={`relative z-40 flex h-full w-full items-center justify-between rounded-full border px-5 sm:px-7 min-[1280px]:px-9 transition-all duration-300 ${
           isDark
             ? 'border-indigo-300/20 bg-[#151238]/78 shadow-[0_14px_38px_-12px_rgba(4,3,18,0.75)]'
             : 'border-white/90 bg-white/58 shadow-[0_14px_34px_-12px_rgba(116,108,210,0.24)]'
@@ -309,19 +310,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         <a
           href="/"
           className="flex items-center gap-3.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded-full py-1 pr-2"
-          aria-label="ARVICA Health Home"
+          aria-label="ARVICA Health, home"
         >
           <ArvicaLogoMark />
-          <div className="flex flex-col leading-none font-latin">
+          <div className="flex flex-col leading-none">
             <span
-              className={`text-[19px] sm:text-[22px] font-black tracking-[0.02em] whitespace-nowrap ${
+              className={`font-latin text-[19px] sm:text-[22px] font-black tracking-[0.02em] whitespace-nowrap ${
                 isDark ? 'text-white' : 'text-[#121042]'
               }`}
             >
               ARVICA
             </span>
             <span
-              className={`mt-[2px] text-[10px] sm:text-[11.5px] font-medium tracking-[0.38em] whitespace-nowrap ${
+              className={`font-latin mt-[2px] text-[10px] sm:text-[11.5px] font-medium tracking-[0.18em] whitespace-nowrap ${
                 isDark ? 'text-indigo-200/90' : 'text-[#1E1B52]/95'
               }`}
             >
@@ -333,7 +334,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Center Zone: Persian Navigation Links (exact screenshot left-to-right visual order) */}
         <nav
           aria-label="منوی اصلی"
-          className="hidden min-[1100px]:flex items-center gap-3 xl:gap-6 2xl:gap-8"
+          className="hidden min-[1280px]:flex items-center gap-3 xl:gap-6 2xl:gap-8"
         >
           {[...NAV_LINKS].reverse().map((link) => {
             const isActive = activeNavId === link.id;
@@ -372,7 +373,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Right Zone: Theme Switch + Demo Request CTA + Hamburger Menu */}
         <div className="flex items-center gap-3 sm:gap-6 shrink-0">
           {/* Theme switch stays in the desktop header, then moves to the mobile menu. */}
-          <div className="hidden min-[1100px]:block">
+          <div className="hidden min-[1280px]:block">
             <ThemeSwitch isDark={isDark} isStatic={isStatic} onToggle={onToggleTheme} />
           </div>
 
@@ -380,7 +381,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenDemo}
-            className="hidden sm:inline-flex h-[48px] min-w-[172px] min-[1100px]:min-w-[186px] shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-full px-6 text-[15px] font-semibold text-white whitespace-nowrap shadow-[0_10px_24px_-8px_rgba(52,32,148,0.55)] transition-shadow duration-200 hover:shadow-[0_14px_28px_-6px_rgba(72,40,178,0.65)] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2"
+            className="hidden sm:inline-flex h-[48px] min-w-[172px] min-[1280px]:min-w-[186px] shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-full px-6 text-[15px] font-semibold text-white whitespace-nowrap shadow-[0_10px_24px_-8px_rgba(52,32,148,0.55)] transition-shadow duration-200 hover:shadow-[0_14px_28px_-6px_rgba(72,40,178,0.65)] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2"
             style={{
               background: isDark
                 ? 'linear-gradient(90deg, #432BB5 0%, #724DF0 100%)'
@@ -414,7 +415,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-expanded={isMenuOpen}
             aria-label={isMenuOpen ? 'بستن منو' : 'باز کردن منو'}
             aria-controls="mobile-navigation-overlay"
-            className={`flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 min-[1100px]:hidden ${
+            className={`flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 min-[1280px]:hidden ${
               isDark
                 ? 'text-indigo-100 hover:bg-white/10'
                 : 'text-[#181447] hover:bg-indigo-100/60'
@@ -436,7 +437,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-hidden={!isMenuOpen}
           inert={!isMenuOpen}
           tabIndex={-1}
-          className={`fixed inset-0 z-[100] overflow-y-auto overscroll-contain transition-[clip-path,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none min-[1100px]:hidden ${
+          className={`fixed inset-0 z-[100] overflow-y-auto overscroll-contain transition-[clip-path,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none min-[1280px]:hidden ${
             isMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
           } ${isDark ? 'text-white' : 'text-[#141042]'}`}
           style={{
@@ -454,10 +455,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onCloseMenu}
             aria-label="بستن منوی ناوبری"
-            className={`absolute z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 ${
+            className={`absolute z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 ${
               isDark
-                ? 'bg-white/5 text-indigo-100 hover:bg-white/10 focus-visible:ring-offset-[#09081D]'
-                : 'bg-white/70 text-[#24175B] hover:bg-white focus-visible:ring-offset-[#F6F4FF]'
+                ? 'text-indigo-100 hover:bg-white/10 focus-visible:ring-offset-[#09081D]'
+                : 'text-[#24175B] hover:bg-white/70 focus-visible:ring-offset-[#F6F4FF]'
             }`}
             style={{
               left: 'calc(var(--menu-origin-x, 100%) - 20px)',
@@ -477,7 +478,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <h2 id="mobile-navigation-title" className="min-w-0">
                 <a
                   href="/"
-                  aria-label="ARVICA Health Home"
+                  aria-label="ARVICA Health, home"
                   onClick={(event) => {
                     event.preventDefault();
                     pendingNavLinkRef.current = 'home';
@@ -486,11 +487,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="flex items-center gap-2.5 rounded-full py-1 pr-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
                 >
                   <ArvicaLogoMark />
-                  <span className="flex flex-col leading-none font-latin">
-                    <span className={`text-[18px] font-black tracking-[0.02em] sm:text-[22px] ${isDark ? 'text-white' : 'text-[#121042]'}`}>
+                  <span className="flex flex-col leading-none">
+                    <span lang="en" dir="ltr" className={`font-latin text-[18px] font-black tracking-[0.02em] sm:text-[22px] ${isDark ? 'text-white' : 'text-[#121042]'}`}>
                       ARVICA
                     </span>
-                    <span className={`mt-[2px] text-[10px] font-medium tracking-[0.38em] sm:text-[11.5px] ${isDark ? 'text-indigo-200/90' : 'text-[#1E1B52]/95'}`}>
+                    <span lang="en" dir="ltr" className={`font-latin mt-[2px] text-[10px] font-medium tracking-[0.18em] sm:text-[11.5px] ${isDark ? 'text-indigo-200/90' : 'text-[#1E1B52]/95'}`}>
                       Health
                     </span>
                   </span>

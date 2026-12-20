@@ -32,7 +32,7 @@ export const BeforeSceneLayer: React.FC<SceneLayerProps> = ({ solution }) => {
       {!imgFailed ? (
         <img
           src={solution.beforeImage}
-          alt={`${solution.label} — قبل از ARVICA`}
+          alt={`${solution.label} — نمونه‌ای از چالش‌های رایج امروز`}
           draggable={false}
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
@@ -130,7 +130,7 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
         {!imgFailed ? (
           <img
             src={solution.afterImage}
-            alt={`${solution.label} — با ARVICA`}
+            alt={`${solution.label} — نمونه‌ای از مسیر دیجیتال قابل بررسی`}
             draggable={false}
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
@@ -151,7 +151,7 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
       {!imgFailed ? (
         <img
           src={solution.afterImage}
-          alt={`${solution.label} — با ARVICA`}
+          alt={`${solution.label} — نمونه‌ای از مسیر دیجیتال قابل بررسی`}
           draggable={false}
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
@@ -161,9 +161,9 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
       ) : (
         <div
           className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#4C1D95] text-white"
-          aria-label={`${solution.label} — نمای هوشمند ARVICA`}
+          aria-label={`${solution.label} — نمای هوشمند آرویکا`}
         >
-          <span className="font-latin text-lg font-extrabold">ARVICA Health</span>
+          <span className="text-lg font-extrabold">سلامت هوشمند آرویکا</span>
         </div>
       )}
 
@@ -197,12 +197,12 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
           <circle cx="9.2" cy="28.6" r="6.8" fill="#FFFFFF" />
           <circle cx="32.8" cy="28.6" r="6.8" fill="#FFFFFF" />
         </svg>
-        <div className="flex flex-col leading-none font-latin text-white">
+        <div className="flex flex-col leading-none text-white">
           <span className="text-[11px] sm:text-[19px] font-extrabold tracking-tight">
-            ARVICA
+            آرویکا
           </span>
           <span className="text-[6.5px] sm:text-[10px] font-medium tracking-[0.22em] text-indigo-100/95">
-            Health
+            سلامت هوشمند
           </span>
         </div>
       </div>
@@ -254,10 +254,10 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
         >
           {/* Dashboard Header */}
           <div className="flex h-[16%] shrink-0 items-center justify-between bg-[#262364] px-2 text-white">
-            <div className="flex items-center gap-1 font-latin">
+            <div className="flex items-center gap-1">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-violet-300" />
               <span className="text-[7px] sm:text-[8.5px] font-extrabold tracking-wide">
-                ARVICA
+                آرویکا
               </span>
             </div>
             <span className="truncate text-[5.5px] sm:text-[6.5px] text-indigo-200/90">
