@@ -155,7 +155,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
         /* TABLET & MOBILE RESPONSIVE FLOW */
         <div
           className={`relative z-10 mx-auto flex w-full flex-col items-center py-10 sm:py-12 ${
-            layout === 'tablet' ? 'max-w-[900px] px-36' : 'max-w-[640px] px-4 pb-16'
+            layout === 'tablet' ? 'max-w-[900px] px-4 min-[900px]:px-8' : 'max-w-[640px] px-4 pb-16'
           }`}
         >
           <FAQHeader
