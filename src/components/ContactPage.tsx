@@ -1,0 +1,219 @@
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Check, Mail } from 'lucide-react';
+import { ThemedSelect } from './ThemedSelect';
+import type { ThemeMode } from '../config/heroConfig';
+import {
+  createEmptyDemoRequest,
+  DEMO_ORGANIZATION_TYPES,
+  DEMO_TOPIC_OPTIONS,
+  validateDemoRequest,
+  type DemoRequestErrors,
+  type DemoRequestField,
+  type DemoRequestValues,
+} from '../config/demoRequest';
+
+interface ContactPageProps {
+  theme: ThemeMode;
+  initialSubject?: string;
+}
+
+const CONTACT_METHODS = [
+  { value: 'email', label: 'ایمیل' },
+  { value: 'phone', label: 'تلفن' },
+] as const;
+
+const ORGANIZATION_TYPE_OPTIONS = DEMO_ORGANIZATION_TYPES.map(({ id, label }) => ({ value: id, label }));
+
+function Field({
+  id,
+  label,
+  required = false,
+  hint,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  hint?: string;
+  error?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="flex items-center gap-1 text-sm font-bold text-inherit">
+        {label}
+        {required && <span aria-hidden="true" className="text-violet-600">*</span>}
+      </label>
+      {children}
+      {hint && <p id={`${id}-hint`} className="text-xs leading-5 text-slate-500 dark:text-indigo-200/65">{hint}</p>}
+      {error && <p id={`${id}-error`} className="text-xs font-semibold text-rose-600 dark:text-rose-300" role="alert">{error}</p>}
+    </div>
+  );
+}
+
+export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
+  const isDark = theme === 'dark';
+  const selectPortalRoot = typeof document === 'undefined' ? null : document.body;
+  const [form, setForm] = useState<DemoRequestValues>(() => ({
+    ...createEmptyDemoRequest(),
+    topic: DEMO_TOPIC_OPTIONS.some((option) => option.value === initialSubject) ? initialSubject : '',
+  }));
+  const [errors, setErrors] = useState<DemoRequestErrors>({});
+  const [formValidated, setFormValidated] = useState(false);
+
+  useEffect(() => {
+    const topic = DEMO_TOPIC_OPTIONS.some((option) => option.value === initialSubject) ? initialSubject : '';
+    setForm((current) => ({ ...current, topic }));
+    setErrors({});
+    setFormValidated(false);
+  }, [initialSubject]);
+
+  const controlClass = `min-h-12 w-full rounded-xl border px-4 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 ${
+    isDark
+      ? 'border-white/15 bg-white/[0.045] text-white placeholder:text-indigo-200/45 focus:border-violet-300 focus-visible:ring-offset-[#151334]'
+      : 'border-indigo-200 bg-white/85 text-[#17133f] placeholder:text-slate-400 focus:border-violet-400 focus-visible:ring-offset-white'
+  }`;
+
+  const updateField = <K extends DemoRequestField>(field: K, value: DemoRequestValues[K]) => {
+    setForm((current) => ({ ...current, [field]: value }));
+    setErrors((current) => ({ ...current, [field]: undefined }));
+    setFormValidated(false);
+  };
+
+  const errorProps = (field: DemoRequestField, inputId: string, hintId?: string) => ({
+    'aria-invalid': Boolean(errors[field]),
+    'aria-describedby': [hintId, errors[field] ? `${inputId}-error` : undefined].filter(Boolean).join(' ') || undefined,
+  });
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextErrors = validateDemoRequest(form);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      const formElement = event.currentTarget;
+      window.requestAnimationFrame(() => {
+        formElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      });
+    }
+    setFormValidated(Object.keys(nextErrors).length === 0);
+  };
+
+  return (
+    <main dir="rtl" className="mx-auto w-full max-w-[1240px] px-4 pb-12 pt-8 sm:px-7 sm:pb-16 sm:pt-12 lg:px-8 lg:pb-20 lg:pt-16">
+      <header className="mb-8 border-b border-violet-300/30 pb-7 sm:mb-11 sm:pb-9 lg:mb-14 lg:pb-11">
+        <div className="flex items-center gap-2 text-sm font-bold text-violet-700 dark:text-violet-300">
+          <Mail aria-hidden="true" className="h-4 w-4" />
+          <span>ارتباط با آرویکا</span>
+        </div>
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(260px,0.8fr)] lg:items-end lg:gap-12">
+          <h1 id="contact-page-title" className="max-w-[760px] text-3xl font-black leading-[1.45] sm:text-4xl lg:text-[2.8rem]">تماس با ما</h1>
+          <p className={`max-w-[560px] text-sm leading-7 sm:text-base sm:leading-8 ${isDark ? 'text-indigo-100/75' : 'text-[#49456c]'}`}>
+            برای طرح پرسش، پیشنهاد، گفت‌وگو درباره همکاری یا هر موضوع دیگری، اطلاعات‌تان را در فرم زیر بنویسید.
+          </p>
+        </div>
+      </header>
+
+      <div>
+        <section
+          aria-labelledby="contact-form-title"
+          className={`min-w-0 rounded-[22px] border p-5 sm:rounded-[28px] sm:p-8 lg:p-10 ${
+            isDark
+              ? 'border-white/10 bg-[#14122e]/75 text-indigo-50 shadow-[0_24px_70px_-48px_rgba(128,93,255,0.45)]'
+              : 'border-white/90 bg-white/80 text-[#17133f] shadow-[0_24px_70px_-48px_rgba(79,56,160,0.34)]'
+          }`}
+          style={{ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}
+        >
+          <div className="mb-6 flex items-end justify-between gap-4 border-b border-current/10 pb-4 sm:mb-8 sm:pb-5">
+            <div>
+              <p className="text-xs font-bold tracking-wide text-violet-700 dark:text-violet-300">با آرویکا در ارتباط باشید</p>
+              <h2 id="contact-form-title" className="mt-1 text-xl font-extrabold sm:text-2xl">فرم تماس</h2>
+            </div>
+            <span className="shrink-0 text-xs text-slate-500 dark:text-indigo-200/60"><span className="text-violet-600">*</span> موارد ضروری</span>
+          </div>
+
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
+            <Field id="contact-fullName" label="نام و نام خانوادگی" required error={errors.fullName}>
+              <input id="contact-fullName" autoComplete="name" required value={form.fullName} onChange={(event) => updateField('fullName', event.target.value)} className={controlClass} placeholder="نام و نام خانوادگی" {...errorProps('fullName', 'contact-fullName')} />
+            </Field>
+            <Field id="contact-roleTitle" label="نقش یا سمت" required error={errors.roleTitle}>
+              <input id="contact-roleTitle" autoComplete="organization-title" required value={form.roleTitle} onChange={(event) => updateField('roleTitle', event.target.value)} className={controlClass} placeholder="مثال: مدیر آزمایشگاه" {...errorProps('roleTitle', 'contact-roleTitle')} />
+            </Field>
+            <Field id="contact-workEmail" label="ایمیل کاری" required error={errors.workEmail}>
+              <input id="contact-workEmail" type="email" autoComplete="email" dir="ltr" required value={form.workEmail} onChange={(event) => updateField('workEmail', event.target.value)} className={`${controlClass} text-left`} placeholder="name@organization.com" {...errorProps('workEmail', 'contact-workEmail')} />
+            </Field>
+            <Field id="contact-preferredContact" label="روش ترجیحی تماس">
+              <ThemedSelect
+                id="contact-preferredContact"
+                name="preferredContact"
+                value={form.preferredContact}
+                options={CONTACT_METHODS}
+                placeholder="انتخاب روش تماس"
+                isDark={isDark}
+                portalRoot={selectPortalRoot}
+                onChange={(value) => updateField('preferredContact', value as DemoRequestValues['preferredContact'])}
+              />
+            </Field>
+            <Field id="contact-organizationName" label="نام آزمایشگاه یا سازمان" required error={errors.organizationName}>
+              <input id="contact-organizationName" autoComplete="organization" required value={form.organizationName} onChange={(event) => updateField('organizationName', event.target.value)} className={controlClass} placeholder="نام مجموعه" {...errorProps('organizationName', 'contact-organizationName')} />
+            </Field>
+            <Field id="contact-topic" label="موضوع گفت‌وگو" required error={errors.topic}>
+              <ThemedSelect
+                id="contact-topic"
+                name="topic"
+                required
+                value={form.topic}
+                options={DEMO_TOPIC_OPTIONS}
+                placeholder="انتخاب موضوع"
+                isDark={isDark}
+                portalRoot={selectPortalRoot}
+                onChange={(value) => updateField('topic', value)}
+                {...errorProps('topic', 'contact-topic')}
+              />
+            </Field>
+            {form.preferredContact === 'phone' && (
+              <Field id="contact-phone" label="شماره تماس" required hint="برای هماهنگی تلفنی، شماره تماس معتبر وارد کنید." error={errors.phone}>
+                <input id="contact-phone" type="tel" autoComplete="tel" inputMode="tel" dir="ltr" required value={form.phone} onChange={(event) => updateField('phone', event.target.value)} className={`${controlClass} text-left`} placeholder="09123456789" {...errorProps('phone', 'contact-phone', 'contact-phone-hint')} />
+              </Field>
+            )}
+            <Field id="contact-organizationType" label="نوع مجموعه" error={errors.organizationType}>
+              <ThemedSelect
+                id="contact-organizationType"
+                name="organizationType"
+                value={form.organizationType}
+                options={ORGANIZATION_TYPE_OPTIONS}
+                placeholder="انتخاب نوع مجموعه (اختیاری)"
+                isDark={isDark}
+                portalRoot={selectPortalRoot}
+                onChange={(value) => updateField('organizationType', value)}
+                {...errorProps('organizationType', 'contact-organizationType')}
+              />
+            </Field>
+            <Field id="contact-city" label="شهر">
+              <input id="contact-city" autoComplete="address-level2" value={form.city} onChange={(event) => updateField('city', event.target.value)} className={controlClass} placeholder="نام شهر (اختیاری)" />
+            </Field>
+            <div className="sm:col-span-2">
+              <Field id="contact-description" label="پیام شما" hint="اطلاعات بیماران یا پرونده‌های پزشکی را ننویسید.">
+                <textarea id="contact-description" aria-describedby="contact-description-hint" rows={4} maxLength={500} value={form.description} onChange={(event) => updateField('description', event.target.value)} className={`${controlClass} min-h-28 resize-y py-3`} placeholder="موضوع یا پیام‌تان را بنویسید." />
+              </Field>
+            </div>
+          </div>
+
+          <div className="border-t border-current/10 pt-5">
+            <button type="submit" className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-l from-[#6D39E8] to-[#35219B] px-6 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-12px_rgba(72,40,178,0.65)] transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none">
+              <span>بررسی اطلاعات واردشده</span><Check aria-hidden="true" className="h-4 w-4" />
+            </button>
+          </div>
+          {formValidated && (
+            <p className={`rounded-xl border px-4 py-3 text-sm font-semibold leading-6 ${isDark ? 'border-emerald-300/20 bg-emerald-300/[0.07] text-emerald-100' : 'border-emerald-300/60 bg-emerald-50 text-emerald-950'}`} role="status">
+              اطلاعات فرم بررسی شد. در این نسخه اطلاعات ارسال یا ذخیره نمی‌شود.
+            </p>
+          )}
+        </form>
+        </section>
+
+      </div>
+    </main>
+  );
+}

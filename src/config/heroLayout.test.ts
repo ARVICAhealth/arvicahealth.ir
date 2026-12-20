@@ -35,5 +35,7 @@ test('normalizeParallaxCursor clamps cursor bounds to [-1, 1]', () => {
 test('computeArtboardScale selects desktop 1:1 scale at 1672x941 and adapts breakpoints', () => {
   assert.deepEqual(computeArtboardScale(1672, 941), { scale: 1, mode: 'desktop' });
   assert.equal(computeArtboardScale(900, 900).mode, 'tablet');
+  assert.equal(computeArtboardScale(1279, 900).mode, 'tablet');
+  assert.equal(computeArtboardScale(1280, 900).mode, 'desktop');
   assert.equal(computeArtboardScale(390, 844).mode, 'mobile');
 });

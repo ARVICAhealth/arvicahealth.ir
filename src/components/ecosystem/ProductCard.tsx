@@ -85,7 +85,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         className="relative z-10 flex flex-col-reverse md:flex-row h-full w-full items-stretch"
       >
         {/* Left Zone: Interactive 3D Illustration Scene (explicit height prevents collapse on tablet) */}
-        <div className="relative h-[300px] md:h-[330px] lg:h-full w-full md:w-[58%] shrink-0">
+        <div className="relative h-[360px] md:h-[350px] lg:h-full w-full md:w-[58%] shrink-0">
           {renderScene({ nx: 0, ny: 0 })}
         </div>
 
@@ -121,7 +121,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </span>
               <h3
                 data-annotation-part={`product-title-${content.id}`}
-                className={`font-latin text-[23px] sm:text-[25px] font-extrabold tracking-tight ${
+                className={`text-[23px] sm:text-[25px] font-extrabold tracking-tight ${
                   isDark ? 'text-white' : 'text-[#110D3C]'
                 }`}
               >

@@ -26,12 +26,16 @@ test('stepSliderByKey adjusts divider cleanly on keyboard arrows, page keys, Hom
   assert.equal(stepSliderByKey(42, 'Enter'), null);
 });
 
-test('computeSectionScale selects desktop proportional artboard at 1672px and responsive breakpoints below 1100px', () => {
+test('computeSectionScale shares tablet and desktop breakpoints across section layouts', () => {
   assert.deepEqual(computeSectionScale(1672), { scale: 1, layout: 'desktop' });
   const laptop = computeSectionScale(1440);
   assert.equal(laptop.layout, 'desktop');
   assert.ok(laptop.scale < 1 && laptop.scale > 0.85);
   assert.equal(computeSectionScale(900).layout, 'tablet');
+  assert.equal(computeSectionScale(1279).layout, 'tablet');
+  assert.equal(computeSectionScale(1280).layout, 'desktop');
+  assert.equal(computeSectionScale(768).layout, 'tablet');
+  assert.equal(computeSectionScale(767).layout, 'mobile');
   assert.equal(computeSectionScale(390).layout, 'mobile');
 });
 

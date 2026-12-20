@@ -81,8 +81,7 @@ export const SolutionInfoPanel: React.FC<InfoPanelProps> = ({
             <span>{title}</span>
           ) : (
             <>
-              <span>با </span>
-              <span className="font-latin tracking-tight">ARVICA</span>
+              <span className="tracking-tight">{title}</span>
               <Sparkles className="h-3.5 w-3.5 text-[#7C3AED]" />
             </>
           )}

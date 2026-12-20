@@ -1,6 +1,8 @@
 import { INDUSTRY_TABS } from './solutionsConfig';
 
 export const DEMO_TOPIC_OPTIONS = [
+  { value: 'consultation', label: 'مشاوره رایگان' },
+  { value: 'other', label: 'سایر موضوعات' },
   { value: 'arvica-lab', label: 'پلتفرم دیجیتال آزمایشگاه' },
   { value: 'ai-agents', label: 'دستیاران هوشمند آزمایشگاه' },
   ...INDUSTRY_TABS.map(({ id, label }) => ({ value: id, label })),

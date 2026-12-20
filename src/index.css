@@ -21,6 +21,7 @@
   --hero-ink-secondary: #464166;
   --hero-accent-purple: #6328df;
   --hero-accent-violet: #7b3aef;
+  --home-section-heading-size: clamp(1.75rem, 4.2vw, 3.25rem);
 }
 
 .dark {

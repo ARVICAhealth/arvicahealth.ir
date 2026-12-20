@@ -94,8 +94,8 @@ export const NAV_LINKS: NavLinkItem[] = [
 export const MASCOTS_CONFIG: MascotConfig[] = [
   {
     id: 'blue',
-    label: 'دستیار پشتیبانی بیماران',
-    role: 'پاسخ‌گویی هوشمند و نوبت‌دهی',
+    label: 'نمونه نقش: همراه راهنمای مراجعان',
+    role: 'پاسخ به پرسش‌های عمومی بر پایه اطلاعات تأییدشده',
     src: '/src/assets/hero/mascot-blue-hq.png',
     rect: { x: 376, y: 238, width: 232, height: 192 },
     transformOrigin: '50% 92%',
@@ -121,8 +121,8 @@ export const MASCOTS_CONFIG: MascotConfig[] = [
   },
   {
     id: 'green',
-    label: 'دستیار پایش بالینی',
-    role: 'کنترل کیفیت و استانداردهای آزمایشگاهی',
+    label: 'نمونه نقش: پشتیبان گردش‌کار',
+    role: 'کمک به سامان‌دهی وظایف منتخب با دسترسی تعریف‌شده',
     src: '/src/assets/hero/mascot-green-hq.png',
     rect: { x: 206, y: 400, width: 188, height: 234 },
     transformOrigin: '52% 94%',
@@ -148,8 +148,8 @@ export const MASCOTS_CONFIG: MascotConfig[] = [
   },
   {
     id: 'purple',
-    label: 'دستیار تحلیل داده‌ها',
-    role: 'گزارش‌دهی تحلیلی و هوشمند آزمایشگاه',
+    label: 'نمونه نقش: همراه گزارش و داده',
+    role: 'پشتیبانی از گزارش‌گیری بر پایه امکانات فعال',
     src: '/src/assets/hero/mascot-purple-hq.png',
     rect: { x: 615, y: 434, width: 217, height: 202 },
     transformOrigin: '48% 94%',

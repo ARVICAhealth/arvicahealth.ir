@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, Info, X } from 'lucide-react';
+import { AlertCircle, ChevronDown, Info, X } from 'lucide-react';
 import type { ThemeMode } from '../config/heroConfig';
 import { ThemedSelect } from './ThemedSelect';
 import {
@@ -225,10 +225,10 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
         <div className="mb-5 flex items-start justify-between gap-4 sm:mb-6">
           <div className="min-w-0">
             <h2 id="demo-modal-title" className="text-lg font-bold sm:text-2xl">
-              درخواست دمو ARVICA
+              درخواست دمو آرویکا
             </h2>
             <p id="demo-modal-description" className={`mt-1.5 text-sm leading-6 ${isDark ? 'text-indigo-100/75' : 'text-slate-600'}`}>
-              اطلاعات کاری را وارد کنید تا فرم آن‌ها را در همین صفحه بررسی کند.
+              درباره نیازهای مجموعه، کارهای تکراری و فرصت‌های استفاده از هوش مصنوعی بگویید تا مسیر گفت‌وگو روشن‌تر شود.
             </p>
           </div>
           <button
@@ -249,7 +249,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
             : 'border-amber-300/50 bg-amber-50 text-amber-950'
         }`}>
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <p>ثبت آنلاین درخواست در حال حاضر فعال نیست. این فرم اطلاعاتی ارسال یا ذخیره نمی‌کند.</p>
+          <p>این فرم فعلاً پیش‌نمایش محلی است؛ اطلاعات واردشده نه ارسال می‌شود و نه ذخیره.</p>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -364,14 +364,22 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
             )}
           </div>
 
-          <details className={`group rounded-2xl border p-3.5 sm:p-4 ${
-            isDark ? 'border-white/10 bg-white/[0.025]' : 'border-indigo-100 bg-indigo-50/30'
+          <details className={`group overflow-hidden rounded-xl border transition-colors ${
+            isDark ? 'border-white/15 bg-white/[0.045]' : 'border-indigo-200 bg-white/80'
           }`}>
-            <summary className={`cursor-pointer list-none text-sm font-semibold outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-violet-500 ${isDark ? 'text-indigo-100' : 'text-indigo-950'}`}>
-              اطلاعات تکمیلی <span className={`ms-1 text-xs font-normal ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>(اختیاری)</span>
-              <span aria-hidden="true" className="ms-2 inline-block text-violet-600 transition-transform group-open:rotate-180">⌄</span>
+            <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500 ${
+              isDark ? 'text-white hover:bg-white/[0.04] group-open:bg-white/[0.04]' : 'text-slate-900 hover:bg-indigo-50/60 group-open:bg-indigo-50/60'
+            }`}>
+              <span>
+                اطلاعات تکمیلی <span className={`ms-1 text-xs font-normal ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>(اختیاری)</span>
+              </span>
+              <span aria-hidden="true" className="shrink-0 text-violet-600 transition-transform group-open:rotate-180">
+                <ChevronDown className="h-4 w-4" />
+              </span>
             </summary>
-            <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+            <div className={`grid grid-cols-1 gap-x-4 gap-y-4 border-t px-3.5 pb-3.5 pt-4 sm:grid-cols-2 ${
+              isDark ? 'border-white/10' : 'border-indigo-100'
+            }`}>
               <Field id="demo-organizationType" label="نوع مجموعه" isDark={isDark} optional error={errors.organizationType}>
                 <ThemedSelect
                   id="demo-organizationType"
@@ -424,7 +432,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
             <p role="status" aria-live="polite" className={`rounded-2xl border p-3.5 text-sm leading-6 ${
               isDark ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-100' : 'border-amber-300/50 bg-amber-50 text-amber-950'
             }`}>
-              اطلاعات واردشده بررسی شد، اما ثبت آنلاین این درخواست در حال حاضر در دسترس نیست. هیچ اطلاعاتی ارسال یا ذخیره نشد.
+              این پیش‌نمایش اطلاعات را بررسی کرد، اما درخواست آنلاین ثبت نشد و چیزی ارسال یا ذخیره نشد.
             </p>
           )}
 
@@ -437,7 +445,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 : 'linear-gradient(100deg, #211975 0%, #613AD8 100%)',
             }}
           >
-            بررسی اطلاعات درخواست دمو
+            مرور اطلاعات فرم دمو
           </button>
         </form>
       </section>

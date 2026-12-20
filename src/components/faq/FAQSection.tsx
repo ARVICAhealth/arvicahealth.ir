@@ -16,6 +16,7 @@ interface FAQSectionProps {
   isStatic: boolean;
   initialFaqId?: FaqItemId | null;
   onRequestDemo?: () => void;
+  onFreeAdvice?: () => void;
 }
 
 export const FAQSection: React.FC<FAQSectionProps> = ({
@@ -23,6 +24,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
   isStatic,
   initialFaqId = FAQ_DEFAULT_ACTIVE_ID,
   onRequestDemo,
+  onFreeAdvice,
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [activeFaqId, setActiveFaqId] = useState<FaqItemId | null>(initialFaqId);
@@ -100,7 +102,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
     <section
       ref={sectionRef}
       id="faq"
-      aria-label="سوالات متداول پلتفرم آزمایشگاه هوشمند ARVICA Health"
+      aria-label="پرسش‌های متداول درباره زیرساخت دیجیتال آرویکا"
       data-active-faq={activeFaqId ?? 'none'}
       className="relative w-full overflow-hidden"
       style={
@@ -147,6 +149,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                 isVisible={hasEntered}
                 layoutMode="desktop"
                 onRequestDemo={onRequestDemo}
+                onFreeAdvice={onFreeAdvice}
               />
             </div>
           </div>
@@ -174,6 +177,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
               isVisible={hasEntered}
               layoutMode={layout}
               onRequestDemo={onRequestDemo}
+                onFreeAdvice={onFreeAdvice}
             />
           </div>
         </div>

@@ -36,25 +36,45 @@
 }
 
 .character-team h2 {
-  font-size: clamp(1.65rem, 7vw, 2.8rem);
+  font-size: var(--home-section-heading-size);
   font-weight: 900;
-  line-height: 1.27;
+  line-height: 1.22;
 }
 
 .character-team__accent {
   position: relative;
   display: inline-block;
-  color: var(--team-accent);
+  isolation: isolate;
+  color: inherit;
 }
 
-.character-team__accent::after {
+.character-team__accent::before {
   position: absolute;
-  inset: auto 0 -0.18em;
-  height: 0.12em;
-  border-radius: 85% 20% 0 0;
-  background: currentColor;
-  clip-path: polygon(0 85%, 36% 10%, 68% 0, 100% 65%, 66% 46%, 32% 55%, 0 100%);
+  z-index: -1;
+  inset-inline: -0.08em;
+  inset-block: 0.04em -0.04em;
+  background: linear-gradient(
+    176deg,
+    color-mix(in srgb, var(--team-accent) 27%, transparent),
+    color-mix(in srgb, var(--team-accent) 38%, transparent) 48%,
+    color-mix(in srgb, var(--team-accent) 25%, transparent)
+  );
+  clip-path: polygon(1% 8%, 9% 4%, 24% 8%, 43% 3%, 61% 7%, 79% 4%, 99% 8%, 97% 91%, 84% 96%, 66% 91%, 48% 97%, 30% 91%, 14% 96%, 3% 90%);
+  transform: scaleX(0) rotate(-1.2deg);
+  transform-origin: right center;
+  transition: transform 1800ms cubic-bezier(0.18, 0.82, 0.24, 1);
   content: '';
+}
+
+.character-team__accent.is-marked::before {
+  transform: scaleX(1) rotate(-1.2deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-team__accent::before {
+    transform: scaleX(1) rotate(-1.2deg);
+    transition: none;
+  }
 }
 
 .character-team p {
@@ -284,12 +304,12 @@
 .character-team__molecule { top: .8rem; left: -1rem; color: var(--team-molecule); }
 .character-team__dna { top: 0; right: -1rem; color: var(--team-dna); }
 
-@media (max-width: 899px) {
+@media (max-width: 1279px) {
   .character-team__molecule,
   .character-team__dna { opacity: .26; }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1280px) {
   .character-team {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
@@ -309,16 +329,16 @@
     text-align: right;
   }
 
-  .character-team h2 { font-size: clamp(1.75rem, 3vw, 3.3rem); line-height: 1.2; }
+  .character-team h2 { line-height: 1.22; }
   .character-team p { font-size: clamp(.9rem, 1.25vw, 1.375rem); }
 
-  .character-team__actions {
+  .character-team .character-team__actions {
     justify-content: flex-start;
     margin-block-start: 1.1em;
     font-size: clamp(.85rem, 1.27vw, 1.4rem);
   }
 
-  .character-team__actions button {
+  .character-team .character-team__actions button {
     flex: 1;
     min-height: clamp(44px, 3.35vw, 60px);
   }

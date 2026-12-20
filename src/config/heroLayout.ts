@@ -1,4 +1,5 @@
 import { REFERENCE_HEIGHT, REFERENCE_WIDTH } from './heroConfig';
+import { RESPONSIVE_LAYOUT_BREAKPOINTS } from './layout';
 
 export interface Rect {
   x: number;
@@ -58,10 +59,10 @@ export function computeArtboardScale(
   viewportWidth: number,
   viewportHeight: number
 ): { scale: number; mode: 'desktop' | 'tablet' | 'mobile' } {
-  if (viewportWidth < 768) {
+  if (viewportWidth < RESPONSIVE_LAYOUT_BREAKPOINTS.tablet) {
     return { scale: 1, mode: 'mobile' };
   }
-  if (viewportWidth < 1100) {
+  if (viewportWidth < RESPONSIVE_LAYOUT_BREAKPOINTS.desktop) {
     return { scale: 1, mode: 'tablet' };
   }
   const scaleX = viewportWidth / REFERENCE_WIDTH;

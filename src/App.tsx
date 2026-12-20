@@ -13,7 +13,8 @@ import { SolutionsTransformationSection } from './components/solutions/Solutions
 import { CharacterTeamSection } from './components/CharacterTeamSection';
 import { SiteFooter } from './components/footer/SiteFooter';
 import { FAQSection } from './components/faq/FAQSection';
-import { InformationalPage } from './components/InformationalPage';
+import { AboutPage } from './components/AboutPage';
+import { ContactPage } from './components/ContactPage';
 import { LegalPage } from './components/LegalPage';
 import {
   resolveProductByHash,
@@ -77,6 +78,9 @@ export default function App() {
   const [sitePage, setSitePage] = useState<SitePageId>(() =>
     typeof window === 'undefined' ? 'home' : resolveSitePage(window.location.pathname),
   );
+  const [contactSubject, setContactSubject] = useState(() =>
+    typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('subject') ?? '',
+  );
   const [activeNavId, setActiveNavId] = useState<string>(sitePage);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDemoOpen, setIsDemoOpen] = useState(false);
@@ -103,13 +107,28 @@ export default function App() {
     const knownPage = (['home', 'products', 'solutions', 'about', 'contact', 'privacy', 'terms', 'cookies'] as const).find((page) => page === pageId);
     if (!knownPage) return;
     const nextPath = getSitePagePath(knownPage);
-    if (window.location.pathname !== nextPath || window.location.hash) {
+    if (window.location.pathname !== nextPath || window.location.hash || window.location.search) {
       window.history.pushState(null, '', nextPath);
     }
+    setContactSubject('');
     setSitePage(knownPage);
     setActiveNavId(knownPage);
     setSelectedProductId(null);
     setIsMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: isStatic ? 'instant' : 'smooth' });
+  }, [isStatic]);
+
+  const openFreeConsultation = useCallback(() => {
+    const nextPath = `${getSitePagePath('contact')}?subject=consultation`;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextPath) {
+      window.history.pushState(null, '', nextPath);
+    }
+    setSitePage('contact');
+    setActiveNavId('contact');
+    setContactSubject('consultation');
+    setSelectedProductId(null);
+    setIsMenuOpen(false);
+    setIsDemoOpen(false);
     window.scrollTo({ top: 0, behavior: isStatic ? 'instant' : 'smooth' });
   }, [isStatic]);
 
@@ -139,6 +158,7 @@ export default function App() {
       const nextPage = resolveSitePage(window.location.pathname);
       setSitePage(nextPage);
       setActiveNavId(nextPage);
+      setContactSubject(new URLSearchParams(window.location.search).get('subject') ?? '');
       setSelectedProductId(resolveProductByHash(window.location.hash));
       window.scrollTo({ top: 0, behavior: 'instant' });
     };
@@ -283,7 +303,7 @@ export default function App() {
       {/* HERO VIEWPORT SECTION */}
       <section
         ref={heroRef}
-        aria-label="معرفی پلتفرم آزمایشگاه هوشمند ARVICA Health"
+        aria-label="معرفی پلتفرم آزمایشگاه هوشمند سلامت هوشمند آرویکا"
         className="relative w-full overflow-hidden"
         style={{
           minHeight: mode === 'desktop' ? `${Math.round(REFERENCE_HEIGHT * scale)}px` : '100svh',
@@ -334,6 +354,7 @@ export default function App() {
                 <HeroContent
                   theme={theme}
                   onOpenDemo={() => setIsDemoOpen(true)}
+                  onOpenConsultation={openFreeConsultation}
                 />
               </div>
 
@@ -363,6 +384,7 @@ export default function App() {
                 <HeroContent
                   theme={theme}
                   onOpenDemo={() => setIsDemoOpen(true)}
+                  onOpenConsultation={openFreeConsultation}
                   compact
                 />
               </div>
@@ -420,7 +442,9 @@ export default function App() {
 
       <CharacterTeamSection
         theme={theme}
+        isStatic={isStatic}
         onRequestDemo={() => setIsDemoOpen(true)}
+        onFreeAdvice={openFreeConsultation}
       />
 
       {/* INTERACTIVE FAQ SECTION (Directly after the character scene) */}
@@ -429,6 +453,7 @@ export default function App() {
         isStatic={isStatic}
         initialFaqId={initialParams.faqId}
         onRequestDemo={() => setIsDemoOpen(true)}
+        onFreeAdvice={openFreeConsultation}
       />
       </>
       ) : (
@@ -442,9 +467,8 @@ export default function App() {
           {sitePage === 'solutions' && (
             <SolutionsTransformationSection theme={theme} isStatic={isStatic} initialSplitPct={initialParams.splitPct} />
           )}
-          {(sitePage === 'about' || sitePage === 'contact') && (
-            <InformationalPage page={sitePage} theme={theme} onRequestDemo={() => setIsDemoOpen(true)} />
-          )}
+          {sitePage === 'about' && <AboutPage theme={theme} onRequestDemo={() => setIsDemoOpen(true)} />}
+          {sitePage === 'contact' && <ContactPage theme={theme} initialSubject={contactSubject} />}
           {(sitePage === 'privacy' || sitePage === 'terms' || sitePage === 'cookies') && (
             <LegalPage page={sitePage} theme={theme} onNavigatePage={navigateToPage} />
           )}

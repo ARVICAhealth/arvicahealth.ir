@@ -24,7 +24,7 @@ export const FAQHeader: React.FC<FAQHeaderProps> = ({
     >
       {/* Heading: پاسخ به سوالات شما */}
       <h2
-        className={`text-[26px] sm:text-[34px] lg:text-[40px] font-black leading-[1.18] tracking-tight ${
+        className={`text-[length:var(--home-section-heading-size)] font-black leading-[1.22] tracking-tight ${
           isDark ? 'text-white' : 'text-[#110D3C]'
         }`}
       >
@@ -42,7 +42,7 @@ export const FAQHeader: React.FC<FAQHeaderProps> = ({
         <span>{FAQ_HEADER_CONTENT.headingAfter}</span>
       </h2>
 
-      {/* Description: آنچه درباره ARVICA بیشتر می‌خواهید بدانید. */}
+      {/* Description: آنچه درباره آرویکا بیشتر می‌خواهید بدانید. */}
       <p
         className={`mt-1.5 text-[13.5px] sm:text-[15.5px] lg:text-[16px] font-medium leading-[1.55] ${
           isDark ? 'text-indigo-100/85' : 'text-[#3F3A64]'
@@ -50,7 +50,7 @@ export const FAQHeader: React.FC<FAQHeaderProps> = ({
       >
         <span>{FAQ_HEADER_CONTENT.descBefore}</span>
         <span
-          className={`font-latin font-extrabold ${
+          className={`font-extrabold ${
             isDark ? 'text-[#9F7AEA]' : 'text-[#6528E0]'
           }`}
         >

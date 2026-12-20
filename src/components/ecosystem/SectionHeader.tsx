@@ -28,7 +28,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
     >
       {/* Main Section Heading */}
       <h2
-        className={`text-[24px] sm:text-[30px] lg:text-[33px] font-black leading-[1.28] tracking-tight ${
+        className={`text-[length:var(--home-section-heading-size)] font-black leading-[1.22] tracking-tight ${
           isDark ? 'text-white' : 'text-[#110D3C]'
         }`}
       >

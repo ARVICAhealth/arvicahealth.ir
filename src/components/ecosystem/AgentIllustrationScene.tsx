@@ -92,7 +92,7 @@ export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({
       <div
         data-annotation-part="ai-agents-stage"
         className="absolute left-[4%] bottom-[12px] w-[92%] h-[70px]"
-        style={{ zIndex: 10, ...shift(4, 3) }}
+        style={{ zIndex: 20, ...shift(4, 3) }}
       >
         <img
           src="/src/assets/hero/circular-platform.webp"
@@ -161,7 +161,7 @@ export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({
         >
           <div aria-hidden="true" className="absolute left-[26%] top-[92%] h-[8px] w-[54%] rounded-full blur-[4px]" style={{ background: isDark ? 'rgba(4,4,20,0.75)' : 'rgba(18,86,68,0.34)' }} />
           <div className={`relative h-full w-full ${animate ? 'anim-float' : ''}`} style={{ ['--float-dur' as string]: `${ECOSYSTEM_ANIMATION_CONFIG.mascotFloatDurationSec}s`, ['--float-amp' as string]: '-3px' } as React.CSSProperties}>
-            <img src="/src/assets/hero/mascot-green-hq.png" alt="دستیار پایش بالینی ARVICA" draggable={false} className="h-full w-full object-contain" />
+            <img src="/src/assets/hero/mascot-green-hq.png" alt="نمونه تصویری پشتیبان گردش‌کار آزمایشگاه" draggable={false} className="h-full w-full object-contain" />
           </div>
         </div>
 
@@ -172,7 +172,7 @@ export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({
         >
           <div aria-hidden="true" className="absolute left-[24%] top-[92%] h-[8px] w-[54%] rounded-full blur-[4px]" style={{ background: isDark ? 'rgba(4,4,20,0.75)' : 'rgba(68,38,142,0.34)' }} />
           <div className={`relative h-full w-full ${animate ? 'anim-float' : ''}`} style={{ ['--float-dur' as string]: `${ECOSYSTEM_ANIMATION_CONFIG.mascotFloatDurationSec + 0.5}s`, ['--float-delay' as string]: '0.9s', ['--float-amp' as string]: '-3px' } as React.CSSProperties}>
-            <img src="/src/assets/hero/mascot-purple-hq.png" alt="دستیار تحلیل داده‌های ARVICA" draggable={false} className="h-full w-full object-contain" />
+            <img src="/src/assets/hero/mascot-purple-hq.png" alt="نمونه تصویری همراه گزارش‌گیری آزمایشگاه" draggable={false} className="h-full w-full object-contain" />
           </div>
         </div>
       </div>

@@ -96,7 +96,7 @@ export const SolutionsTransformationSection: React.FC<
     <section
       ref={sectionRef}
       id="solutions"
-      aria-label="راهکارهای تحول دیجیتال آزمایشگاه با ARVICA"
+      aria-label="مسیرهای قابل بررسی برای تحول دیجیتال آزمایشگاه و مراکز درمانی"
       className="relative w-full overflow-hidden"
       style={
         layout === 'desktop'

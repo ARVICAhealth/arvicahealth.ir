@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  BookOpen, Building2, CheckCircle2, ChevronLeft, Layers3, Linkedin, Mail, Network, Send, X,
+  BookOpen, Building2, CheckCircle2, ChevronLeft, Layers3, Linkedin, Mail, Send, X,
 } from 'lucide-react';
 import type { ThemeMode } from '../../config/heroConfig';
 import type { SitePageId } from '../../config/sitePages';
@@ -16,21 +16,21 @@ interface FooterLink {
 
 const groups: { title: string; icon: typeof BookOpen; links: FooterLink[] }[] = [
   {
-    title: 'منابع', icon: BookOpen,
-    links: [{ label: 'وبلاگ' }, { label: 'مقالات و تحقیقات' }, { label: 'مرکز راهنما' }, { label: 'سوالات متداول', href: '/#faq' }],
-  },
-  {
-    title: 'شرکت', icon: Building2,
+    title: 'در صفحه اصلی', icon: BookOpen,
     links: [
-      { label: 'درباره ما' }, { label: 'تیم ما' }, { label: 'ماموریت و چشم‌انداز' },
-      { label: 'همکاری و سرمایه‌گذاری' }, { label: 'تماس با ما' },
+      { label: 'پلتفرم و دستیارهای هوشمند', href: '/#ecosystem' },
+      { label: 'راهکارهای آزمایشگاه و مراکز درمانی', href: '/#solutions' },
+      { label: 'پایه هوشمند برای آینده', href: '/#character-team' },
+      { label: 'پرسش‌های متداول', href: '/#faq' },
     ],
   },
   {
-    title: 'راهکارها', icon: Network,
+    title: 'صفحات سایت', icon: Building2,
     links: [
-      { label: 'آزمایشگاه‌ها', href: '/solutions/' }, { label: 'کلینیک‌ها', href: '/solutions/' },
-      { label: 'مراکز درمانی', href: '/solutions/' }, { label: 'شبکه‌های آزمایشگاهی', href: '/solutions/' },
+      { label: 'محصولات', href: '/products/' },
+      { label: 'راهکارها', href: '/solutions/' },
+      { label: 'درباره آرویکا', href: '/about/' },
+      { label: 'تماس با ما', href: '/contact/' },
     ],
   },
   {
@@ -38,14 +38,13 @@ const groups: { title: string; icon: typeof BookOpen; links: FooterLink[] }[] = 
     links: [
       { label: 'پلتفرم آزمایشگاهی', href: '/products/#products/arvica-lab' },
       { label: 'دستیاران هوشمند', href: '/products/#products/ai-agents' },
-      { label: 'نقشه راه محصول', href: '/products/' },
     ],
   },
 ];
 
 const socials = [
-  { label: 'LinkedIn', icon: Linkedin },
-  { label: 'ایمیل', icon: Mail },
+  { label: 'لینکدین', icon: Linkedin, href: 'https://www.linkedin.com/company/arvicahealth', external: true },
+  { label: 'ایمیل', icon: Mail, href: '/contact/', external: false },
 ];
 const policies: { label: string; href: string; page: SitePageId }[] = [
   { label: 'حریم خصوصی', href: '/privacy/', page: 'privacy' },
@@ -150,12 +149,12 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
       <div className="site-footer__inner">
         <div className="site-footer__grid">
           <div className="site-footer__newsletter">
-            <h2>با <bdi className="font-latin">ARVICA</bdi> به‌روز بمانید</h2>
-            <p>آخرین محصولات، به‌روزرسانی‌ها و مقالات را در ایمیل خود دریافت کنید.</p>
-            <form aria-label="عضویت در خبرنامه" onSubmit={handleNewsletterSubmit}>
+            <h2>آینده آزمایشگاه را با هم بسازیم</h2>
+            <p>بخش خبرنامه هنوز فعال نیست؛ این فرم در نسخه فعلی فقط یک پیش‌نمایش است.</p>
+            <form aria-label="پیش‌نمایش خبرنامه آرویکا" onSubmit={handleNewsletterSubmit}>
               <div className="site-footer__email">
-                <input type="email" name="email" autoComplete="email" aria-label="آدرس ایمیل شما" placeholder="آدرس ایمیل شما ..." required />
-                <button type="submit" aria-label="ارسال ایمیل برای عضویت"><Send size={22} aria-hidden="true" /></button>
+                <input type="email" name="email" autoComplete="email" aria-label="آدرس ایمیل برای پیش‌نمایش خبرنامه" placeholder="آدرس ایمیل شما ..." required />
+                <button type="submit" aria-label="بررسی پیش‌نمایش خبرنامه"><Send size={22} aria-hidden="true" /></button>
               </div>
             </form>
           </div>
@@ -176,16 +175,22 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
             </nav>
           ))}
           <div className="site-footer__brand">
-            <a href="/" className="site-footer__wordmark font-latin" dir="ltr" aria-label="ARVICA Health">
+            <a href="/" className="site-footer__wordmark" aria-label="ARVICA Health" lang="en" dir="ltr">
               <ArvicaLogoMark />
               <span aria-hidden="true">ARVICA<small>Health</small></span>
             </a>
-            <p>راهکارهای هوشمند برای آزمایشگاه‌ها<br />و مراکز درمانی آینده.</p>
+            <p>زیرساخت دیجیتال و دستیارهای هوشمند،<br />متناسب با مسیر هر مجموعه.</p>
             <div className="site-footer__social" dir="ltr">
-              {socials.map(({ label, icon: Icon }) => (
-                <button key={label} type="button" disabled aria-label={label}>
+              {socials.map(({ label, icon: Icon, href, external }) => (
+                <a
+                  key={label}
+                  href={href}
+                  aria-label={external ? 'آرویکا در لینکدین' : 'فرم تماس با آرویکا'}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noreferrer' : undefined}
+                >
                   <Icon size={20} aria-hidden="true" />
-                </button>
+                </a>
               ))}
             </div>
           </div>
@@ -202,7 +207,7 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
             ))}
           </ul>
           <a href="/" className="site-footer__bottom-mark" aria-label="ARVICA Health"><ArvicaLogoMark /></a>
-          <p className="site-footer__copyright font-latin" dir="ltr">ARVICA Health® — All rights reserved.</p>
+          <p className="site-footer__copyright">© سلامت هوشمند آرویکا. تمامی حقوق محفوظ است.</p>
         </div>
       </div>
       {newsletterConfirmationOpen && createPortal(
@@ -223,7 +228,7 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
             </button>
             <CheckCircle2 className="site-footer__modal-icon" aria-hidden="true" />
             <h2 id="footer-newsletter-title">از همراهی شما سپاسگزاریم</h2>
-            <p id="footer-newsletter-message">از علاقه شما به دریافت خبرنامه ARVICA سپاسگزاریم.</p>
+            <p id="footer-newsletter-message">خبرنامه هنوز فعال نیست؛ ایمیل شما ارسال یا ذخیره نشد.</p>
             <button className="site-footer__modal-confirm" type="button" onClick={() => setNewsletterConfirmationOpen(false)}>متوجه شدم</button>
           </section>
         </div>,

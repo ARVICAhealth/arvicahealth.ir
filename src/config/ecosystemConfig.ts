@@ -60,110 +60,110 @@ export const ECOSYSTEM_ANIMATION_CONFIG = {
 } as const;
 
 export const ECOSYSTEM_HEADER_CONTENT = {
-  headingStart: 'دو محصول، یک ',
-  headingHighlight: 'اکوسیستم هوشمند',
+  headingStart: 'پایه دیجیتال برای ',
+  headingHighlight: 'آزمایشگاه فردا',
   description:
-    'دو راهکار مکمل برای مدیریت عملیات آزمایشگاه، افزایش بهره‌وری و تجربه بهتر بیماران.',
+    'از حضور دیجیتال تا گردش‌کارهای منتخب و دستیارهای هوشمند؛ پایه‌ای متناسب با اندازه، اولویت‌ها و مسیر کاری هر مجموعه طراحی می‌شود.',
 };
 
 export const LAB_PLATFORM_CONTENT: ProductCardContent = {
   id: 'arvica-lab',
   routeHash: '#products/arvica-lab',
-  title: 'ARVICA Lab',
-  subtitle: 'سامانه جامع مدیریت آزمایشگاه هوشمند',
+  title: 'پلتفرم دیجیتال آزمایشگاه',
+  subtitle: 'پایه‌ای منعطف برای ورود به آینده دیجیتال',
   description:
-    'سامانه جامع مدیریت آزمایشگاه برای پذیرش، انجام آزمایش‌ها، گزارش‌دهی و تحلیل نتایج.',
+    'پلتفرمی قابل پیکربندی برای حضور دیجیتال آزمایشگاه و سامان‌دهی گردش‌کارهای منتخب. ماژول‌ها و محدوده هر بخش، پس از شناخت نیازهای مجموعه مشخص می‌شود.',
   features: [
-    { id: 'intake', text: 'مدیریت کامل پذیرش و نمونه‌ها' },
-    { id: 'reporting', text: 'گزارش‌دهی و تحلیل هوشمند نتایج' },
-    { id: 'portal', text: 'پنل اختصاصی بیماران و همکاران' },
+    { id: 'intake', text: 'درگاه دیجیتال متناسب با نیاز مجموعه' },
+    { id: 'reporting', text: 'گردش‌کارهای منتخب و قابل توسعه' },
+    { id: 'portal', text: 'آماده برای همراهی دستیارهای هوشمند' },
   ],
   ctaLabel: 'بیشتر بدانید',
   accentColor: 'blue',
   highlights: [
-    { label: 'پذیرش روزانه', value: '۱,۲۴۰' },
-    { label: 'نمونه‌های فعال', value: '۳۲۵' },
-    { label: 'دقت پایش کیفیت', value: '۹۸٪' },
+    { label: 'اندازه مجموعه', value: 'قابل تنظیم' },
+    { label: 'گردش‌کارها', value: 'انتخابی' },
+    { label: 'مسیر توسعه', value: 'متناسب با نیاز' },
   ],
 };
 
 export const AI_AGENTS_CONTENT: ProductCardContent = {
   id: 'ai-agents',
   routeHash: '#products/ai-agents',
-  title: 'AI Agents',
-  subtitle: 'دستیاران هوشمند ارتباط و اتوماسیون آزمایشگاه',
+  title: 'دستیارهای هوشمند',
+  subtitle: 'هوش مصنوعی در خدمت کارهای روزمره',
   description:
-    'دستیاران هوشمند برای پاسخ به سوالات، راهنمایی بیماران، اتوماسیون و پیگیری نتایج.',
+    'دستیارهای وظیفه‌محور می‌توانند در پاسخ‌گویی به پرسش‌های عمومی و پشتیبانی از کارهای تکراری کمک کنند. نقش‌ها، دسترسی‌ها و اقدام‌های خودکار، با گردش‌کار هر مجموعه تعریف می‌شوند.',
   features: [
-    { id: 'support', text: 'پاسخ‌گویی هوشمند بیماران' },
-    { id: 'automation', text: 'اتوماسیون فرآیندهای آزمایشگاه' },
-    { id: 'workload', text: 'کاهش بار کاری تیم آزمایشگاه' },
+    { id: 'support', text: 'راهنمایی درباره خدمات و گام بعدی' },
+    { id: 'automation', text: 'کمک به خودکارسازی وظایف منتخب' },
+    { id: 'workload', text: 'ارجاع موارد حساس برای بررسی انسانی' },
   ],
   ctaLabel: 'بیشتر بدانید',
   accentColor: 'purple',
   highlights: [
-    { label: 'پاسخ‌گویی ۲۴/۷', value: 'خودکار' },
-    { label: 'زمان پاسخ میانگین', value: '۳ ثانیه' },
-    { label: 'رضایت بیماران', value: '۹۶٪' },
+    { label: 'دامنه فعالیت', value: 'وظیفه‌محور' },
+    { label: 'دسترسی‌ها', value: 'تعریف‌شده' },
+    { label: 'نظارت انسانی', value: 'بر اساس نیاز' },
   ],
 };
 
 export const DASHBOARD_KPIS: DashboardKpiItem[] = [
-  { id: 'patients', label: 'پذیرش امروز', value: '۱,۲۴۰', altValue: '۱,۲۶۸' },
-  { id: 'samples', label: 'نمونه فعال', value: '۳۲۵', altValue: '۳۳۹' },
-  { id: 'accuracy', label: 'پایش کیفیت', value: '۹۸٪', altValue: '۹۹٪' },
+  { id: 'workflow', label: 'نمونه نمایشی', value: 'جریان کار', altValue: 'گزارش‌گیری' },
+  { id: 'automation', label: 'نمونه نمایشی', value: 'کارهای منتخب', altValue: 'پیگیری کارها' },
+  { id: 'quality', label: 'نمونه نمایشی', value: 'بازبینی انسانی', altValue: 'دسترسی تعریف‌شده' },
 ];
 
 export const CHAT_DEMO_CONVERSATIONS: ChatDemoConversation[] = [
   {
     id: 'lab-preparation',
     messages: [
-      { id: 'm1', sender: 'patient', text: 'برای آزمایش خون از کجا شروع کنم؟ 🙂' },
-      { id: 'm2', sender: 'agent', text: 'حتماً 🌷 نوع آزمایش رو بفرمایید تا راهنمای مناسب رو پیدا کنم.' },
+      { id: 'm1', sender: 'patient', text: 'برای آشنایی با خدمات آزمایشگاه از کجا شروع کنم؟ 🙂' },
+      { id: 'm2', sender: 'agent', text: 'با کمال میل 🌷 بر اساس اطلاعات تأییدشده مرکز، راهنمای مناسب را نشان می‌دهم.' },
     ],
     actions: [
-      { id: 'classify-prep', label: 'موضوع درخواست بررسی شد' },
-      { id: 'find-prep-guide', label: 'راهنمای مرتبط پیدا شد' },
-      { id: 'prepare-prep-answer', label: 'پاسخ برای شما آماده شد' },
+      { id: 'classify-prep', label: 'پرسش دریافت شد' },
+      { id: 'find-prep-guide', label: 'راهنمای مرتبط بررسی شد' },
+      { id: 'prepare-prep-answer', label: 'گام بعدی روشن شد' },
     ],
     requiresAgenticWorkflow: true,
   },
   {
     id: 'reschedule-visit',
     messages: [
-      { id: 'm3', sender: 'patient', text: 'می‌خوام زمان مراجعه‌ام رو عوض کنم 😊' },
-      { id: 'm4', sender: 'agent', text: 'با کمال میل 🌿 گزینه‌ها رو بررسی می‌کنم تا خودتون انتخاب کنید.' },
+      { id: 'm3', sender: 'patient', text: 'چه کارهایی را می‌توان خودکار کرد؟ 😊' },
+      { id: 'm4', sender: 'agent', text: '🌿 ابتدا گردش‌کار و دسترسی‌های موردنیاز را بررسی می‌کنیم.' },
     ],
     actions: [
-      { id: 'classify-reschedule', label: 'درخواست دسته‌بندی شد' },
-      { id: 'check-options', label: 'گزینه‌های مناسب بررسی شد' },
-      { id: 'confirm-selection', label: 'انتخاب نهایی با شماست' },
+      { id: 'classify-reschedule', label: 'وظایف تکراری شناسایی شدند' },
+      { id: 'check-options', label: 'نیاز به دسترسی بررسی شد' },
+      { id: 'confirm-selection', label: 'پیکربندی با تیم شماست' },
     ],
     requiresAgenticWorkflow: true,
   },
   {
     id: 'result-follow-up',
     messages: [
-      { id: 'm5', sender: 'patient', text: 'جواب آزمایشم رو چطور پیگیری کنم؟ 🙋' },
-      { id: 'm6', sender: 'agent', text: 'حتماً 😊 راهنمای پیگیری رو پیدا می‌کنم و مرحله بعد رو می‌فرستم.' },
+      { id: 'm5', sender: 'patient', text: 'برای مجموعه ما کدام دستیار مناسب است؟ 🙋' },
+      { id: 'm6', sender: 'agent', text: '😊 انتخاب آن به وظایف روزمره و امکانات فعال مرکز بستگی دارد.' },
     ],
     actions: [
-      { id: 'identify-follow-up', label: 'درخواست شناسایی شد' },
-      { id: 'find-follow-up', label: 'راهنمای پیگیری پیدا شد' },
-      { id: 'prepare-follow-up', label: 'مراحل بعدی آماده شد' },
+      { id: 'identify-follow-up', label: 'نیاز مجموعه مشخص می‌شود' },
+      { id: 'find-follow-up', label: 'نقش دستیار بررسی می‌شود' },
+      { id: 'prepare-follow-up', label: 'گام بعدی پیشنهاد می‌شود' },
     ],
     requiresAgenticWorkflow: true,
   },
   {
     id: 'multiple-visits',
     messages: [
-      { id: 'm7', sender: 'patient', text: 'برای خودم و مادرم دو وقت می‌خوام 🙏' },
-      { id: 'm8', sender: 'agent', text: 'حتماً 🌸 درخواست‌ها رو جدا می‌کنم و پیشنهادها رو یک‌جا می‌فرستم.' },
+      { id: 'm7', sender: 'patient', text: 'از کجا برای دیجیتالی‌شدن شروع کنیم؟ 🙏' },
+      { id: 'm8', sender: 'agent', text: '🌸 با شناخت فرایندهای فعلی، اندازه مجموعه و اولویت‌های شما.' },
     ],
     actions: [
-      { id: 'separate-requests', label: 'درخواست‌ها تفکیک شدند' },
-      { id: 'prepare-visits', label: 'گزینه‌های مناسب بررسی شد' },
-      { id: 'share-choices', label: 'پیشنهادها برای انتخاب آماده شد' },
+      { id: 'separate-requests', label: 'فرایندها مرور می‌شوند' },
+      { id: 'prepare-visits', label: 'فرصت‌های اتوماسیون سنجیده می‌شوند' },
+      { id: 'share-choices', label: 'مسیر متناسب طراحی می‌شود' },
     ],
     requiresAgenticWorkflow: true,
   },

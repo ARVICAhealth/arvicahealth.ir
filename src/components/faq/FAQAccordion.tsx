@@ -16,6 +16,7 @@ interface FAQAccordionProps {
   isVisible: boolean;
   layoutMode: 'desktop' | 'tablet' | 'mobile';
   onRequestDemo?: () => void;
+  onFreeAdvice?: () => void;
 }
 
 export const FAQAccordion: React.FC<FAQAccordionProps> = ({
@@ -27,6 +28,7 @@ export const FAQAccordion: React.FC<FAQAccordionProps> = ({
   isVisible,
   layoutMode,
   onRequestDemo,
+  onFreeAdvice,
 }) => {
   const triggerRefs = useRef<Partial<Record<FaqItemId, HTMLButtonElement | null>>>({});
 
@@ -63,6 +65,7 @@ export const FAQAccordion: React.FC<FAQAccordionProps> = ({
           isVisible={isVisible}
           layoutMode={layoutMode}
           onRequestDemo={onRequestDemo}
+          onFreeAdvice={onFreeAdvice}
         />
       ))}
     </div>
