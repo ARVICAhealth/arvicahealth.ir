@@ -13,6 +13,14 @@ Where everything lives. Keep this file in sync when you add, move or remove a pa
 - CSS: Tailwind utility classes plus `src/index.css` and four component stylesheets (`SolutionsHeader.css`, `CharacterTeamSection.css`, `SiteFooter.css`, `AboutPage.css`). Their order in the bundle follows import order in `App.tsx`; keep the `HomePage` import where it is.
 - Tests: `src/config/*.test.ts` (node:test). Run with `npm run test`.
 
+## Products page (`/products/`)
+
+- `src/components/ProductsPage.tsx` + `ProductsPage.css` — "Lab Orbit" (concept C, 2026-12-21), built the About-page way: each section has its own artwork regenerated from the approved concept image (same characters, angles, feet, glass and ring weight); only the Persian copy is HTML.
+- Artwork in `src/assets/products/lab-orbit/`: `orbit-hero`, `lab-platform`, `assistant-crew` (1000/640), `orbit-solo`, `orbit-bundle` (700/420), `plus-arrow`, `night-band` (2000/1200). Transparent layers were matted against their generated background so glass and shadows stay soft.
+- The coral technician orb is the fourth agent (it replaces the concept's duplicate characters).
+- Responsive: art scales fluidly and bleeds off the edge on desktop; below 1024 px it stacks above the copy; the night band crops around the eclipse and the copy moves above it below 1280 px. Dark mode adds a soft lavender stage light behind the art.
+- The home page still uses `ProductEcosystemSection`; the product detail modal (`#products/...`) is unchanged.
+
 ## About page (`/about/`)
 
 - `src/components/AboutPage.tsx` + `AboutPage.css` — "Lab From Above" design (approved concept B, 2026-12-21): top-down petri-dish hero, two viewpoint dishes (biology / technology) joined by a flowing connector, and a vision "lab bench" with three stations and the blue mascot gliding along the track.
