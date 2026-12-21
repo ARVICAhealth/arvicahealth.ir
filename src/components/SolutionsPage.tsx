@@ -1,0 +1,436 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowUpLeft, Check, Send, X } from 'lucide-react';
+import type { ThemeMode } from '../config/heroConfig';
+import {
+  INDUSTRY_SOLUTIONS,
+  INDUSTRY_TABS,
+  type BenefitIconKey,
+  type IndustryId,
+} from '../config/solutionsConfig';
+import {
+  SOLUTIONS_BENEFITS_COPY,
+  SOLUTIONS_CTA,
+  SOLUTIONS_EXPLORER_COPY,
+  SOLUTIONS_INDUSTRY_EXTRA,
+  SOLUTIONS_PAGE_HERO,
+  SOLUTIONS_PRINCIPLES,
+  SOLUTIONS_STEPS,
+} from '../config/solutionsPageContent';
+import islandLab720 from '../assets/solutions/islands/island-lab-720.webp';
+import islandLab420 from '../assets/solutions/islands/island-lab-420.webp';
+import islandHospital720 from '../assets/solutions/islands/island-hospital-720.webp';
+import islandHospital420 from '../assets/solutions/islands/island-hospital-420.webp';
+import islandClinic720 from '../assets/solutions/islands/island-clinic-720.webp';
+import islandClinic420 from '../assets/solutions/islands/island-clinic-420.webp';
+import islandNetwork720 from '../assets/solutions/islands/island-network-720.webp';
+import islandNetwork420 from '../assets/solutions/islands/island-network-420.webp';
+import cloud1 from '../assets/solutions/islands/cloud-1-480.webp';
+import cloud2 from '../assets/solutions/islands/cloud-2-480.webp';
+import cloud3 from '../assets/solutions/islands/cloud-3-480.webp';
+import cloud4 from '../assets/solutions/islands/cloud-4-480.webp';
+import cloud5 from '../assets/solutions/islands/cloud-5-480.webp';
+import iconDna from '../assets/solutions/islands/icon-dna-160.webp';
+import iconLayers from '../assets/solutions/islands/icon-layers-160.webp';
+import iconReview from '../assets/solutions/islands/icon-review-160.webp';
+import iconCare from '../assets/solutions/islands/icon-care-160.webp';
+import iconClock from '../assets/solutions/islands/icon-clock-160.webp';
+import iconShield from '../assets/solutions/islands/icon-shield-160.webp';
+import iconGrowth from '../assets/solutions/islands/icon-growth-160.webp';
+import './SolutionsPage.css';
+
+interface SolutionsPageProps {
+  theme: ThemeMode;
+  isStatic: boolean;
+  onRequestDemo: () => void;
+}
+
+interface IslandArt {
+  large: string;
+  largeWidth: number;
+  small: string;
+  width: number;
+  height: number;
+}
+
+const ISLAND_ART: Record<IndustryId, IslandArt> = {
+  'diagnostic-labs': { large: islandLab720, largeWidth: 720, small: islandLab420, width: 720, height: 637 },
+  hospitals: { large: islandHospital720, largeWidth: 567, small: islandHospital420, width: 567, height: 600 },
+  clinics: { large: islandClinic720, largeWidth: 659, small: islandClinic420, width: 659, height: 549 },
+  'lab-networks': { large: islandNetwork720, largeWidth: 720, small: islandNetwork420, width: 720, height: 560 },
+};
+
+/** Island positions on the hero map (percent of the 1000 × 800 map box) and the light bridges between them. */
+const MAP_SLOTS: Record<IndustryId, { left: number; top: number; width: number }> = {
+  'diagnostic-labs': { left: 3, top: 6, width: 36 },
+  hospitals: { left: 60, top: 0, width: 27 },
+  clinics: { left: 8, top: 52, width: 32 },
+  'lab-networks': { left: 55, top: 50, width: 38 },
+};
+
+const BRIDGES = [
+  'M 250 250 Q 470 300 700 220',
+  'M 200 320 Q 170 450 230 560',
+  'M 730 300 Q 790 420 740 560',
+  'M 330 620 Q 500 680 640 610',
+  'M 660 250 Q 470 420 300 560',
+];
+
+const BENEFIT_ICONS: Record<BenefitIconKey, string> = {
+  layers: iconLayers,
+  users: iconCare,
+  clock: iconClock,
+  chart: iconGrowth,
+};
+
+const STEP_ICONS = { dna: iconDna, layers: iconLayers, review: iconReview };
+
+function prefersReducedMotion() {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function useRevealOnScroll(rootRef: React.RefObject<HTMLElement | null>, isStatic: boolean) {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const targets = Array.from(root.querySelectorAll<HTMLElement>('[data-sol-reveal]'));
+    if (isStatic || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+      targets.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14, rootMargin: '0px 0px -6% 0px' },
+    );
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [rootRef, isStatic]);
+}
+
+export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, onRequestDemo }) => {
+  const rootRef = useRef<HTMLElement | null>(null);
+  const explorerRef = useRef<HTMLElement | null>(null);
+  const [active, setActive] = useState<IndustryId>('diagnostic-labs');
+  const [view, setView] = useState<'today' | 'arvica'>('arvica');
+  useRevealOnScroll(rootRef, isStatic);
+
+  const solution = INDUSTRY_SOLUTIONS[active];
+  const extra = SOLUTIONS_INDUSTRY_EXTRA[active];
+  const art = ISLAND_ART[active];
+
+  const openIndustry = useCallback((id: IndustryId, scroll: boolean) => {
+    setActive(id);
+    if (scroll && explorerRef.current) {
+      explorerRef.current.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const onTabKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const ids = INDUSTRY_TABS.map((tab) => tab.id);
+    const index = ids.indexOf(active);
+    // RTL: ArrowLeft moves forward, ArrowRight moves back
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const step = event.key === 'ArrowLeft' ? 1 : -1;
+      const next = ids[(index + step + ids.length) % ids.length];
+      setActive(next);
+      document.getElementById(`sol-tab-${next}`)?.focus();
+    }
+  };
+
+  const listItems = view === 'today' ? solution.beforeItems : solution.afterItems;
+
+  return (
+    <main
+      ref={rootRef}
+      className={`sol-sky ${theme === 'dark' ? 'sol-sky--dark' : ''} ${isStatic ? 'sol-sky--static' : ''}`}
+      dir="rtl"
+    >
+      <div className="sol-sky__clouds" aria-hidden="true">
+        <img className="sol-cloud sol-cloud--a" src={cloud3} alt="" width={439} height={259} />
+        <img className="sol-cloud sol-cloud--b" src={cloud5} alt="" width={258} height={188} />
+        <img className="sol-cloud sol-cloud--c" src={cloud1} alt="" width={480} height={258} />
+        <img className="sol-cloud sol-cloud--d" src={cloud2} alt="" width={480} height={278} />
+        <img className="sol-cloud sol-cloud--e" src={cloud4} alt="" width={362} height={262} loading="lazy" />
+      </div>
+
+      {/* 1 · Hero — four islands joined by light bridges */}
+      <section className="sol-hero" aria-labelledby="solutions-title">
+        <div className="sol-hero__copy sol-reveal" data-sol-reveal>
+          <p className="sol-kicker"><span aria-hidden="true" />{SOLUTIONS_PAGE_HERO.kicker}</p>
+          <h1 id="solutions-title">
+            {SOLUTIONS_PAGE_HERO.title}
+            <span>{SOLUTIONS_PAGE_HERO.titleAccent}</span>
+          </h1>
+          <p className="sol-lede">{SOLUTIONS_PAGE_HERO.lede}</p>
+          <div className="sol-actions">
+            <button type="button" className="sol-button" onClick={() => openIndustry(active, true)}>
+              <span>{SOLUTIONS_PAGE_HERO.primaryCta}</span>
+              <ArrowLeft aria-hidden="true" size={18} />
+            </button>
+            <button type="button" className="sol-link" onClick={onRequestDemo}>
+              {SOLUTIONS_PAGE_HERO.secondaryCta} <ArrowUpLeft aria-hidden="true" size={17} />
+            </button>
+          </div>
+        </div>
+
+        <div className="sol-map sol-reveal sol-reveal--zoom" data-sol-reveal>
+          <svg className="sol-map__bridges" viewBox="0 0 1000 800" aria-hidden="true">
+            <defs>
+              <linearGradient id="sol-bridge" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#9ff3e4" />
+                <stop offset="0.5" stopColor="#c8b8ff" />
+                <stop offset="1" stopColor="#9ff3e4" />
+              </linearGradient>
+              <filter id="sol-bridge-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="5" />
+              </filter>
+            </defs>
+            {BRIDGES.map((d) => (
+              <g key={d}>
+                <path d={d} className="sol-map__bridge-glow" filter="url(#sol-bridge-glow)" />
+                <path d={d} className="sol-map__bridge" stroke="url(#sol-bridge)" />
+                <path d={d} className="sol-map__bridge-flow" />
+              </g>
+            ))}
+          </svg>
+
+          {INDUSTRY_TABS.map((tab, i) => {
+            const slot = MAP_SLOTS[tab.id];
+            const island = ISLAND_ART[tab.id];
+            const isActive = tab.id === active;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                className={`sol-island ${isActive ? 'is-active' : ''}`}
+                style={
+                  {
+                    left: `${slot.left}%`,
+                    top: `${slot.top}%`,
+                    width: `${slot.width}%`,
+                    '--sol-bob-delay': `${i * -1.3}s`,
+                  } as React.CSSProperties
+                }
+                aria-pressed={isActive}
+                aria-label={`${tab.label}؛ نمایش راهکار`}
+                onClick={() => openIndustry(tab.id, true)}
+              >
+                <img
+                  src={island.small}
+                  srcSet={`${island.small} 420w, ${island.large} ${island.largeWidth}w`}
+                  sizes="(max-width: 1023px) 40vw, 260px"
+                  width={island.width}
+                  height={island.height}
+                  alt=""
+                />
+                <span className="sol-island__label">{SOLUTIONS_INDUSTRY_EXTRA[tab.id].islandLabel}</span>
+              </button>
+            );
+          })}
+          <p className="sol-map__hint">{SOLUTIONS_PAGE_HERO.mapHint}</p>
+        </div>
+      </section>
+
+      {/* 2 · Explorer — the selected island in detail */}
+      <section ref={explorerRef} className="sol-explorer" aria-labelledby="explorer-title">
+        <header className="sol-section-head sol-reveal" data-sol-reveal>
+          <p className="sol-kicker"><span aria-hidden="true" />{SOLUTIONS_EXPLORER_COPY.kicker}</p>
+          <h2 id="explorer-title">{SOLUTIONS_EXPLORER_COPY.title}</h2>
+        </header>
+
+        <div className="sol-tabs sol-reveal" data-sol-reveal role="tablist" aria-label="نوع مرکز" onKeyDown={onTabKey}>
+          {INDUSTRY_TABS.map((tab) => {
+            const isActive = tab.id === active;
+            return (
+              <button
+                key={tab.id}
+                id={`sol-tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls="sol-panel"
+                tabIndex={isActive ? 0 : -1}
+                className={`sol-tab ${isActive ? 'is-active' : ''}`}
+                onClick={() => setActive(tab.id)}
+              >
+                <img src={ISLAND_ART[tab.id].small} alt="" width={84} height={74} loading="lazy" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          id="sol-panel"
+          role="tabpanel"
+          aria-labelledby={`sol-tab-${active}`}
+          className="sol-explorer__body sol-reveal"
+          data-sol-reveal
+        >
+          <figure className="sol-explorer__art" key={`art-${active}`}>
+            <img
+              src={art.large}
+              srcSet={`${art.small} 420w, ${art.large} ${art.largeWidth}w`}
+              sizes="(max-width: 1023px) 80vw, 460px"
+              width={art.width}
+              height={art.height}
+              alt={`جزیره ${extra.islandLabel}`}
+              loading="lazy"
+            />
+          </figure>
+
+          <div className="sol-panel" key={`panel-${active}`}>
+            <h3>{solution.label}</h3>
+            <p className="sol-panel__intro">{extra.intro}</p>
+
+            <div className="sol-switch" role="group" aria-label="مقایسه وضعیت">
+              <button
+                type="button"
+                aria-pressed={view === 'today'}
+                className={view === 'today' ? 'is-on' : ''}
+                onClick={() => setView('today')}
+              >
+                {SOLUTIONS_EXPLORER_COPY.todayLabel}
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === 'arvica'}
+                className={view === 'arvica' ? 'is-on' : ''}
+                onClick={() => setView('arvica')}
+              >
+                {SOLUTIONS_EXPLORER_COPY.arvicaLabel}
+              </button>
+              <span className={`sol-switch__thumb ${view === 'today' ? 'is-today' : ''}`} aria-hidden="true" />
+            </div>
+
+            <p className="sol-panel__list-title">{view === 'today' ? solution.beforeTitle : solution.afterTitle}</p>
+            <ul className={`sol-list ${view === 'today' ? 'sol-list--today' : ''}`} key={`${active}-${view}`}>
+              {listItems.map((item, i) => (
+                <li key={item} style={{ '--sol-i': i } as React.CSSProperties}>
+                  <span className="sol-list__mark" aria-hidden="true">
+                    {view === 'today' ? <X size={13} strokeWidth={3} /> : <Check size={13} strokeWidth={3} />}
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            <div className="sol-panel__meta">
+              <div>
+                <p>{SOLUTIONS_EXPLORER_COPY.modulesLabel}</p>
+                <ul className="sol-chips">
+                  {solution.dashboardModules.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p>{SOLUTIONS_EXPLORER_COPY.agentsLabel}</p>
+                <ul className="sol-chips sol-chips--agents">
+                  {extra.agentRoles.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <p className="sol-panel__note">{SOLUTIONS_EXPLORER_COPY.note}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 3 · Three steps joined by a light bridge */}
+      <section className="sol-steps" aria-labelledby="steps-title">
+        <header className="sol-section-head sol-reveal" data-sol-reveal>
+          <p className="sol-kicker"><span aria-hidden="true" />{SOLUTIONS_STEPS.kicker}</p>
+          <h2 id="steps-title">{SOLUTIONS_STEPS.title}</h2>
+        </header>
+        <div className="sol-steps__track">
+          <svg className="sol-steps__bridge" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 960 40 C 760 40 700 150 500 150 S 240 260 40 260" />
+          </svg>
+          <ol className="sol-steps__list">
+            {SOLUTIONS_STEPS.steps.map((step, i) => (
+              <li
+                key={step.id}
+                className="sol-step sol-reveal"
+                data-sol-reveal
+                style={{ '--sol-reveal-delay': `${i * 140}ms` } as React.CSSProperties}
+              >
+                <img src={STEP_ICONS[step.icon]} alt="" width={160} height={160} loading="lazy" />
+                <div>
+                  <span className="sol-step__num">گام {['۱', '۲', '۳'][i]}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <ul className="sol-principles sol-reveal" data-sol-reveal>
+          <li className="sol-principles__icon" aria-hidden="true">
+            <img src={iconShield} alt="" width={160} height={187} loading="lazy" />
+          </li>
+          {SOLUTIONS_PRINCIPLES.map((p) => (
+            <li key={p.id}>
+              <b>{p.title}</b>
+              <span>{p.text}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 4 · Benefits for the selected center */}
+      <section className="sol-benefits" aria-labelledby="benefits-title">
+        <header className="sol-section-head sol-reveal" data-sol-reveal>
+          <p className="sol-kicker"><span aria-hidden="true" />{SOLUTIONS_BENEFITS_COPY.kicker}</p>
+          <h2 id="benefits-title">
+            {SOLUTIONS_BENEFITS_COPY.titlePrefix} <span>{extra.islandLabel}</span>
+          </h2>
+        </header>
+        <ul className="sol-benefits__grid" key={`benefits-${active}`}>
+          {solution.benefits.map((b, i) => (
+            <li key={b.id} className="sol-benefit" style={{ '--sol-i': i } as React.CSSProperties}>
+              <img src={BENEFIT_ICONS[b.icon]} alt="" width={160} height={160} loading="lazy" />
+              <div>
+                <span>{b.kicker}</span>
+                <b>{b.title}</b>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="sol-benefits__note">{SOLUTIONS_BENEFITS_COPY.note}</p>
+      </section>
+
+      {/* 5 · Cloud bank call to action */}
+      <section className="sol-cta sol-reveal" data-sol-reveal aria-labelledby="sol-cta-title">
+        <div className="sol-cta__clouds" aria-hidden="true">
+          <img src={cloud1} alt="" width={480} height={258} loading="lazy" />
+          <img src={cloud2} alt="" width={480} height={278} loading="lazy" />
+          <img src={cloud3} alt="" width={439} height={259} loading="lazy" />
+          <img src={cloud4} alt="" width={362} height={262} loading="lazy" />
+        </div>
+        <div className="sol-cta__card">
+          <h2 id="sol-cta-title">{SOLUTIONS_CTA.title}</h2>
+          <p>{SOLUTIONS_CTA.text}</p>
+          <div className="sol-actions">
+            <button type="button" className="sol-button" onClick={onRequestDemo}>
+              <span>{SOLUTIONS_CTA.primary}</span>
+              <Send aria-hidden="true" size={17} />
+            </button>
+            <a className="sol-link" href="/contact/?subject=consultation">
+              {SOLUTIONS_CTA.secondary} <ArrowUpLeft aria-hidden="true" size={17} />
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+};
