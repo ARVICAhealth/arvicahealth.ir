@@ -13,6 +13,13 @@ Where everything lives. Keep this file in sync when you add, move or remove a pa
 - CSS: Tailwind utility classes plus `src/index.css` and four component stylesheets (`SolutionsHeader.css`, `CharacterTeamSection.css`, `SiteFooter.css`, `AboutPage.css`). Their order in the bundle follows import order in `App.tsx`; keep the `HomePage` import where it is.
 - Tests: `src/config/*.test.ts` (node:test). Run with `npm run test`.
 
+## Products page (`/products/`)
+
+- `src/components/ProductsPage.tsx` + `ProductsPage.css` — "Lab Orbit" design (concept C, 2026-12-21): glass planet (platform) with four assistant mascots orbiting it, Product 01 stage (disc + separate building/kiosk/dashboard props), Product 02 crew with task cards ("they act, not just chat"), together-or-separate cards, an abstract horizon teaser, closing CTA.
+- Artwork: `src/assets/products/lab-orbit/` — every element is its own transparent WebP layer; the fourth (technician) orb mascot is new. Rings, orbits, task cards and the horizon scene are CSS.
+- Orbits: two `ease-in-out` loops a quarter period apart (Y outer layer swaps depth, X inner layer) trace an ellipse; resting positions are used for reduced motion and `?static=1`.
+- The home page still uses `ProductEcosystemSection`; the product detail modal (`#products/...`) is unchanged.
+
 ## About page (`/about/`)
 
 - `src/components/AboutPage.tsx` + `AboutPage.css` — "Lab From Above" design (approved concept B, 2026-12-21): top-down petri-dish hero, two viewpoint dishes (biology / technology) joined by a flowing connector, and a vision "lab bench" with three stations and the blue mascot gliding along the track.

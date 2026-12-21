@@ -8,10 +8,10 @@ import { HomePage } from './pages/HomePage';
 import { Navbar } from './components/Navbar';
 import { ScientificBackground } from './components/ScientificBackground';
 import { ProductDetailModal } from './components/ecosystem/ProductDetailModal';
-import { ProductEcosystemSection } from './components/ecosystem/ProductEcosystemSection';
 import { SolutionsTransformationSection } from './components/solutions/SolutionsTransformationSection';
 import { SiteFooter } from './components/footer/SiteFooter';
 import { AboutPage } from './components/AboutPage';
+import { ProductsPage } from './components/ProductsPage';
 import { ContactPage } from './components/ContactPage';
 import { LegalPage } from './components/LegalPage';
 import {
@@ -301,7 +301,12 @@ export default function App() {
             <div className="h-[62px] sm:h-[72px]">{sharedNavbar}</div>
           </header>
           {sitePage === 'products' && (
-            <ProductEcosystemSection theme={theme} isStatic={isStatic} onExploreProduct={handleExploreProduct} />
+            <ProductsPage
+              theme={theme}
+              isStatic={isStatic}
+              onExploreProduct={handleExploreProduct}
+              onRequestDemo={() => setIsDemoOpen(true)}
+            />
           )}
           {sitePage === 'solutions' && (
             <SolutionsTransformationSection theme={theme} isStatic={isStatic} initialSplitPct={initialParams.splitPct} />
