@@ -15,9 +15,10 @@ Where everything lives. Keep this file in sync when you add, move or remove a pa
 
 ## Products page (`/products/`)
 
-- `src/components/ProductsPage.tsx` + `ProductsPage.css` — "Lab Orbit" (concept C, 2026-12-21), built to match the approved concept image section by section: (1) CSS glass planet with three neon SVG rings, four agents and glass beads riding the rings (JS `requestAnimationFrame`, depth swap front/back, paused off-screen); (2) wide glass disc bleeding off the edge with separate clinic, towers, lab building, microscope, flat dashboard, terminal, kiosk, plants and agents, copy in three labelled glass cards; (3) each agent with its own neon halo around a glass task deck with four task tiles and "done" badges; (4) full-width white band with two orbit diagrams and + →; (5) full-width night band with an eclipse and agent silhouettes (abstract teaser).
-- Artwork: `src/assets/products/lab-orbit/` — every object is its own transparent WebP; the planet, rings, discs, tiles and horizon are CSS/SVG. Coral technician orb mascot is new.
-- Reduced motion and `?static=1`: riders stay at their resting points; all CSS animation off.
+- `src/components/ProductsPage.tsx` + `ProductsPage.css` — "Lab Orbit" (concept C, 2026-12-21), built the About-page way: each section has its own artwork regenerated from the approved concept image (same characters, angles, feet, glass and ring weight); only the Persian copy is HTML.
+- Artwork in `src/assets/products/lab-orbit/`: `orbit-hero`, `lab-platform`, `assistant-crew` (1000/640), `orbit-solo`, `orbit-bundle` (700/420), `plus-arrow`, `night-band` (2000/1200). Transparent layers were matted against their generated background so glass and shadows stay soft.
+- The coral technician orb is the fourth agent (it replaces the concept's duplicate characters).
+- Responsive: art scales fluidly and bleeds off the edge on desktop; below 1024 px it stacks above the copy; the night band crops around the eclipse and the copy moves above it below 1280 px. Dark mode adds a soft lavender stage light behind the art.
 - The home page still uses `ProductEcosystemSection`; the product detail modal (`#products/...`) is unchanged.
 
 ## About page (`/about/`)
