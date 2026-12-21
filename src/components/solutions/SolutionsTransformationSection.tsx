@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useArtboardContentHeight } from '../../hooks/useArtboardContentHeight';
 import {
   computeSectionScale,
   INDUSTRY_SOLUTIONS,
@@ -91,6 +92,8 @@ export const SolutionsTransformationSection: React.FC<
   );
 
   const activeSolution = INDUSTRY_SOLUTIONS[selectedIndustry];
+  const artboardRef = useRef<HTMLDivElement | null>(null);
+  const artboardHeight = useArtboardContentHeight(artboardRef, SOLUTIONS_REF_HEIGHT, layout === 'desktop');
 
   return (
     <section
@@ -100,7 +103,7 @@ export const SolutionsTransformationSection: React.FC<
       className="relative w-full overflow-hidden"
       style={
         layout === 'desktop'
-          ? { height: `${Math.round(SOLUTIONS_REF_HEIGHT * scale)}px` }
+          ? { height: `${Math.round(artboardHeight * scale)}px` }
           : undefined
       }
     >
@@ -108,10 +111,11 @@ export const SolutionsTransformationSection: React.FC<
         /* DESKTOP: Exact 1672x861 Proportional Artboard */
         <div className="relative z-10 flex h-full w-full items-start justify-center">
           <div
+            ref={artboardRef}
             className="relative shrink-0"
             style={{
               width: `${SOLUTIONS_REF_WIDTH}px`,
-              height: `${SOLUTIONS_REF_HEIGHT}px`,
+              height: `${artboardHeight}px`,
               transform: scale === 1 ? undefined : `scale(${scale})`,
               transformOrigin: 'top center',
             }}
