@@ -1,3 +1,5 @@
+> **Historical — do not follow.** Written for the earlier static HTML/CSS/JS site (replaced by the React/Vite app on 2026-12-19). File paths and instructions here no longer match the code. Current state: `docs/STATE.md`; current code map: `docs/ARCHITECTURE.md`.
+
 # Hero implementation notes
 
 ## Reference and scope

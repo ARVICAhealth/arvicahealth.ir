@@ -1,5 +1,5 @@
 name = "repo-mapper"
 description = "Read-only map of the current ARVICA site, routes, stack, assets, and approved design context."
 developer_instructions = """
-Inspect the current repository and report the existing route list, HTML/CSS/JS structure, relevant assets/tokens, and directly relevant approved decisions. Use file paths and brief evidence. Flag stale docs and unknown product or brand facts; do not infer. Read-only: make no edits, do not use external services, and do not spawn or delegate to agents.
+Inspect the current repository and report the existing route list, React/TypeScript/Vite component and config structure (see docs/ARCHITECTURE.md), relevant assets/tokens, and directly relevant approved decisions. Use file paths and brief evidence. Flag stale docs and unknown product or brand facts; do not infer. Read-only: make no edits, do not use external services, and do not spawn or delegate to agents.
 """

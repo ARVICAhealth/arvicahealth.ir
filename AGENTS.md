@@ -1,36 +1,54 @@
-# ARVICA Health IR Studio
+# ARVICA Health IR — agent instructions
 
-## Scope
-- This repository is only for `arvicahealth.ir`. Do not change `arvicahealth.com`, patient systems, or other ARVICA products.
-- This repository contains the active React, TypeScript, and Vite website for `arvicahealth.ir`. Preserve that stack. Do not choose a permanent visual direction without approval. Do not publish, deploy, change DNS, or push without explicit authorization.
-- Treat offerings, medical statements, audience, language strategy, brand assets, and visual identity as unknown unless verified or approved.
+Read this file first. It is short on purpose; details live in the docs it points to.
 
-## Working method
-- Before any Iran-site work, the lead and every subagent must read the relevant sections of `docs/ARVICA-IR-CONTEXT.md`. It is the source of truth for the `.ir` offering and public claims. It replaces the old layout lock while preserving the mockup's theme and style; existing privacy, approval, and test requirements remain in force.
-- For every design request, automatically follow `.agents/skills/arvica-design-orchestrator/SKILL.md` and use only the relevant roles in `.codex/agents/`. Stop at its approval gate before UI edits.
-- Use the Awwwards MCP only for public, curated reference discovery. Never give it private files, local previews, or private URLs; use references for inspiration, not cloning.
-- Read `docs/tooling/TOOLKIT.md` and relevant design notes before selecting tools. Use actual available tool identifiers; never infer that a listed plugin is connected or authenticated.
-- For a major new direction, clarify goals, inspect evidence, make three distinct concepts with previews, and wait for selection before production work. Small refinements and bug fixes do not need this cycle.
-- Preserve approved decisions and user changes. Keep Git changes scoped. Do not push, publish, share externally, deploy, or perform destructive actions unless asked.
-- Use MagicPath only when its connection, workspace authorization, and sharing scope are verified. Git is the production source of truth.
-- Do not send repository contents, patient data, secrets, or confidential material to external services. No paid calls or new runtime dependencies during bootstrap.
+## What this is
+- The Persian-first (RTL) marketing site for **ARVICA Health · سلامت هوشمند آرویکا** at `arvicahealth.ir`.
+- It sells two things to Iranian lab owners/managers (clinics second): the **Digital Laboratory Platform** and role-specific **Lab AI Assistants** (patient, reception, manager). Main conversion: «درخواست دمو».
+- This repo is only for `arvicahealth.ir`. Never touch `arvicahealth.com`, customer systems, hosting or DNS.
 
-## Quality
-- Use factual, approved content; label unknowns. No fabricated statistics, testimonials, clinical claims, or product features.
-- Verify relevant pages in a browser. Check keyboard use, semantics, focus, contrast, responsive layouts, motion preferences, and console/network errors.
-- For Persian/English work, verify real localized content, `lang`/`dir`, logical CSS, mixed-script behavior, and mobile RTL/LTR.
-- Prefer responsive semantic HTML, efficient media, simple motion, and accessible text alternatives for graphics. Never claim compliance or performance without evidence.
-- Run the relevant application checks for changes. Report unavailable tools and untested areas plainly.
+## Stack and commands
+React 19 + TypeScript + Vite + Tailwind 4. Package manager: **bun** (`bun.lock`); npm scripts work too.
 
-## Routing
-- New design: orchestrator → creative direction → approved preview → implementation → design QA.
-- Diagram or scientific visual: infographic design → verify source and claims → responsive accessible visual → QA.
-- Motion: motion design → reduced-motion fallback → browser/performance check.
-- Persian/English changes: localization → brand guardian → responsive QA.
-- UI bug or release review: inspect actual implementation → focused fix/review → browser verification; do not trigger unrelated redesign.
+| Command | Does |
+|---|---|
+| `bun install` | Install dependencies from the lockfile |
+| `npm run dev` | Dev server on port 3000 |
+| `npm run lint` | Type check (`tsc --noEmit`) |
+| `npm run test` | Unit tests (`src/**/*.test.ts`, node:test via tsx) |
+| `npm run build` | Production build to `dist/` |
+| `npm run check` | lint + test + build — run before every commit |
 
-## Persistent records
-- Read `docs/design/PROJECT-BRIEF.md`, `BRAND.md`, and `DESIGN-DECISIONS.md` for relevant work.
-- For the staged approved-homepage handoff, also read `docs/design/MAGICPATH-HANDOFF.md` and inspect its reference images; keep its visual guidance distinct from verified product claims.
-- Read `docs/tooling/INSTALLATION-STATUS.md` before relying on integrations; update it only when evidence changes.
-- Follow the applicable skill output and report actual changes, tools, evidence, limitations, and decisions needed.
+Routes (`src/config/sitePages.ts`): `/`, `/products/`, `/solutions/`, `/about/`, `/contact/`, `/privacy/`, `/terms/`, `/cookies/`.
+
+## Read order
+1. `docs/STATE.md` — where the project is now and what's next.
+2. `docs/ARVICA-IR-CONTEXT.md` — **source of truth** for offering, audience, claims and copy rules. Read the sections relevant to your task.
+3. `docs/ARCHITECTURE.md` — where each page, section, config and asset lives.
+4. `docs/design/DESIGN-DECISIONS.md` — dated, approved decisions. Don't reopen a settled one.
+5. `docs/README.md` — index of every other doc and whether it is current or historical. Never follow anything in `docs/archive/`.
+
+## Hard rules
+- **No invented facts.** No statistics, testimonials, customer names, certifications, clinical claims or features that aren't approved in the context doc. Proof is limited to the anonymous «در حال استفاده در یک آزمایشگاه فعال». Label unknowns.
+- **Demo/contact forms send nothing** until a business email is verified. Never show "sent", never wire a guessed address or third-party service. Collect no patient data.
+- **Don't push, merge, deploy, publish or change DNS** unless the owner explicitly asks in the current session.
+- **No new runtime dependencies, paid services or tool installs** without approval.
+- **Nothing private leaves the repo.** Don't send repo content, previews or confidential facts to external services (Awwwards MCP is for public references only).
+- Keep `lang="fa"`, `dir="rtl"`, Vazirmatn, light theme as default, and reduced-motion fallbacks.
+
+## How much process a task needs
+| Task | Process |
+|---|---|
+| Bug fix, copy typo, refactor with no visual change, docs | Just do it. Run `npm run check`. |
+| Small visual refinement inside the approved style (spacing, a color tweak, one component) | Do it, show before/after, run checks. |
+| New section, new page, new layout direction, new motion system, brand change | Use the `arvica-design-orchestrator` skill: 3 concepts → **stop for owner approval** → build → independent review. |
+| Anything that adds a product claim or proof | Check `docs/ARVICA-IR-CONTEXT.md` §2 first; if not covered, ask the owner. |
+
+## Definition of done
+- `npm run check` passes.
+- For UI changes: checked in a browser at 390 and 1440 px, light and dark, RTL; no console errors. Say plainly what you did not test.
+- Git changes are scoped to the task. `docs/STATE.md` updated if the project state changed; a dated line added to `DESIGN-DECISIONS.md` if the owner approved something new.
+
+## Skills and roles
+- Project skills: `.agents/skills/arvica-*` (see `.agents/skills/README.md`). Vendor skills in the same folder (oil-ui, impeccable, stageshow, better-motion, diagram-design, unslop) load only when an ARVICA skill or role calls for them.
+- Codex subagent roles: `.codex/*.toml`. Tool pins and status: `docs/tooling/`.

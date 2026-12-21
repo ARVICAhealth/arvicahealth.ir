@@ -1,3 +1,5 @@
+> **Historical — do not follow.** Written for the earlier static HTML/CSS/JS site (replaced by the React/Vite app on 2026-12-19). File paths and instructions here no longer match the code. Current state: `docs/STATE.md`; current code map: `docs/ARCHITECTURE.md`.
+
 # Approved homepage Goal 1 — implementation status
 
 Updated 2026-12-12. The approved desktop and mobile reference crops are preserved under `artifacts/visual/reference/`. The live site is the production source for this local task; no MagicPath canvas or screenshot is used as the webpage.
