@@ -15,9 +15,9 @@ Where everything lives. Keep this file in sync when you add, move or remove a pa
 
 ## Products page (`/products/`)
 
-- `src/components/ProductsPage.tsx` + `ProductsPage.css` — "Lab Orbit" design (concept C, 2026-12-21): glass planet (platform) with four assistant mascots orbiting it, Product 01 stage (disc + separate building/kiosk/dashboard props), Product 02 crew with task cards ("they act, not just chat"), together-or-separate cards, an abstract horizon teaser, closing CTA.
-- Artwork: `src/assets/products/lab-orbit/` — every element is its own transparent WebP layer; the fourth (technician) orb mascot is new. Rings, orbits, task cards and the horizon scene are CSS.
-- Orbits: two `ease-in-out` loops a quarter period apart (Y outer layer swaps depth, X inner layer) trace an ellipse; resting positions are used for reduced motion and `?static=1`.
+- `src/components/ProductsPage.tsx` + `ProductsPage.css` — "Lab Orbit" (concept C, 2026-12-21), built to match the approved concept image section by section: (1) CSS glass planet with three neon SVG rings, four agents and glass beads riding the rings (JS `requestAnimationFrame`, depth swap front/back, paused off-screen); (2) wide glass disc bleeding off the edge with separate clinic, towers, lab building, microscope, flat dashboard, terminal, kiosk, plants and agents, copy in three labelled glass cards; (3) each agent with its own neon halo around a glass task deck with four task tiles and "done" badges; (4) full-width white band with two orbit diagrams and + →; (5) full-width night band with an eclipse and agent silhouettes (abstract teaser).
+- Artwork: `src/assets/products/lab-orbit/` — every object is its own transparent WebP; the planet, rings, discs, tiles and horizon are CSS/SVG. Coral technician orb mascot is new.
+- Reduced motion and `?static=1`: riders stay at their resting points; all CSS animation off.
 - The home page still uses `ProductEcosystemSection`; the product detail modal (`#products/...`) is unchanged.
 
 ## About page (`/about/`)
