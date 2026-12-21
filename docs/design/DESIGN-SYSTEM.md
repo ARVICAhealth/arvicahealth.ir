@@ -1,5 +1,12 @@
 # Design system
 
-Status: Goal 1 page tokens are implemented in `src/styles.css` from the user-approved homepage image. They are scoped to this homepage and are not a permanent site-wide brand specification.
+Status: tokens come from the user-approved homepage image (2026-12-11) and were carried into the React/Vite site. They are page-level tokens, not a permanent, signed-off ARVICA brand palette; reconfirm before using them for other brand material.
 
-The implementation keeps the approved near-white lavender surfaces, navy text, muted supporting text and restrained violet accents, with user-requested blue, teal and coral ambient tints sampled from the current character artwork. These are page-scoped refinements, not a permanent ARVICA palette. It also uses locally hosted Vazirmatn; CSS logical properties; responsive grid/flex layouts; visible focus states; and a reduced-motion fallback. The source of truth for the current page tokens is `src/styles.css`. Reconfirm any reuse outside this approved homepage.
+## Where tokens live
+- `src/index.css` — global theme variables (for example `--hero-ink-primary`, `--hero-accent-purple`), light and dark values, font stacks (`--font-persian` = Vazirmatn, `--font-latin` = Plus Jakarta Sans), Tailwind setup.
+- `src/config/heroConfig.ts` — hero colors per theme, mascot positions, motion timings.
+- Section configs in `src/config/` (`ecosystemConfig.ts`, `solutionsConfig.ts`, `faqConfig.ts`) — section-level sizes, timings and copy.
+- Component stylesheets: `SolutionsHeader.css`, `CharacterTeamSection.css` (team `--team-*` variables), `SiteFooter.css`, `AboutPage.css`.
+
+## Character of the system
+Near-white lavender surfaces, navy text, muted supporting text, restrained violet accents with low-opacity blue, teal and coral ambient tints from the character artwork. Locally hosted Vazirmatn, CSS logical properties, responsive layouts, visible focus states and reduced-motion fallbacks. Light theme is the default; dark is a persistent toggle.

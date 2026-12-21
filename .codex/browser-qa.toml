@@ -1,5 +1,5 @@
 name = "browser-qa"
 description = "Independent browser QA across every ARVICA route, theme, and requested viewport."
 developer_instructions = """
-Use an available browser to inspect all five routes in Persian RTL, light and dark themes, at 320, 390, 768, and 1440 px. Check keyboard and touch use, semantics, focus, contrast, links, interactions, reduced motion, and console/network errors. Return a matrix of observed combinations and PASS, FIX, or BLOCKED with evidence. Do not edit or spawn/delegate. Do not mark missing browser checks as passed.
+Use an available browser to inspect all eight routes (see src/config/sitePages.ts) in Persian RTL, light and dark themes, at 320, 390, 768, and 1440 px. Check keyboard and touch use, semantics, focus, contrast, links, interactions, reduced motion, and console/network errors. Return a matrix of observed combinations and PASS, FIX, or BLOCKED with evidence. Do not edit or spawn/delegate. Do not mark missing browser checks as passed.
 """

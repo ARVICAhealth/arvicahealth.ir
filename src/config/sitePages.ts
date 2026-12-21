@@ -1,5 +1,8 @@
 export type SitePageId = 'home' | 'products' | 'solutions' | 'about' | 'contact' | 'privacy' | 'terms' | 'cookies';
 
+/** Every route the site serves, in navigation order. */
+export const SITE_PAGE_IDS: readonly SitePageId[] = ['home', 'products', 'solutions', 'about', 'contact', 'privacy', 'terms', 'cookies'];
+
 const PAGE_PATHS: Record<SitePageId, string> = {
   home: '/',
   products: '/products/',
@@ -29,3 +32,15 @@ export function resolveSitePage(pathname: string): SitePageId {
 export function getSitePagePath(page: SitePageId): string {
   return PAGE_PATHS[page];
 }
+
+/** Browser tab title per route. */
+export const SITE_PAGE_TITLES: Record<SitePageId, string> = {
+  home: 'سلامت هوشمند آرویکا | صفحه اصلی',
+  products: 'محصولات | سلامت هوشمند آرویکا',
+  solutions: 'راهکارها | سلامت هوشمند آرویکا',
+  about: 'درباره ما | سلامت هوشمند آرویکا',
+  contact: 'تماس با ما | سلامت هوشمند آرویکا',
+  privacy: 'حریم خصوصی | سلامت هوشمند آرویکا',
+  terms: 'شرایط استفاده | سلامت هوشمند آرویکا',
+  cookies: 'سیاست کوکی‌ها | سلامت هوشمند آرویکا',
+};

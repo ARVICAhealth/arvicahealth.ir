@@ -1,15 +1,15 @@
 ---
 name: arvica-design-orchestrator
-description: Route ARVICA website design, motion, diagram, localization, UI review, and frontend fix requests through the smallest relevant repo roles, approved tools, and review gates.
+description: Route ARVICA website design, motion, diagram, localization, UI review, and frontend fix requests through the smallest relevant repo roles, approved tools, and review gates. Use for new sections, pages, layout directions or motion systems; skip for docs, refactors with no visual change, and one-line fixes (see the process table in AGENTS.md).
 ---
 
 # ARVICA design orchestration
 
-Use for website design, motion, diagram, localization, UI review, and frontend bug requests in this repository. The parent agent leads and owns decisions. Read `AGENTS.md`, `docs/tooling/INSTALLATION-STATUS.md`, `docs/tooling/TOOLKIT.md`, and the relevant approved records in `docs/design/` before selecting tools. Inspect the live repository instead of relying on historical project notes.
+Use for website design, motion, diagram, localization, UI review, and frontend bug requests in this repository. The parent agent leads and owns decisions. Read `AGENTS.md`, `docs/STATE.md`, `docs/ARCHITECTURE.md`, `docs/tooling/INSTALLATION-STATUS.md`, `docs/tooling/TOOLKIT.md`, and the relevant approved records in `docs/design/` before selecting tools. Inspect the live repository instead of relying on historical project notes.
 
 ## 1. Discover
 
-- Assign `repo-mapper` to inspect the current pages, routes, HTML/CSS/JS stack, assets, design tokens, and relevant approved decisions. It is read-only.
+- Assign `repo-mapper` to inspect the current pages, routes, React/TypeScript/Vite components and configs, assets, design tokens, and relevant approved decisions. It is read-only.
 - When public inspiration will help, assign `reference-scout` to search Awwwards' curated public references. Use it for inspiration, never cloning. Do not pass repository content, local previews, private files, or private URLs to Awwwards.
 - The parent checks both reports against repository files and source pages before design begins. Record unknown brand, product, and medical claims as unknown.
 
@@ -26,14 +26,14 @@ Use for website design, motion, diagram, localization, UI review, and frontend b
 
 ## 4. Build and review
 
-- After approval, assign one `frontend-builder` as the sole owner of shared HTML/CSS/JS edits. Keep the existing static stack and do not add site runtime dependencies.
+- After approval, assign one `frontend-builder` as the sole owner of shared frontend edits (`src/`, `index.html`, `public/`). Keep the existing React/TypeScript/Vite/Tailwind stack and do not add site runtime dependencies.
 - Have a separate `impeccable-reviewer` inspect the rendered result. Have `unslop-reviewer` independently check layout and copy for generic or invented material. Reviewers do not edit.
 
 ## 5. Verify
 
-- `browser-qa` and `performance-reviewer` independently inspect the integrated build. Cover all five routes in Persian RTL, light and dark themes, at 320, 390, 768, and 1440 px (40 route/theme/viewport combinations).
+- `browser-qa` and `performance-reviewer` independently inspect the integrated build. Cover all eight routes in Persian RTL, light and dark themes, at 320, 390, 768, and 1440 px (64 route/theme/viewport combinations; for a change limited to some pages, cover those pages plus the home page).
 - Check keyboard and touch use, semantic structure, focus, contrast, links, interactions, reduced motion, browser console and network errors, page load, and layout shift. Measure actual performance; do not infer scores.
-- Then run `npm run lint`, `npm test`, and `npm run build`. Report each result. Mark unavailable or unrun checks as unrun, never as passed.
+- Then run `npm run check` (lint, unit tests and build). Report each result. Mark unavailable or unrun checks as unrun, never as passed.
 
 ## Review and delegation rules
 

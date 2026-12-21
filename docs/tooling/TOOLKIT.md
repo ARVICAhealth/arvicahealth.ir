@@ -6,7 +6,7 @@ This is the capability registry for this Codex environment as checked on 2026-12
 |---|---|---|---|
 | Image generation | `image_gen__imagegen` native tool | Available in this session; use for original concept artwork when relevant. Do not send private repository content. | Verify returned artifact; no account quota was measured. |
 | Product design | Repo-local `oil-ui`, `impeccable`, and `unslop` skills in `.agents/skills/` | Pinned copies documented in `REPO-TOOLS.md`; a fresh trusted-project session must discover them. | Use only for their routed roles; no installer or hooks. |
-| Motion/demo design | Repo-local `stageshow` and `better-motion` skills in `.agents/skills/` | Pinned copies documented in `REPO-TOOLS.md`; optional helpers were not run during setup. | Use synthetic content and the existing HTML/CSS/JS stack. |
+| Motion/demo design | Repo-local `stageshow` and `better-motion` skills in `.agents/skills/` | Pinned copies documented in `REPO-TOOLS.md`; optional helpers were not run during setup. | Use synthetic content and the existing React/TypeScript/Vite stack. |
 | Diagram design | Repo-local `diagram-design` skill in `.agents/skills/` | Pinned copy documented in `REPO-TOOLS.md`; skill only. | No plugin or MCP server configured. |
 | Awwwards references | Project MCP server `awwwards` in `.codex/config.toml` | Pinned npm version; only five curated public-reference tools are allowlisted. | Never pass private files, local previews, or private URLs. See `REPO-TOOLS.md`. |
 | UI UX Pro Max | `ui-ux-pro-max` at `C:\Users\asus\.codex\skills\ui-ux-pro-max` | User-scoped skill is present; not copied into the repo. | Confirm discovery in a fresh repo session. |

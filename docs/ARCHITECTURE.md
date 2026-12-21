@@ -1,6 +1,21 @@
-# ARVICA Health Hero — Component & Animation Editing Guide
+# Architecture and editing guide
 
-## Modular File Structure
+Where everything lives. Keep this file in sync when you add, move or remove a page, section, config or asset folder.
+
+## App shell and routing
+
+- `index.html` — RTL document shell (`lang="fa"`, `dir="rtl"`), favicon and default meta tags. Mounts `src/main.tsx`.
+- `src/main.tsx` — React entry; imports `App` and then `src/index.css` (global styles, Tailwind, theme tokens).
+- `src/App.tsx` — the app shell: theme state (light default, `?theme=`), viewport and artboard scale, client-side routing via `history.pushState`, the shared page background, the shared `Navbar`, `SiteFooter`, and the `DemoModal` / `ProductDetailModal` dialogs. It renders one page per route.
+- `src/config/sitePages.ts` — route ids (`SITE_PAGE_IDS`), paths, `resolveSitePage()` and the browser tab title for each route (`SITE_PAGE_TITLES`). Add a route here first.
+- `src/pages/HomePage.tsx` — the `/` route: hero (desktop artboard and tablet/mobile layouts), product ecosystem, solutions, character team, FAQ.
+- Other routes reuse sections or page components directly from `App.tsx`: `/products/` → `ProductEcosystemSection`, `/solutions/` → `SolutionsTransformationSection`, `/about/` → `components/AboutPage.tsx`, `/contact/` → `components/ContactPage.tsx`, `/privacy/` `/terms/` `/cookies/` → `components/LegalPage.tsx`.
+- CSS: Tailwind utility classes plus `src/index.css` and four component stylesheets (`SolutionsHeader.css`, `CharacterTeamSection.css`, `SiteFooter.css`, `AboutPage.css`). Their order in the bundle follows import order in `App.tsx`; keep the `HomePage` import where it is.
+- Tests: `src/config/*.test.ts` (node:test). Run with `npm run test`.
+
+## Hero
+
+### Modular File Structure
 
 - `src/config/heroConfig.ts`: Centralized tokens, brand colors (light/dark), navigation links, mascot coordinates, eye blink offsets, parallax depth factors, console & platform bounding boxes.
 - `src/config/heroLayout.ts`: Pure coordinate conversion (`rectToPercent`), viewport artboard scaling (`computeArtboardScale`), cursor parallax normalization, and Persian demo form validation.

@@ -74,19 +74,20 @@ These are suggested lines, not fixed section copy or proof of a specific feature
 - **Free to change:** page layout, section order, hero arrangement, component shapes where compatible, and what stacks or simplifies on mobile. Avoid repeating one generic card grid. Maintain a clear path through both products and a prominent main CTA.
 - **Ambient motion if used:** small, slow, low-opacity, borderless monochrome lab/AI symbols with theme-aware color and lower mobile density. Keep them behind content and noninteractive. No fixed icon count. Give continuous decorative movement a pause/off behavior where needed; keep the reduced-motion version static.
 - **Teaser:** a glowing or obscured abstract object with the three mascots looking toward it. That is an example, not a mandated design. Keep it subtle and after the available products. Don't reveal clues in mock screens, diagrams, alt text, filenames, SVG metadata, titles, structured data or public build assets. A static version must preserve the same atmosphere.
-- **Assets:** reuse relevant approved files in `assets/characters/` and `assets/illustrations/`. The reference pack is indexed in `docs/design/MAGICPATH-HANDOFF.md`. Use its approved desktop/mobile and character references for style only. Do not use old layout lock, mock product labels, third-party brand material or real patient captures.
+- **Assets:** reuse relevant approved files in `src/assets/` (e.g. `hero/`, `team/`, `ecosystem/`, `faq/`) and `public/assets/`. The reference pack is indexed in `docs/design/MAGICPATH-HANDOFF.md`. Use its approved desktop/mobile and character references for style only. Do not use old layout lock, mock product labels, third-party brand material or real patient captures.
 
 ## 5. Repository map and agent handoff
 
-**Baseline:** `ARVICAhealth/arvicahealth.ir`, `master`, audited commit `1e21535646f098293ccc796041696bde5f90833e`. Recheck on the working branch. Dependency-free production HTML/CSS/JavaScript; Node scripts render static pages. Keep it that way unless there is a separate approved reason to change.
+**Baseline:** `ARVICAhealth/arvicahealth.ir`, `master`. Since 2026-12-19 the site is a React 19 + TypeScript + Vite + Tailwind app (this replaced the earlier dependency-free static build; see `docs/design/DESIGN-DECISIONS.md`). Keep this stack; adding runtime dependencies needs separate approval. The full code map is `docs/ARCHITECTURE.md`.
 
 | Files or route | Use |
 |---|---|
-| `index.html` · `scripts/site-pages.mjs` | Shared RTL shell and five routes: `/`, `/products/`, `/solutions/`, `/about/`, `/contact/`. Keep working links and route behavior; route additions/removals are separate decisions. |
-| `pages/*.html` | Home: positioning and fit. Products: module/agent relationship. Solutions: relevant lab and clinic use cases. About: credibility and approach. Contact: lead path. These are jobs, not prescribed layouts. |
-| `src/styles.css` · `src/app.js` · `src/ambient-scientific-background.js` | Design tokens, interactions, persistent light/dark (light default), and decorative motion. |
-| `scripts/check.mjs` · `scripts/capture-visual-evidence.mjs` | Static assertions and a visual baseline. The capture harness can force reduced motion and cover only selected screenshots; it isn't full release QA. |
-| `AGENTS.md` · `docs/design/` · `docs/tooling/` | Existing scope and historical notes. Align before the redesign; do not execute old setup instructions blindly. |
+| `index.html` · `src/App.tsx` · `src/config/sitePages.ts` | RTL shell, app shell and client-side routes: `/`, `/products/`, `/solutions/`, `/about/`, `/contact/`, plus `/privacy/`, `/terms/`, `/cookies/`. Keep working links and route behavior; route additions/removals are separate decisions. |
+| `src/pages/HomePage.tsx` · `src/components/**` | Home: positioning and fit. Products: module/agent relationship. Solutions: relevant lab and clinic use cases. About: credibility and approach. Contact: lead path. These are jobs, not prescribed layouts. |
+| `src/config/*.ts` | Section copy, layout coordinates, animation timings and demo data per section (hero, ecosystem, solutions, FAQ, demo request). |
+| `src/index.css` · component `.css` files · Tailwind classes | Design tokens, themes (persistent light/dark, light default) and decorative motion. |
+| `src/config/*.test.ts` · `npm run check` | Unit tests plus lint and build. Browser and visual QA are manual; record what was and wasn't checked. |
+| `AGENTS.md` · `docs/` | Scope, rules and records. `docs/archive/` is historical; do not execute old setup instructions blindly. |
 
 **Toolkit (roles, not permissions):** Awwwards MCP for public references only; Oil UI Free for alternative layouts; Stageshow for fictional product demos; Better Motion for production interactions in CSS/JS; Diagram Design for on-demand local SVG workflow illustrations; Impeccable for independent visual review; Unslop for final originality/copy review. Use the existing browser and checks; no extra plugin is required. Load only relevant skills. Don't send repo content, confidential facts or user data to external services. Tool installs, new runtime dependencies and paid services are outside this context handoff.
 
@@ -97,7 +98,7 @@ These are suggested lines, not fixed section copy or proof of a specific feature
 ## 6. Release gates and open decisions
 
 - Run `npm run lint`, `npm test` and `npm run build`. Test the rendered final build, not just files.
-- Cover all five routes in light/dark × **320, 390, 768 and 1440 px**. Check layout and overflow, mixed-script RTL, zoom, theme persistence, keyboard/focus, contrast, labels, menu/dialog/disclosure behavior, and changed states. Verify normal and reduced-motion variants on relevant pages and record any browser not run.
+- Cover all eight routes in light/dark × **320, 390, 768 and 1440 px**. Check layout and overflow, mixed-script RTL, zoom, theme persistence, keyboard/focus, contrast, labels, menu/dialog/disclosure behavior, and changed states. Verify normal and reduced-motion variants on relevant pages and record any browser not run.
 - Compare baseline to final under matching conditions: loading, layout shift, JS and media cost, interaction smoothness. Avoid global animation loops that compromise responsiveness. No scores or improvements without evidence.
 - Verify links, local demo behavior, no real-data submissions, no console/network errors, the email CTA’s honest status, and no confidential names or teaser details in generated output. Record commands, before/after screenshots, and `PASS`/`FAIL`/`NOT RUN` by check. Untested does not mean passed. No automatic deploy or publishing.
 
