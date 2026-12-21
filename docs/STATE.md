@@ -11,6 +11,7 @@ _Rewrite this file (don't append) whenever the project's state changes. Last upd
 - **Checks:** `npm run check` (lint + 23 unit tests + build) passes as of 2026-12-21.
 
 ## Recent changes
+- 2026-12-21 — About page redesigned ("Lab From Above"), verified 320–1920 px in light and dark.
 - 2026-12-21 — Repo/agent cleanup, no visual change: rewrote `AGENTS.md`, added docs index, this file, `CLAUDE.md`/`GEMINI.md` pointers; moved static-era docs to `docs/archive/`; moved the home page out of `App.tsx` into `src/pages/HomePage.tsx`; centralized route ids and page titles in `src/config/sitePages.ts`; added `test` and `check` scripts; removed unused `@google/genai`, `express`, `dotenv` and `.env.example`. Verified identical CSS bundle and identical server-rendered home HTML before/after.
 - 2026-12-20 — Site content refinement for contact and about pages (PR #3).
 
