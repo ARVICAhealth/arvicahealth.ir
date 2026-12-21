@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useArtboardContentHeight } from '../../hooks/useArtboardContentHeight';
 import type { ThemeMode } from '../../config/heroConfig';
 import {
   computeFaqSectionScale,
@@ -96,7 +97,12 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
       : activeFaqId === 'what-is-arvica'
       ? 36
       : 0;
-  const desktopArtboardHeight = FAQ_REF_HEIGHT + extraDesktopHeight;
+  const artboardRef = useRef<HTMLDivElement | null>(null);
+  const desktopArtboardHeight = useArtboardContentHeight(
+    artboardRef,
+    FAQ_REF_HEIGHT + extraDesktopHeight,
+    layout === 'desktop',
+  );
 
   return (
     <section
@@ -118,6 +124,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
         /* DESKTOP: Exact 1774x440 Proportional Artboard (expands cleanly when Q1/Q3/Q4 open) */
         <div className="relative z-10 flex h-full w-full items-start justify-center">
           <div
+            ref={artboardRef}
             className="relative shrink-0"
             style={{
               width: `${FAQ_REF_WIDTH}px`,
