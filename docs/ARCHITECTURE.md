@@ -13,6 +13,12 @@ Where everything lives. Keep this file in sync when you add, move or remove a pa
 - CSS: Tailwind utility classes plus `src/index.css` and four component stylesheets (`SolutionsHeader.css`, `CharacterTeamSection.css`, `SiteFooter.css`, `AboutPage.css`). Their order in the bundle follows import order in `App.tsx`; keep the `HomePage` import where it is.
 - Tests: `src/config/*.test.ts` (node:test). Run with `npm run test`.
 
+## About page (`/about/`)
+
+- `src/components/AboutPage.tsx` + `AboutPage.css` — "Lab From Above" design (approved concept B, 2026-12-21): top-down petri-dish hero, two viewpoint dishes (biology / technology) joined by a flowing connector, and a vision "lab bench" with three stations and the blue mascot gliding along the track.
+- Artwork: `src/assets/about/lab-from-above/` — separate transparent WebP dishes in two sizes each (`dish-hero`, `dish-biology`, `dish-technology`); the rover reuses `src/assets/hero/mascot-blue.webp`.
+- Motion: scroll reveal (`data-about-reveal`), slow dish float, orbit rings, connector flow, track fill and rover travel; all off under `prefers-reduced-motion` and `?static=1`.
+
 ## Hero
 
 ### Modular File Structure
