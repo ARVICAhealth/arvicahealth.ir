@@ -8,7 +8,7 @@ import { HomePage } from './pages/HomePage';
 import { Navbar } from './components/Navbar';
 import { ScientificBackground } from './components/ScientificBackground';
 import { ProductDetailModal } from './components/ecosystem/ProductDetailModal';
-import { SolutionsTransformationSection } from './components/solutions/SolutionsTransformationSection';
+import { SolutionsPage } from './components/SolutionsPage';
 import { SiteFooter } from './components/footer/SiteFooter';
 import { AboutPage } from './components/AboutPage';
 import { ProductsPage } from './components/ProductsPage';
@@ -309,7 +309,7 @@ export default function App() {
             />
           )}
           {sitePage === 'solutions' && (
-            <SolutionsTransformationSection theme={theme} isStatic={isStatic} initialSplitPct={initialParams.splitPct} />
+            <SolutionsPage theme={theme} isStatic={isStatic} onRequestDemo={() => setIsDemoOpen(true)} />
           )}
           {sitePage === 'about' && <AboutPage theme={theme} onRequestDemo={() => setIsDemoOpen(true)} />}
           {sitePage === 'contact' && <ContactPage theme={theme} initialSubject={contactSubject} />}

@@ -21,6 +21,13 @@ Where everything lives. Keep this file in sync when you add, move or remove a pa
 - Responsive: art scales fluidly and bleeds off the edge on desktop; below 1024 px it stacks above the copy; the night band crops around the eclipse and the copy moves above it below 1280 px. Dark mode adds a soft lavender stage light behind the art.
 - The home page still uses `ProductEcosystemSection`; the product detail modal (`#products/...`) is unchanged.
 
+## Solutions page (`/solutions/`)
+
+- `src/components/SolutionsPage.tsx` + `SolutionsPage.css` — "Four Islands" (concept C, 2026-12-21). Lavender sky with drifting clouds; four floating glass islands (diagnostic lab, hospital, clinic, lab network) joined by animated SVG light bridges. Clicking an island or tab opens the explorer: the island large, an intro, a «امروز / با آرویکا» switch over the challenges and the path, related modules and agent roles. Then three steps on a light bridge, the fixed principles, benefits for the selected center, and a cloud-bank CTA.
+- Data: `INDUSTRY_SOLUTIONS` / `INDUSTRY_TABS` in `src/config/solutionsConfig.ts`; extra page copy in `src/config/solutionsPageContent.ts`.
+- Art: `src/assets/solutions/islands/` — each island, cloud and 3D icon is its own transparent WebP.
+- The home page still uses `SolutionsTransformationSection` (before/after slider); it is no longer rendered on `/solutions/`.
+
 ## About page (`/about/`)
 
 - `src/components/AboutPage.tsx` + `AboutPage.css` — "Lab From Above" design (approved concept B, 2026-12-21): top-down petri-dish hero, two viewpoint dishes (biology / technology) joined by a flowing connector, and a vision "lab bench" with three stations and the blue mascot gliding along the track.
