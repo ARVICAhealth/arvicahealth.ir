@@ -16,13 +16,13 @@ import {
   SOLUTIONS_PRINCIPLES,
   SOLUTIONS_STEPS,
 } from '../config/solutionsPageContent';
-import islandLab1440 from '../assets/solutions/islands/island-lab-1440.webp';
+import islandLab1100 from '../assets/solutions/islands/island-lab-1100.webp';
 import islandLab420 from '../assets/solutions/islands/island-lab-420.webp';
-import islandHospital1440 from '../assets/solutions/islands/island-hospital-1440.webp';
+import islandHospital1100 from '../assets/solutions/islands/island-hospital-1100.webp';
 import islandHospital420 from '../assets/solutions/islands/island-hospital-420.webp';
-import islandClinic1440 from '../assets/solutions/islands/island-clinic-1440.webp';
+import islandClinic1100 from '../assets/solutions/islands/island-clinic-1100.webp';
 import islandClinic420 from '../assets/solutions/islands/island-clinic-420.webp';
-import islandNetwork1440 from '../assets/solutions/islands/island-network-1440.webp';
+import islandNetwork1100 from '../assets/solutions/islands/island-network-1100.webp';
 import islandNetwork420 from '../assets/solutions/islands/island-network-420.webp';
 import cloud1 from '../assets/solutions/islands/cloud-1-960.webp';
 import cloud2 from '../assets/solutions/islands/cloud-2-960.webp';
@@ -53,10 +53,10 @@ interface IslandArt {
 }
 
 const ISLAND_ART: Record<IndustryId, IslandArt> = {
-  'diagnostic-labs': { large: islandLab1440, largeWidth: 1440, small: islandLab420, width: 1440, height: 1274 },
-  hospitals: { large: islandHospital1440, largeWidth: 1134, small: islandHospital420, width: 1134, height: 1200 },
-  clinics: { large: islandClinic1440, largeWidth: 1318, small: islandClinic420, width: 1318, height: 1098 },
-  'lab-networks': { large: islandNetwork1440, largeWidth: 1440, small: islandNetwork420, width: 1440, height: 1120 },
+  'diagnostic-labs': { large: islandLab1100, largeWidth: 1100, small: islandLab420, width: 1100, height: 974 },
+  hospitals: { large: islandHospital1100, largeWidth: 1100, small: islandHospital420, width: 1100, height: 1164 },
+  clinics: { large: islandClinic1100, largeWidth: 1100, small: islandClinic420, width: 1100, height: 917 },
+  'lab-networks': { large: islandNetwork1100, largeWidth: 1100, small: islandNetwork420, width: 1100, height: 856 },
 };
 
 /** Island positions on the hero map (percent of the 1000 × 800 map box) and the light bridges between them. */
