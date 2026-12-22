@@ -32,7 +32,7 @@ export const EcosystemConnector: React.FC<EcosystemConnectorProps> = ({
         isStatic
           ? ''
           : 'transition-all duration-700 ease-out'
-      } ${isInView || isStatic ? 'opacity-100 scale-100' : 'opacity-0 scale-90'}`}
+      }`}
     >
       {/* Curved Energy Connecting Beams & Traveling Data Particles */}
       <svg

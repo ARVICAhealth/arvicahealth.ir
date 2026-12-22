@@ -1,17 +1,12 @@
 import React, { useState } from 'react';
 import { Check, FlaskConical, MessageSquare } from 'lucide-react';
-import {
-  ECOSYSTEM_ANIMATION_CONFIG,
-  type ProductCardContent,
-} from '../../config/ecosystemConfig';
+import type { ProductCardContent } from '../../config/ecosystemConfig';
 import type { ThemeMode } from '../../config/heroConfig';
 
 interface ProductCardProps {
   content: ProductCardContent;
   theme: ThemeMode;
   isStatic: boolean;
-  isVisible: boolean;
-  staggerIndex: number;
   onExplore: (productId: ProductCardContent['id']) => void;
   onHoverChange: (hovered: boolean) => void;
   renderScene: (parallax: { nx: number; ny: number }) => React.ReactNode;
@@ -21,8 +16,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   content,
   theme,
   isStatic,
-  isVisible,
-  staggerIndex,
   onExplore,
   onHoverChange,
   renderScene,
@@ -49,10 +42,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       onMouseLeave={isAiAgentsCard ? undefined : handleMouseLeave}
       data-testid={`product-card-${content.id}`}
       data-annotation-part={`product-card-${content.id}`}
-      className={`group relative h-full overflow-hidden rounded-[26px] border ${
-        isStatic ? '' : 'transition-all duration-500 ease-out'
-      } ${
-        isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+      className={`group ecosystem-product-card relative w-full min-w-0 overflow-hidden rounded-[26px] border ${
+        isStatic ? '' : 'transition-[border-color,background-color,box-shadow] duration-300 ease-out'
       } ${
         isDark
           ? hovered
@@ -62,9 +53,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           ? 'border-white bg-white shadow-[0_26px_54px_-14px_rgba(104,88,210,0.38)]'
           : 'border-white/95 bg-white/96 shadow-[0_22px_44px_-14px_rgba(116,104,214,0.32)]'
       }`}
-      style={{
-        transitionDelay: isStatic ? '0ms' : `${staggerIndex * ECOSYSTEM_ANIMATION_CONFIG.cardStaggerMs}ms`,
-      }}
     >
       {/* Subtle Internal Glass Reflection & Theme Glow */}
       <div
@@ -82,17 +70,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {/* Inner Two-Zone Composition: Left 3D Scene + Right RTL Product Info */}
       <div
         dir="ltr"
-        className="relative z-10 flex flex-col-reverse md:flex-row h-full w-full items-stretch"
+        className="ecosystem-card-layout relative z-10 w-full"
       >
-        {/* Left Zone: Interactive 3D Illustration Scene (explicit height prevents collapse on tablet) */}
-        <div className="relative h-[360px] md:h-[350px] lg:h-full w-full md:w-[58%] shrink-0">
-          {renderScene({ nx: 0, ny: 0 })}
+        {/* Artwork reserves its own aspect ratio, independent of the copy height. */}
+        <div className="ecosystem-card-media">
+          <div className="ecosystem-card-artwork">
+            {renderScene({ nx: 0, ny: 0 })}
+          </div>
         </div>
 
         {/* Right Zone: Product Header, Description, Checkmarks & CTA */}
         <div
           dir="rtl"
-          className="relative flex flex-1 flex-col justify-between p-5 sm:p-6 md:py-5 md:pr-6 md:pl-3 text-right"
+          className="ecosystem-card-copy relative flex min-w-0 flex-col justify-between p-5 sm:p-6 md:py-5 md:pr-6 md:pl-3 text-right"
         >
           <div>
             {/* Title + Rounded Squircle Icon Badge */}
