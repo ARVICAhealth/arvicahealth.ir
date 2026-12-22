@@ -1,0 +1,107 @@
+/* One aligned overlay follows the existing hero artwork's responsive image.
+   All moving layers animate transform/opacity over a fixed mask. */
+.prod-orbit__art--hero .prod-thinking-orb {
+  position: relative;
+  width: 100%;
+  animation: po-float 9s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.prod-orbit__art--hero .prod-thinking-orb > img {
+  animation: none;
+}
+.prod-thinking-orb__overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.prod-thinking-orb__current,
+.prod-thinking-orb__blue,
+.prod-thinking-orb__rose,
+.prod-thinking-orb__aqua {
+  transform-box: view-box;
+  transform-origin: 860px 489px;
+}
+.prod-thinking-orb__current {
+  transform: rotate(3deg) scale(1.06);
+  animation: po-orb-current 10s ease-in-out infinite;
+}
+.prod-thinking-orb__warm {
+  filter: hue-rotate(22deg);
+  opacity: .42;
+  animation: po-orb-warm 10s ease-in-out infinite;
+}
+.prod-thinking-orb__cool {
+  filter: hue-rotate(-28deg);
+  opacity: .05;
+  animation: po-orb-cool 10s ease-in-out infinite;
+}
+.prod-thinking-orb__lights { mix-blend-mode: screen; }
+.prod-thinking-orb__blue {
+  transform: translate(55px, 42px) rotate(10deg);
+  opacity: .24;
+  animation: po-orb-blue 10s ease-in-out infinite;
+}
+.prod-thinking-orb__rose {
+  transform: translate(-45px, -15px) rotate(-8deg);
+  opacity: .42;
+  animation: po-orb-rose 10s ease-in-out infinite;
+}
+.prod-thinking-orb__aqua {
+  transform: translate(20px, 44px);
+  opacity: .36;
+  animation: po-orb-aqua 10s ease-in-out infinite;
+}
+.prod-thinking-orb__shine {
+  opacity: .38;
+  animation: po-orb-breathe 10s ease-in-out infinite;
+}
+.prod-thinking-orb__animated {
+  animation-play-state: paused;
+}
+.prod-orbit__art--hero .prod-thinking-orb[data-motion="running"],
+.prod-thinking-orb[data-motion="running"] .prod-thinking-orb__animated {
+  animation-play-state: running;
+}
+
+@keyframes po-orb-current {
+  0%,100% { transform: rotate(-7deg) scale(1.03); }
+  25% { transform: rotate(3deg) scale(1.085); }
+  50% { transform: rotate(13deg) scale(1.06); }
+  75% { transform: rotate(1deg) scale(1.07); }
+}
+@keyframes po-orb-warm {
+  0%,100% { opacity: 0; }
+  25% { opacity: 1; }
+  50%,75% { opacity: 0; }
+}
+@keyframes po-orb-cool {
+  0%,25%,100% { opacity: 0; }
+  50% { opacity: .55; }
+  75% { opacity: 1; }
+}
+@keyframes po-orb-blue {
+  0%,100% { transform: translate(-70px,12px) rotate(-10deg); opacity: .42; }
+  35% { transform: translate(90px,50px) rotate(18deg); opacity: .16; }
+  70% { transform: translate(45px,-36px) rotate(30deg); opacity: .42; }
+}
+@keyframes po-orb-rose {
+  0%,100% { transform: translate(110px,20px) rotate(12deg); opacity: .16; }
+  35% { transform: translate(-68px,-30px) rotate(-12deg); opacity: .47; }
+  70% { transform: translate(-22px,70px) rotate(22deg); opacity: .32; }
+}
+@keyframes po-orb-aqua {
+  0%,100% { transform: translate(-35px,-60px); opacity: .25; }
+  45% { transform: translate(35px,72px); opacity: .45; }
+  75% { transform: translate(85px,-65px); opacity: .2; }
+}
+@keyframes po-orb-breathe {
+  0%,100% { opacity: .25; }
+  50% { opacity: .5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prod-thinking-orb,
+  .prod-thinking-orb__animated { animation: none !important; }
+}
