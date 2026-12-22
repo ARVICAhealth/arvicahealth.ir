@@ -40,7 +40,7 @@ Where everything lives. Keep this file in sync when you add, move or remove a pa
 
 - `src/config/heroConfig.ts`: Centralized tokens, brand colors (light/dark), navigation links, mascot coordinates, eye blink offsets, parallax depth factors, console & platform bounding boxes.
 - `src/config/heroLayout.ts`: Pure coordinate conversion (`rectToPercent`), viewport artboard scaling (`computeArtboardScale`), cursor parallax normalization, and Persian demo form validation.
-- `src/components/Navbar.tsx`: Frosted glass pill navbar, `ArvicaLogoMark`, `ARVICA Health` wordmark, RTL links, theme switch, Demo CTA button, and slide-down mobile/drawer menu.
+- `src/components/Navbar.tsx`: Frosted glass pill navbar, `ArvicaLogoMark`, `ARVICA Health` wordmark, RTL links, theme switch, Demo CTA button, and circular mobile menu reveal. Menu state is local to Navbar; `Navbar.css` animates the background scale and content opacity/translation without a viewport backdrop blur.
 - `src/components/HeroContent.tsx`: Persian RTL headline with curved SVG brush underlines, supporting paragraph, Demo CTA button, and `ScrollIndicator`.
 - `src/components/ScientificBackground.tsx`: 7 independent background layers (gradient mesh, volumetric light shafts, molecular networks, microscope & test-tube rack silhouettes, DNA double helices, floating spheres, bottom waves).
 - `src/components/hero3d/`:

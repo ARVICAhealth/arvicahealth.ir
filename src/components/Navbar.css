@@ -1,0 +1,74 @@
+/* One opaque, independently transformed surface; never animate the viewport's
+   clip-path, backdrop blur, dimensions or scroll container. */
+.mobile-navigation-overlay {
+  --menu-surface: #f6f4ff;
+  --menu-origin-x: calc(100% - 44px);
+  --menu-origin-y: 44px;
+  --menu-diameter: 300vmax;
+  --menu-open-duration: 320ms;
+  --menu-close-duration: 240ms;
+  --menu-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  visibility: hidden;
+  transition: visibility 0s linear var(--menu-close-duration);
+}
+.mobile-navigation-overlay[data-theme="dark"] {
+  --menu-surface: #09081d;
+}
+.mobile-navigation-overlay[data-open="true"] {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.mobile-navigation-reveal {
+  position: absolute;
+  left: var(--menu-origin-x);
+  top: var(--menu-origin-y);
+  width: var(--menu-diameter);
+  height: var(--menu-diameter);
+  border-radius: 50%;
+  background: var(--menu-surface);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform var(--menu-close-duration) cubic-bezier(0.4, 0, 1, 1);
+}
+.mobile-navigation-overlay[data-open="true"] .mobile-navigation-reveal {
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform var(--menu-open-duration) var(--menu-ease-out);
+}
+.mobile-navigation-content {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+.mobile-navigation-overlay[data-open="true"] .mobile-navigation-content {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 180ms ease-out 100ms, transform 180ms var(--menu-ease-out) 100ms;
+}
+.mobile-navigation-close {
+  opacity: 0;
+  transition: opacity 100ms ease-out;
+}
+.mobile-navigation-overlay[data-open="true"] .mobile-navigation-close {
+  opacity: 1;
+  transition: opacity 120ms ease-out;
+}
+
+/* The portal lives outside App's .is-static wrapper. Keep its final states
+   available with keyboard, reduced motion, or deterministic screenshot mode. */
+.mobile-navigation-overlay[data-static="true"],
+.mobile-navigation-overlay[data-static="true"] .mobile-navigation-reveal,
+.mobile-navigation-overlay[data-static="true"] .mobile-navigation-content,
+.mobile-navigation-overlay[data-static="true"] .mobile-navigation-close {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-navigation-overlay,
+  .mobile-navigation-reveal,
+  .mobile-navigation-content,
+  .mobile-navigation-close {
+    transition: none !important;
+  }
+  .mobile-navigation-content {
+    transform: none;
+  }
+}
