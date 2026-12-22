@@ -7,20 +7,26 @@ import {
 } from 'lucide-react';
 import type { ThemeMode } from '../config/heroConfig';
 import type { EcosystemProductId } from '../config/ecosystemConfig';
-import heroArt1000 from '../assets/products/lab-orbit/orbit-hero-1000.webp';
-import heroArt640 from '../assets/products/lab-orbit/orbit-hero-640.webp';
-import platformArt1000 from '../assets/products/lab-orbit/lab-platform-1000.webp';
-import platformArt640 from '../assets/products/lab-orbit/lab-platform-640.webp';
-import crewArt1000 from '../assets/products/lab-orbit/assistant-crew-1000.webp';
-import crewArt640 from '../assets/products/lab-orbit/assistant-crew-640.webp';
-import soloArt700 from '../assets/products/lab-orbit/orbit-solo-700.webp';
-import soloArt420 from '../assets/products/lab-orbit/orbit-solo-420.webp';
-import bundleArt700 from '../assets/products/lab-orbit/orbit-bundle-700.webp';
-import bundleArt420 from '../assets/products/lab-orbit/orbit-bundle-420.webp';
-import plusArrow from '../assets/products/lab-orbit/plus-arrow-260.webp';
-import nightBand2000 from '../assets/products/lab-orbit/night-band-2000.webp';
-import nightBand1200 from '../assets/products/lab-orbit/night-band-1200.webp';
 import './ProductsPage.css';
+import heroArt800 from '../assets/products/lab-orbit/orbit-hero-800.webp';
+import heroArt1300 from '../assets/products/lab-orbit/orbit-hero-1300.webp';
+import heroArt1676 from '../assets/products/lab-orbit/orbit-hero-1676.webp';
+import platformArt800 from '../assets/products/lab-orbit/lab-platform-800.webp';
+import platformArt1300 from '../assets/products/lab-orbit/lab-platform-1300.webp';
+import platformArt1800 from '../assets/products/lab-orbit/lab-platform-1800.webp';
+import crewArt800 from '../assets/products/lab-orbit/assistant-crew-800.webp';
+import crewArt1300 from '../assets/products/lab-orbit/assistant-crew-1300.webp';
+import crewArt1800 from '../assets/products/lab-orbit/assistant-crew-1800.webp';
+import soloArt480 from '../assets/products/lab-orbit/orbit-solo-480.webp';
+import soloArt900 from '../assets/products/lab-orbit/orbit-solo-900.webp';
+import soloArt1200 from '../assets/products/lab-orbit/orbit-solo-1200.webp';
+import bundleArt480 from '../assets/products/lab-orbit/orbit-bundle-480.webp';
+import bundleArt900 from '../assets/products/lab-orbit/orbit-bundle-900.webp';
+import bundleArt1200 from '../assets/products/lab-orbit/orbit-bundle-1200.webp';
+import nightBand1200 from '../assets/products/lab-orbit/night-band-1200.webp';
+import nightBand2400 from '../assets/products/lab-orbit/night-band-2400.webp';
+import nightBand3600 from '../assets/products/lab-orbit/night-band-3600.webp';
+import plusArrow from '../assets/products/lab-orbit/plus-arrow-520.webp';
 
 interface ProductsPageProps {
   theme: ThemeMode;
@@ -179,12 +185,12 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
 
         <figure className="prod-orbit__art prod-orbit__art--hero prod-reveal prod-reveal--zoom" data-prod-reveal>
           <img
-            src={heroArt1000}
-            srcSet={`${heroArt640} 640w, ${heroArt1000} 1000w`}
+            src={heroArt1300}
+            srcSet={`${heroArt800} 800w, ${heroArt1300} 1300w, ${heroArt1676} 1676w`}
             sizes="(max-width: 1023px) 92vw, 62vw"
-            width={1000}
-            height={666}
-            alt="کره‌ای شیشه‌ای به‌عنوان پلتفرم آرویکا با حلقه‌های مداری و چهار شخصیت دستیار روی آن‌ها"
+            width={1676}
+            height={979}
+            alt="کره‌ای شیشه‌ای به‌عنوان پلتفرم آرویکا با حلقه‌های مداری و سه شخصیت دستیار روی آن‌ها"
             fetchPriority="high"
           />
         </figure>
@@ -209,11 +215,11 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
 
         <figure className="prod-orbit__art prod-orbit__art--platform prod-reveal" data-prod-reveal>
           <img
-            src={platformArt1000}
-            srcSet={`${platformArt640} 640w, ${platformArt1000} 1000w`}
+            src={platformArt1300}
+            srcSet={`${platformArt800} 800w, ${platformArt1300} 1300w, ${platformArt1800} 1800w`}
             sizes="(max-width: 1023px) 92vw, 60vw"
-            width={1000}
-            height={1009}
+            width={1800}
+            height={1328}
             alt="سکوی شیشه‌ای پلتفرم با کلینیک، ساختمان‌ها، میکروسکوپ، داشبورد مدیریت، کیوسک پذیرش و دو شخصیت دستیار"
             loading="lazy"
           />
@@ -224,11 +230,11 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
       <section className="prod-orbit__product prod-orbit__product--agents" aria-labelledby="agents-title">
         <figure className="prod-orbit__art prod-orbit__art--crew prod-reveal" data-prod-reveal>
           <img
-            src={crewArt1000}
-            srcSet={`${crewArt640} 640w, ${crewArt1000} 1000w`}
+            src={crewArt1300}
+            srcSet={`${crewArt800} 800w, ${crewArt1300} 1300w, ${crewArt1800} 1800w`}
             sizes="(max-width: 1023px) 92vw, 58vw"
-            width={1000}
-            height={804}
+            width={1800}
+            height={1032}
             alt="چهار دستیار هوشمند آرویکا با حلقه‌های نورانی دور یک سکوی شیشه‌ای و کارت‌های وظیفه؛ تأیید، بررسی، پیگیری و آزمایش"
             loading="lazy"
           />
@@ -261,7 +267,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
         <h2 id="pair-title" className="prod-orbit__sr">کنار هم یا جداگانه</h2>
         <div className="prod-orbit__pair-inner">
           <article className="prod-orbit__diagram prod-orbit__diagram--bundle prod-reveal" data-prod-reveal>
-            <img className="prod-orbit__mini" src={bundleArt700} srcSet={`${bundleArt420} 420w, ${bundleArt700} 700w`} sizes="(max-width: 1023px) 80vw, 400px" width={700} height={489} alt="" loading="lazy" />
+            <img className="prod-orbit__mini" src={bundleArt900} srcSet={`${bundleArt480} 480w, ${bundleArt900} 900w, ${bundleArt1200} 1200w`} sizes="(max-width: 1023px) 80vw, 400px" width={1200} height={810} alt="" loading="lazy" />
             <h3>بسته کامل</h3>
             <p>دستیارها روی پلتفرم به گردش‌کارها متصل‌اند و بیشترین امکان اقدام را دارند.</p>
             <ul className="prod-orbit__tags">
@@ -272,8 +278,8 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
           </article>
 
           <div className="prod-orbit__joiner" aria-hidden="true">
-            <img src={plusArrow} alt="" width={260} height={106} loading="lazy" />
-            <img className="is-small" src={plusArrow} alt="" width={260} height={106} loading="lazy" />
+            <img src={plusArrow} alt="" width={520} height={233} loading="lazy" />
+            <img className="is-small" src={plusArrow} alt="" width={520} height={233} loading="lazy" />
           </div>
 
           <article
@@ -281,7 +287,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
             data-prod-reveal
             style={{ '--prod-reveal-delay': '140ms' } as React.CSSProperties}
           >
-            <img className="prod-orbit__mini" src={soloArt700} srcSet={`${soloArt420} 420w, ${soloArt700} 700w`} sizes="(max-width: 1023px) 80vw, 400px" width={700} height={477} alt="" loading="lazy" />
+            <img className="prod-orbit__mini" src={soloArt900} srcSet={`${soloArt480} 480w, ${soloArt900} 900w, ${soloArt1200} 1200w`} sizes="(max-width: 1023px) 80vw, 400px" width={1200} height={835} alt="" loading="lazy" />
             <h3>هر کدام به‌تنهایی</h3>
             <p>پلتفرم به‌تنهایی پایه‌ای کامل است؛ دستیارها هم پس از بررسی تناسب، کنار وب‌سایت فعلی با امکانات محدودتر.</p>
             <ul className="prod-orbit__tags">
@@ -296,11 +302,11 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
       <section className="prod-orbit__horizon" aria-labelledby="horizon-title">
         <img
           className="prod-orbit__night"
-          src={nightBand2000}
-          srcSet={`${nightBand1200} 1200w, ${nightBand2000} 2000w`}
+          src={nightBand2400}
+          srcSet={`${nightBand1200} 1200w, ${nightBand2400} 2400w, ${nightBand3600} 3600w`}
           sizes="100vw"
-          width={2000}
-          height={496}
+          width={3600}
+          height={893}
           alt=""
           aria-hidden="true"
           loading="lazy"

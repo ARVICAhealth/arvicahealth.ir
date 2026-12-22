@@ -503,9 +503,9 @@
 }
 
 .prod-orbit__art--hero {
-  width: 124%;
+  width: 112%;
   justify-self: start;
-  margin-inline-end: -24%;
+  margin-inline-end: -12%;
 }
 
 .prod-orbit__art--platform {
