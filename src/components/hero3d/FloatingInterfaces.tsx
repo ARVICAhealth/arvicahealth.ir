@@ -1,6 +1,9 @@
 import React from 'react';
 import type { ThemeMode } from '../../config/heroConfig';
 import { rectToPercent } from '../../config/heroLayout';
+import assetAnalyticsCard from '../../assets/hero/analytics-card.webp';
+import assetChecklistCard from '../../assets/hero/checklist-card.webp';
+import assetTestTubeCard from '../../assets/hero/test-tube-card.webp';
 
 interface FloatingInterfacesProps {
   theme: ThemeMode;
@@ -46,7 +49,7 @@ export const FloatingInterfaces: React.FC<FloatingInterfacesProps> = ({
           }
         >
           <img
-            src="/src/assets/hero/test-tube-card-hq.png"
+            src={assetTestTubeCard}
             alt=""
             draggable={false}
             className="h-full w-full object-contain"
@@ -79,7 +82,7 @@ export const FloatingInterfaces: React.FC<FloatingInterfacesProps> = ({
           }
         >
           <img
-            src="/src/assets/hero/checklist-card-hq.png"
+            src={assetChecklistCard}
             alt=""
             draggable={false}
             className="h-full w-full object-contain"
@@ -112,7 +115,7 @@ export const FloatingInterfaces: React.FC<FloatingInterfacesProps> = ({
           }
         >
           <img
-            src="/src/assets/hero/analytics-card-hq.png"
+            src={assetAnalyticsCard}
             alt=""
             draggable={false}
             className="h-full w-full object-contain"

@@ -1,5 +1,5 @@
 import React from 'react';
-import labPlatformArtwork from '../../assets/ecosystem/lab-platform-artwork.png';
+import labPlatformArtwork from '../../assets/ecosystem/lab-platform-artwork.webp';
 import type { ThemeMode } from '../../config/heroConfig';
 
 interface DashboardIllustrationSceneProps {

@@ -2,17 +2,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @import "@fontsource/vazirmatn/400.css";
-@import "@fontsource/vazirmatn/500.css";
 @import "@fontsource/vazirmatn/600.css";
 @import "@fontsource/vazirmatn/700.css";
 @import "@fontsource/vazirmatn/800.css";
-@import "@fontsource/vazirmatn/900.css";
 
 @import "@fontsource/plus-jakarta-sans/400.css";
-@import "@fontsource/plus-jakarta-sans/500.css";
 @import "@fontsource/plus-jakarta-sans/600.css";
 @import "@fontsource/plus-jakarta-sans/700.css";
-@import "@fontsource/plus-jakarta-sans/800.css";
 
 :root {
   --font-persian: "Vazirmatn", system-ui, -apple-system, sans-serif;
@@ -263,3 +259,6 @@ body {
   }
 
 }
+
+/* Balanced line breaks for headings, so no word is left alone on a line. */
+h1, h2, h3 { text-wrap: balance; }

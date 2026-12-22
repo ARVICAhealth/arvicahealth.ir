@@ -87,9 +87,35 @@ function FooterDecoration() {
   );
 }
 
+function FooterLinks({ links }: { links: { label: string; href?: string }[] }) {
+  return (
+    <ul>
+      {links.map(({ label, href }) => (
+        <li key={label}>
+          {href ? (
+            <a href={href}><ChevronLeft aria-hidden="true" />{label}</a>
+          ) : (
+            <span aria-disabled="true"><ChevronLeft aria-hidden="true" />{label}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavigatePage: (page: SitePageId) => void }) {
   const isDark = theme === 'dark';
   const [newsletterConfirmationOpen, setNewsletterConfirmationOpen] = useState(false);
+  // On small phones the link groups fold into tappable sections to keep the footer short.
+  const [compactGroups, setCompactGroups] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 560px)');
+    const sync = () => setCompactGroups(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
   const newsletterDialogRef = useRef<HTMLElement>(null);
 
   const handleNewsletterSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -159,19 +185,18 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
             </form>
           </div>
           {groups.map(({ title, icon: Icon, links }) => (
-            <nav className="site-footer__group" aria-label={title} key={title}>
+            <nav className={`site-footer__group${compactGroups ? ' is-compact' : ''}`} aria-label={title} key={title}>
+              {compactGroups ? (
+                <details>
+                  <summary><h2><Icon aria-hidden="true" />{title}<ChevronLeft className="site-footer__fold" aria-hidden="true" /></h2></summary>
+                  <FooterLinks links={links} />
+                </details>
+              ) : (
+                <>
               <h2><Icon aria-hidden="true" />{title}</h2>
-              <ul>
-                {links.map(({ label, href }) => (
-                  <li key={label}>
-                    {href ? (
-                      <a href={href}><ChevronLeft aria-hidden="true" />{label}</a>
-                    ) : (
-                      <span aria-disabled="true"><ChevronLeft aria-hidden="true" />{label}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <FooterLinks links={links} />
+                </>
+              )}
             </nav>
           ))}
           <div className="site-footer__brand">

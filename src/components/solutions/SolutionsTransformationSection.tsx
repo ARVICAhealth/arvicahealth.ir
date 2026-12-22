@@ -38,9 +38,10 @@ export const SolutionsTransformationSection: React.FC<
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Preload initial diagnostic-labs assets immediately and warm secondary industries lazily
+  // Warm the comparison images only once the section is near the viewport, so the
+  // first screen of the home page does not download all eight scenes up front.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !hasEntered) return;
     const primary = INDUSTRY_SOLUTIONS['diagnostic-labs'];
     [primary.beforeImage, primary.afterImage].forEach((src) => {
       const img = new Image();
@@ -58,7 +59,7 @@ export const SolutionsTransformationSection: React.FC<
       });
     }, 800);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [hasEntered]);
 
   // IntersectionObserver pauses offscreen loops & triggers entrance + discovery sweep
   useEffect(() => {

@@ -61,7 +61,7 @@
 .sol-cloud--e { top: 1500px; right: -40px; width: clamp(160px, 18vw, 280px); opacity: 0.7; }
 
 .sol-sky--dark .sol-cloud,
-.sol-sky--dark .sol-cta__clouds img { filter: brightness(0.42) sepia(0.4) hue-rotate(205deg) saturate(2.2); opacity: 0.75; }
+.sol-sky--dark .sol-cta__clouds img { filter: brightness(0.5) sepia(1) hue-rotate(215deg) saturate(1.8); opacity: 0.55; }
 
 /* ---------- shared type and buttons ---------- */
 

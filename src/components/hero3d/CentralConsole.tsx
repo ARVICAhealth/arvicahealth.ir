@@ -1,6 +1,7 @@
 import React from 'react';
 import { CONSOLE_RECT, type ThemeMode } from '../../config/heroConfig';
 import { rectToPercent } from '../../config/heroLayout';
+import assetDigitalHealthPlatform from '../../assets/hero/digital-health-platform.webp';
 
 interface CentralConsoleProps {
   theme: ThemeMode;
@@ -39,7 +40,7 @@ export const CentralConsole: React.FC<CentralConsoleProps> = ({
 
       {/* 3D Console Body */}
       <img
-        src="/src/assets/hero/digital-health-platform-hq.png"
+        src={assetDigitalHealthPlatform}
         alt="پلتفرم دیجیتال سلامت"
         draggable={false}
         className="relative h-full w-full object-contain"
