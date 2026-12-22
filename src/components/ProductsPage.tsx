@@ -16,7 +16,7 @@ import platformArt1300 from '../assets/products/lab-orbit/lab-platform-1300.webp
 import platformArt1800 from '../assets/products/lab-orbit/lab-platform-1800.webp';
 import crewArt800 from '../assets/products/lab-orbit/assistant-crew-800.webp';
 import crewArt1300 from '../assets/products/lab-orbit/assistant-crew-1300.webp';
-import crewArt1800 from '../assets/products/lab-orbit/assistant-crew-1800.webp';
+import crewArt1670 from '../assets/products/lab-orbit/assistant-crew-1670.webp';
 import soloArt480 from '../assets/products/lab-orbit/orbit-solo-480.webp';
 import soloArt900 from '../assets/products/lab-orbit/orbit-solo-900.webp';
 import soloArt1200 from '../assets/products/lab-orbit/orbit-solo-1200.webp';
@@ -231,11 +231,11 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
         <figure className="prod-orbit__art prod-orbit__art--crew prod-reveal" data-prod-reveal>
           <img
             src={crewArt1300}
-            srcSet={`${crewArt800} 800w, ${crewArt1300} 1300w, ${crewArt1800} 1800w`}
+            srcSet={`${crewArt800} 800w, ${crewArt1300} 1300w, ${crewArt1670} 1670w`}
             sizes="(max-width: 1023px) 92vw, 58vw"
-            width={1800}
-            height={1013}
-            alt="چهار دستیار هوشمند آرویکا با حلقه‌های نورانی دور یک سکوی شیشه‌ای و کارت‌های وظیفه؛ تأیید، بررسی، پیگیری و آزمایش"
+            width={1670}
+            height={941}
+            alt="چهار دستیار سبز، آبی، بنفش و قرمز آرویکا با حلقه‌های نورانی دور سکوی شیشه‌ای و کارت‌های وظیفه؛ تأیید، بررسی، پیگیری و آزمایش"
             loading="lazy"
           />
           <figcaption>نمونه نمایشی؛ نقش‌ها و اقدام‌ها بر اساس طرح و امکانات فعال انتخاب می‌شوند.</figcaption>
