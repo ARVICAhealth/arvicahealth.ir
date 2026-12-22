@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 
 import landingBackgroundImage from './assets/landing-background.webp';
 import landingBackgroundImage4k from './assets/landing-background-4k.webp';
@@ -20,6 +20,14 @@ import {
   type ThemePreference,
 } from './config/heroConfig';
 import { computeArtboardScale } from './config/heroLayout';
+import {
+  getInitialThemePreference,
+  parseThemePreference,
+  readSavedThemePreference,
+  resolveThemeMode,
+  saveThemePreference,
+  THEME_STORAGE_KEY,
+} from './config/themePreference';
 import {
   clampSliderPercent,
   SOLUTIONS_DEFAULT_SPLIT_PCT,
@@ -61,9 +69,10 @@ export default function App() {
     const rawSplit = params.get('split');
     const parsedSplit = rawSplit !== null ? Number(rawSplit) : NaN;
     const requestedTheme = params.get('theme');
+    const isStatic = params.get('static') === '1';
     return {
-      isStatic: params.get('static') === '1',
-      themePreference: (requestedTheme === 'dark' || requestedTheme === 'system' ? requestedTheme : 'light') as ThemePreference,
+      isStatic,
+      themePreference: getInitialThemePreference(requestedTheme, readSavedThemePreference(), isStatic),
       splitPct: Number.isFinite(parsedSplit)
         ? clampSliderPercent(parsedSplit)
         : SOLUTIONS_DEFAULT_SPLIT_PCT,
@@ -76,7 +85,7 @@ export default function App() {
     if (typeof window === 'undefined') return 'light';
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
-  const theme: ThemeMode = themePreference === 'system' ? systemTheme : themePreference;
+  const theme = resolveThemeMode(themePreference, systemTheme === 'dark');
   const [isStatic] = useState<boolean>(initialParams.isStatic);
   const [viewport, setViewport] = useState<{ w: number; h: number }>({
     w: typeof window !== 'undefined' ? window.innerWidth : REFERENCE_WIDTH,
@@ -95,15 +104,19 @@ export default function App() {
     return resolveProductByHash(window.location.hash);
   });
 
-  const toggleTheme = useCallback(() => {
-    setThemePreference((preference) => {
-      const activeTheme = preference === 'system' ? systemTheme : preference;
-      return activeTheme === 'light' ? 'dark' : 'light';
-    });
-  }, [systemTheme]);
   const selectThemePreference = useCallback((preference: ThemePreference) => {
     setThemePreference(preference);
+    saveThemePreference(preference);
+    // A manual selection supersedes a temporary preview URL override.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('theme')) {
+      url.searchParams.delete('theme');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    }
   }, []);
+  const toggleTheme = useCallback(() => {
+    selectThemePreference(theme === 'light' ? 'dark' : 'light');
+  }, [theme, selectThemePreference]);
 
   const navigateToPage = useCallback((pageId: string) => {
     const knownPage = SITE_PAGE_IDS.find((page) => page === pageId);
@@ -142,14 +155,23 @@ export default function App() {
     return () => colorScheme.removeEventListener('change', updateSystemTheme);
   }, []);
 
-  // Sync dark class on <html>
+  // Reflect changes from another tab, unless this tab is an explicit preview.
   useEffect(() => {
+    const syncStoredPreference = (event: StorageEvent) => {
+      if (event.key !== THEME_STORAGE_KEY || isStatic) return;
+      if (parseThemePreference(new URLSearchParams(window.location.search).get('theme'))) return;
+      setThemePreference(parseThemePreference(event.newValue) ?? 'light');
+    };
+    window.addEventListener('storage', syncStoredPreference);
+    return () => window.removeEventListener('storage', syncStoredPreference);
+  }, [isStatic]);
+
+  // Synchronize before React's first paint and on every manual/OS change.
+  useLayoutEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    root.classList.toggle('dark', theme === 'dark');
+    root.style.colorScheme = theme;
+    root.style.backgroundColor = theme === 'dark' ? '#090818' : '#F4F2FE';
   }, [theme]);
 
   // Track hash changes for #products/arvica-lab & #products/ai-agents
