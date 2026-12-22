@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowUpLeft, Check, FlaskConical, MessagesSquare, ShieldCheck } from 'lucide-react';
 import type { ThemeMode } from '../config/heroConfig';
-import dishHero1000 from '../assets/about/lab-from-above/dish-hero-1000.webp';
+import dishHero1800 from '../assets/about/lab-from-above/dish-hero-1800.webp';
 import dishHero640 from '../assets/about/lab-from-above/dish-hero-640.webp';
 import dishBiology720 from '../assets/about/lab-from-above/dish-biology-720.webp';
 import dishBiology440 from '../assets/about/lab-from-above/dish-biology-440.webp';
@@ -140,8 +140,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, onRequestDemo }) =>
           <span className="about-lab__bubble about-lab__bubble--b" aria-hidden="true" />
           <span className="about-lab__bubble about-lab__bubble--c" aria-hidden="true" />
           <img
-            src={dishHero1000}
-            srcSet={`${dishHero640} 640w, ${dishHero1000} 1000w`}
+            src={dishHero1800}
+            srcSet={`${dishHero640} 640w, ${dishHero1800} 1800w`}
             sizes="(max-width: 767px) 86vw, (max-width: 1279px) 46vw, 560px"
             width={1000}
             height={1000}

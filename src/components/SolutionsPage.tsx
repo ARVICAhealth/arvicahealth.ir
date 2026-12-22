@@ -16,19 +16,19 @@ import {
   SOLUTIONS_PRINCIPLES,
   SOLUTIONS_STEPS,
 } from '../config/solutionsPageContent';
-import islandLab720 from '../assets/solutions/islands/island-lab-720.webp';
+import islandLab1440 from '../assets/solutions/islands/island-lab-1440.webp';
 import islandLab420 from '../assets/solutions/islands/island-lab-420.webp';
-import islandHospital720 from '../assets/solutions/islands/island-hospital-720.webp';
+import islandHospital1440 from '../assets/solutions/islands/island-hospital-1440.webp';
 import islandHospital420 from '../assets/solutions/islands/island-hospital-420.webp';
-import islandClinic720 from '../assets/solutions/islands/island-clinic-720.webp';
+import islandClinic1440 from '../assets/solutions/islands/island-clinic-1440.webp';
 import islandClinic420 from '../assets/solutions/islands/island-clinic-420.webp';
-import islandNetwork720 from '../assets/solutions/islands/island-network-720.webp';
+import islandNetwork1440 from '../assets/solutions/islands/island-network-1440.webp';
 import islandNetwork420 from '../assets/solutions/islands/island-network-420.webp';
-import cloud1 from '../assets/solutions/islands/cloud-1-480.webp';
-import cloud2 from '../assets/solutions/islands/cloud-2-480.webp';
-import cloud3 from '../assets/solutions/islands/cloud-3-480.webp';
-import cloud4 from '../assets/solutions/islands/cloud-4-480.webp';
-import cloud5 from '../assets/solutions/islands/cloud-5-480.webp';
+import cloud1 from '../assets/solutions/islands/cloud-1-960.webp';
+import cloud2 from '../assets/solutions/islands/cloud-2-960.webp';
+import cloud3 from '../assets/solutions/islands/cloud-3-960.webp';
+import cloud4 from '../assets/solutions/islands/cloud-4-960.webp';
+import cloud5 from '../assets/solutions/islands/cloud-5-960.webp';
 import iconDna from '../assets/solutions/islands/icon-dna-160.webp';
 import iconLayers from '../assets/solutions/islands/icon-layers-160.webp';
 import iconReview from '../assets/solutions/islands/icon-review-160.webp';
@@ -53,10 +53,10 @@ interface IslandArt {
 }
 
 const ISLAND_ART: Record<IndustryId, IslandArt> = {
-  'diagnostic-labs': { large: islandLab720, largeWidth: 720, small: islandLab420, width: 720, height: 637 },
-  hospitals: { large: islandHospital720, largeWidth: 567, small: islandHospital420, width: 567, height: 600 },
-  clinics: { large: islandClinic720, largeWidth: 659, small: islandClinic420, width: 659, height: 549 },
-  'lab-networks': { large: islandNetwork720, largeWidth: 720, small: islandNetwork420, width: 720, height: 560 },
+  'diagnostic-labs': { large: islandLab1440, largeWidth: 1440, small: islandLab420, width: 1440, height: 1274 },
+  hospitals: { large: islandHospital1440, largeWidth: 1134, small: islandHospital420, width: 1134, height: 1200 },
+  clinics: { large: islandClinic1440, largeWidth: 1318, small: islandClinic420, width: 1318, height: 1098 },
+  'lab-networks': { large: islandNetwork1440, largeWidth: 1440, small: islandNetwork420, width: 1440, height: 1120 },
 };
 
 /** Island positions on the hero map (percent of the 1000 × 800 map box) and the light bridges between them. */
