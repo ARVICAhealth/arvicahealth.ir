@@ -10,10 +10,10 @@ import {
   toggleFaqItem,
 } from './faqConfig';
 
-test('FAQ_ITEMS preserves the current question structure with Question 2 expanded by default', () => {
+test('FAQ_ITEMS preserves the current question structure with every question collapsed by default', () => {
   assert.equal(FAQ_ITEMS.length, 7);
-  assert.equal(FAQ_DEFAULT_ACTIVE_ID, 'ai-workflow');
-  assert.equal(FAQ_ITEMS[1].id, FAQ_DEFAULT_ACTIVE_ID);
+  assert.equal(FAQ_DEFAULT_ACTIVE_ID, null);
+  assert.equal(FAQ_ITEMS[1].id, 'ai-workflow');
   assert.deepEqual(
     FAQ_ITEMS.map((item) => item.emergenceSide),
     ['left', 'right', 'left', 'right', 'left', 'right', 'right']
@@ -35,11 +35,13 @@ test('stepFaqItemByKey navigates accordion headers via ArrowUp, ArrowDown, Home,
   assert.equal(stepFaqItemByKey('pricing', 'Enter'), null);
 });
 
-test('resolveFaqParam parses query overrides safely and defaults to Question 2', () => {
-  assert.equal(resolveFaqParam(null), 'ai-workflow');
+test('resolveFaqParam parses query overrides safely and defaults to all collapsed', () => {
+  assert.equal(resolveFaqParam(null), null);
   assert.equal(resolveFaqParam('none'), null);
   assert.equal(resolveFaqParam('pricing'), 'pricing');
-  assert.equal(resolveFaqParam('unknown-slug'), 'ai-workflow');
+  assert.equal(resolveFaqParam('unknown-slug'), null);
+  assert.equal(resolveFaqParam('ai-workflow'), 'ai-workflow');
+  assert.equal(resolveFaqParam(''), null);
 });
 
 test('computeHandHorizontalScale mirrors hand asset cleanly when emergence side opposes asset orientation', () => {

@@ -114,7 +114,7 @@ Where everything lives. Keep this file in sync when you add, move or remove a pa
 
 ## Interactive FAQ Section (`src/components/faq/`)
 
-- `src/config/faqConfig.ts`: Centralized dimensions (`FAQ_REF_WIDTH=1774`, `FAQ_REF_HEIGHT=440`), `FAQ_DEFAULT_ACTIVE_ID='ai-workflow'`, `FAQ_ANIMATION_CONFIG`, `FAQ_HEADER_CONTENT`, `FAQ_ITEMS` (per-question copy, hand asset, held object asset, emergence side, gesture timings, and theme lighting effects), and pure accordion/scaling helpers (`toggleFaqItem`, `stepFaqItemByKey`, `resolveFaqParam`, `computeHandHorizontalScale`, `computeFaqSectionScale`).
+- `src/config/faqConfig.ts`: Centralized dimensions (`FAQ_REF_WIDTH=1774`, `FAQ_REF_HEIGHT=440`), `FAQ_DEFAULT_ACTIVE_ID=null (all questions collapsed unless explicitly selected)`, `FAQ_ANIMATION_CONFIG`, `FAQ_HEADER_CONTENT`, `FAQ_ITEMS` (per-question copy, hand asset, held object asset, emergence side, gesture timings, and theme lighting effects), and pure accordion/scaling helpers (`toggleFaqItem`, `stepFaqItemByKey`, `resolveFaqParam`, `computeHandHorizontalScale`, `computeFaqSectionScale`).
 - `src/components/faq/FAQSection.tsx`: Responsive section orchestrator (`id="faq"`) with `IntersectionObserver` animation gating, `prefers-reduced-motion` support, proportional `1774 × 440` desktop artboard scaling, and tablet/mobile flow.
 - `src/components/faq/FAQBackground.tsx`: Light lavender & dark deep-navy gradient backdrop, sweeping curves & luminous ridges, left hexagonal molecular network, and right vertical DNA double helix.
 - `src/components/faq/FAQHeader.tsx`: Centered `سوالات متداول` pill badge, gradient heading (`پاسخ به سوالات شما`), and `آنچه درباره ARVICA بیشتر می‌خواهید بدانید.` subtitle.
