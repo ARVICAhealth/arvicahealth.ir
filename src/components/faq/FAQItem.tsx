@@ -165,6 +165,8 @@ export const FAQItem: React.FC<FAQItemProps> = ({
           id={`faq-panel-${item.id}`}
           role="region"
           aria-labelledby={`faq-trigger-${item.id}`}
+          aria-hidden={!isOpen}
+          inert={!isOpen}
           className={`grid overflow-hidden ${
             isStatic ? '' : 'transition-[grid-template-rows,opacity] ease-out'
           } ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}

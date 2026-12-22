@@ -49,7 +49,7 @@ export interface FaqItemConfig {
 
 export const FAQ_REF_WIDTH = 1774;
 export const FAQ_REF_HEIGHT = 440;
-export const FAQ_DEFAULT_ACTIVE_ID: FaqItemId = 'ai-workflow';
+export const FAQ_DEFAULT_ACTIVE_ID: FaqItemId | null = null;
 
 export const FAQ_ANIMATION_CONFIG = {
   accordionDurationMs: 300,
