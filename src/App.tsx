@@ -320,7 +320,17 @@ export default function App() {
           <header className="relative z-50 mx-auto w-full max-w-[1540px] px-4 pt-4 sm:px-6 sm:pt-6">
             <div className="h-[62px] sm:h-[72px]">{sharedNavbar}</div>
           </header>
-          <Suspense fallback={<div className="min-h-[100vh]" aria-busy="true" />}>
+          <Suspense
+            fallback={
+              <div className="flex min-h-[70vh] items-center justify-center" role="status" aria-busy="true">
+                <span className="relative flex h-4 w-4">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-60 motion-safe:animate-ping" />
+                  <span className="relative inline-flex h-4 w-4 rounded-full bg-violet-600 dark:bg-violet-300" />
+                </span>
+                <span className="sr-only">در حال بارگذاری…</span>
+              </div>
+            }
+          >
           {sitePage === 'products' && (
             <ProductsPage
               theme={theme}

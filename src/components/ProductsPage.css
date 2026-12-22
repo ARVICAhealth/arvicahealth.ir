@@ -4,7 +4,7 @@
 
 .prod-orbit {
   --po-ink: #19173b;
-  --po-muted: #5c5a78;
+  --po-muted: #4a4766;
   --po-violet: #6740cf;
   --po-mint: #2f9b85;
   --po-glass: rgba(255, 255, 255, 0.58);
@@ -19,7 +19,7 @@
 
 .prod-orbit--dark {
   --po-ink: #f2f0ff;
-  --po-muted: #b9b6d3;
+  --po-muted: #cfcbe8;
   --po-violet: #b9a2ff;
   --po-mint: #7fd8c5;
   --po-glass: rgba(34, 29, 76, 0.6);
@@ -239,7 +239,7 @@
   border-radius: 999px;
   background: rgba(124, 82, 255, 0.14);
   color: var(--po-violet);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 850;
 }
 
@@ -392,7 +392,7 @@
   border-radius: 999px;
   background: rgba(124, 82, 255, 0.12);
   color: var(--po-violet);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -519,7 +519,7 @@
 .prod-orbit__art figcaption {
   margin-top: 6px;
   color: var(--po-muted);
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 

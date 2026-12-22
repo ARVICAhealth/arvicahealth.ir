@@ -59,6 +59,22 @@
 .site-footer__newsletter h2 { font-size: clamp(1rem, 1.52vw, 1.75rem); font-weight: 900; line-height: 1.4; }
 .site-footer__newsletter bdi { color: var(--footer-accent); }
 .site-footer__newsletter p { color: var(--footer-muted); margin-block: .8em 1.35em; line-height: 1.6; }
+.site-footer__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  padding: .7em 1.4em;
+  border-radius: 999px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(110deg, #6a40e6, #4a2bc4);
+  box-shadow: 0 10px 24px rgba(74, 43, 196, .22);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.site-footer__cta svg { width: 1.05em; height: 1.05em; }
+.site-footer__cta:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(74, 43, 196, .3); }
+.site-footer__cta:focus-visible { outline: 2px solid var(--footer-accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .site-footer__cta { transition: none; } }
 .site-footer__email {
   display: flex;
   min-inline-size: 0;
