@@ -24,11 +24,9 @@ import islandClinic1100 from '../assets/solutions/islands/island-clinic-1100.web
 import islandClinic420 from '../assets/solutions/islands/island-clinic-420.webp';
 import islandNetwork1100 from '../assets/solutions/islands/island-network-1100.webp';
 import islandNetwork420 from '../assets/solutions/islands/island-network-420.webp';
-import cloud1 from '../assets/solutions/islands/cloud-1-960.webp';
-import cloud2 from '../assets/solutions/islands/cloud-2-960.webp';
-import cloud3 from '../assets/solutions/islands/cloud-3-960.webp';
-import cloud4 from '../assets/solutions/islands/cloud-4-960.webp';
-import cloud5 from '../assets/solutions/islands/cloud-5-960.webp';
+import cloudWide from '../assets/solutions/islands/cloud-wide-983.webp';
+import cloudBroad from '../assets/solutions/islands/cloud-broad-926.webp';
+import cloudCompact from '../assets/solutions/islands/cloud-compact-636.webp';
 import iconDna from '../assets/solutions/islands/icon-dna-160.webp';
 import iconLayers from '../assets/solutions/islands/icon-layers-160.webp';
 import iconReview from '../assets/solutions/islands/icon-review-160.webp';
@@ -153,11 +151,11 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
       dir="rtl"
     >
       <div className="sol-sky__clouds" aria-hidden="true">
-        <img className="sol-cloud sol-cloud--a" src={cloud3} alt="" width={439} height={259} />
-        <img className="sol-cloud sol-cloud--b" src={cloud5} alt="" width={258} height={188} />
-        <img className="sol-cloud sol-cloud--c" src={cloud1} alt="" width={480} height={258} />
-        <img className="sol-cloud sol-cloud--d" src={cloud2} alt="" width={480} height={278} />
-        <img className="sol-cloud sol-cloud--e" src={cloud4} alt="" width={362} height={262} loading="lazy" />
+        <img className="sol-cloud sol-cloud--a" src={cloudCompact} alt="" width={636} height={415} decoding="async" />
+        <img className="sol-cloud sol-cloud--b" src={cloudCompact} alt="" width={636} height={415} decoding="async" />
+        <img className="sol-cloud sol-cloud--c" src={cloudWide} alt="" width={983} height={449} decoding="async" />
+        <img className="sol-cloud sol-cloud--d" src={cloudBroad} alt="" width={926} height={491} decoding="async" />
+        <img className="sol-cloud sol-cloud--e" src={cloudBroad} alt="" width={926} height={491} decoding="async" loading="lazy" />
       </div>
 
       {/* 1 · Hero — four islands joined by light bridges */}
@@ -412,10 +410,10 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
       {/* 5 · Cloud bank call to action */}
       <section className="sol-cta sol-reveal" data-sol-reveal aria-labelledby="sol-cta-title">
         <div className="sol-cta__clouds" aria-hidden="true">
-          <img src={cloud1} alt="" width={480} height={258} loading="lazy" />
-          <img src={cloud2} alt="" width={480} height={278} loading="lazy" />
-          <img src={cloud3} alt="" width={439} height={259} loading="lazy" />
-          <img src={cloud4} alt="" width={362} height={262} loading="lazy" />
+          <img src={cloudWide} alt="" width={983} height={449} decoding="async" loading="lazy" />
+          <img src={cloudBroad} alt="" width={926} height={491} decoding="async" loading="lazy" />
+          <img src={cloudCompact} alt="" width={636} height={415} decoding="async" loading="lazy" />
+          <img src={cloudBroad} alt="" width={926} height={491} decoding="async" loading="lazy" />
         </div>
         <div className="sol-cta__card">
           <h2 id="sol-cta-title">{SOLUTIONS_CTA.title}</h2>
