@@ -41,6 +41,7 @@ const SolutionsPage = lazy(() => import('./components/SolutionsPage').then((m) =
 const AboutPage = lazy(() => import('./components/AboutPage').then((m) => ({ default: m.AboutPage })));
 const ProductsPage = lazy(() => import('./components/ProductsPage').then((m) => ({ default: m.ProductsPage })));
 const ContactPage = lazy(() => import('./components/ContactPage').then((m) => ({ default: m.ContactPage })));
+const NotFoundPage = lazy(() => import('./components/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 const LegalPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.LegalPage })));
 
 const STATIC_HERO_PARALLAX = { nx: 0, ny: 0 };
@@ -178,7 +179,19 @@ export default function App() {
   useEffect(() => {
     document.title = SITE_PAGE_TITLES[sitePage];
     // Keep the canonical and share URL in step with the current page.
-    const url = `https://arvicahealth.ir${getSitePagePath(sitePage)}`;
+    // A missing page is never indexed and points its canonical at the home page.
+    let robots = document.querySelector('meta[name="robots"]');
+    if (sitePage === 'notfound') {
+      if (!robots) {
+        robots = document.createElement('meta');
+        robots.setAttribute('name', 'robots');
+        document.head.appendChild(robots);
+      }
+      robots.setAttribute('content', 'noindex');
+    } else {
+      robots?.remove();
+    }
+    const url = `https://arvicahealth.ir${sitePage === 'notfound' ? '/' : getSitePagePath(sitePage)}`;
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', SITE_PAGE_TITLES[sitePage]);
@@ -324,6 +337,7 @@ export default function App() {
           {(sitePage === 'privacy' || sitePage === 'terms' || sitePage === 'cookies') && (
             <LegalPage page={sitePage} theme={theme} onNavigatePage={navigateToPage} />
           )}
+          {sitePage === 'notfound' && <NotFoundPage theme={theme} />}
           </Suspense>
         </>
       )}

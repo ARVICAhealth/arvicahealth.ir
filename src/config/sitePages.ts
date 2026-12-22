@@ -1,4 +1,4 @@
-export type SitePageId = 'home' | 'products' | 'solutions' | 'about' | 'contact' | 'privacy' | 'terms' | 'cookies';
+export type SitePageId = 'home' | 'products' | 'solutions' | 'about' | 'contact' | 'privacy' | 'terms' | 'cookies' | 'notfound';
 
 /** Every route the site serves, in navigation order. */
 export const SITE_PAGE_IDS: readonly SitePageId[] = ['home', 'products', 'solutions', 'about', 'contact', 'privacy', 'terms', 'cookies'];
@@ -12,6 +12,7 @@ const PAGE_PATHS: Record<SitePageId, string> = {
   privacy: '/privacy/',
   terms: '/terms/',
   cookies: '/cookies/',
+  notfound: '/404/',
 };
 
 export function resolveSitePage(pathname: string): SitePageId {
@@ -25,7 +26,9 @@ export function resolveSitePage(pathname: string): SitePageId {
     case '/privacy': return 'privacy';
     case '/terms': return 'terms';
     case '/cookies': return 'cookies';
-    default: return 'home';
+    case '/':
+    case '/index.html': return 'home';
+    default: return 'notfound';
   }
 }
 
@@ -43,4 +46,5 @@ export const SITE_PAGE_TITLES: Record<SitePageId, string> = {
   privacy: 'حریم خصوصی | سلامت هوشمند آرویکا',
   terms: 'شرایط استفاده | سلامت هوشمند آرویکا',
   cookies: 'سیاست کوکی‌ها | سلامت هوشمند آرویکا',
+  notfound: 'صفحه پیدا نشد | سلامت هوشمند آرویکا',
 };

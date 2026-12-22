@@ -1,0 +1,120 @@
+.nf {
+  --nf-ink: #110d3c;
+  --nf-soft: #4b4672;
+  --nf-accent: #6740cf;
+  --nf-glow: rgba(167, 139, 250, 0.32);
+  --nf-floor: rgba(124, 92, 230, 0.18);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 4vw, 2.5rem) clamp(3rem, 7vw, 6rem);
+  box-sizing: border-box;
+  text-align: center;
+}
+.nf--dark {
+  --nf-ink: #f4f1ff;
+  --nf-soft: #c9c2ec;
+  --nf-accent: #b39dff;
+  --nf-glow: rgba(139, 106, 255, 0.42);
+  --nf-floor: rgba(160, 130, 255, 0.22);
+}
+
+/* Scene: proportions taken from the approved concept (1130 x 580 artboard). */
+.nf__scene {
+  position: relative;
+  width: min(100%, 1040px);
+  aspect-ratio: 1130 / 580;
+}
+.nf__glow {
+  position: absolute;
+  inset: 4% 10% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 55%, var(--nf-glow), transparent 68%);
+  filter: blur(8px);
+}
+.nf--dark .nf__glow { inset: -6% 2% -4%; }
+.nf__floor {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 1%;
+  height: 14%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--nf-floor), transparent 70%);
+}
+.nf__layer {
+  position: absolute;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+  animation: nf-bob 6s ease-in-out infinite;
+  will-change: transform;
+}
+.nf__layer--four-left { left: 2.2%; bottom: 9.5%; width: 28.8%; animation-delay: -1s; }
+.nf__layer--four-right { left: 64.2%; bottom: 11.2%; width: 28.3%; animation-delay: -3.5s; }
+.nf__layer--dish { left: 30.1%; bottom: 5.2%; width: 35.8%; animation: none; }
+.nf__layer--tube { left: 52%; bottom: 3.5%; width: 17%; animation: none; }
+.nf__layer--blue { left: 11.5%; bottom: 71%; width: 21%; animation-delay: -1s; }
+.nf__layer--purple { left: 69%; bottom: 0; width: 31%; animation: nf-sway 7s ease-in-out infinite; transform-origin: 50% 100%; }
+
+.nf__bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.95), rgba(214, 200, 255, 0.35) 45%, rgba(167, 139, 250, 0.12) 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 6px 18px rgba(103, 64, 207, 0.12);
+  animation: nf-rise 9s ease-in-out infinite;
+}
+.nf__bubble--a { width: 4.4%; aspect-ratio: 1; left: 0.5%; top: 34%; animation-delay: -2s; }
+.nf__bubble--b { width: 6.5%; aspect-ratio: 1; left: 63%; top: 12%; }
+.nf__bubble--c { width: 3.2%; aspect-ratio: 1; left: 59%; top: 4%; animation-delay: -5s; }
+.nf__bubble--d { width: 2.2%; aspect-ratio: 1; left: 95%; top: 46%; animation-delay: -3s; }
+
+.nf__copy {
+  position: relative;
+  max-width: 40rem;
+  margin-top: clamp(0.5rem, 2vw, 1.5rem);
+}
+.nf__eyebrow {
+  display: inline-block;
+  padding: 0.35em 1.1em;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--nf-accent);
+  background: color-mix(in srgb, var(--nf-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nf-accent) 28%, transparent);
+}
+.nf__title {
+  margin: 0.9rem 0 0;
+  font-size: clamp(1.6rem, 3.4vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--nf-ink);
+}
+.nf__text {
+  margin: 0.8rem auto 0;
+  max-width: 34rem;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 2;
+  color: var(--nf-soft);
+}
+
+@keyframes nf-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5%); }
+}
+@keyframes nf-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-2deg); }
+}
+@keyframes nf-rise {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-18%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf__layer, .nf__bubble { animation: none; }
+}
