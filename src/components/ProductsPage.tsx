@@ -8,6 +8,7 @@ import {
 import type { ThemeMode } from '../config/heroConfig';
 import type { EcosystemProductId } from '../config/ecosystemConfig';
 import './ProductsPage.css';
+import { ProductsThinkingOrb } from './ProductsThinkingOrb';
 import heroArt800 from '../assets/products/lab-orbit/orbit-hero-800.webp';
 import heroArt1300 from '../assets/products/lab-orbit/orbit-hero-1300.webp';
 import heroArt1676 from '../assets/products/lab-orbit/orbit-hero-1676.webp';
@@ -184,15 +185,17 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
         </div>
 
         <figure className="prod-orbit__art prod-orbit__art--hero prod-reveal prod-reveal--zoom" data-prod-reveal>
-          <img
-            src={heroArt1300}
-            srcSet={`${heroArt800} 800w, ${heroArt1300} 1300w, ${heroArt1676} 1676w`}
-            sizes="(max-width: 1023px) 92vw, 62vw"
-            width={1676}
-            height={979}
-            alt="کره‌ای شیشه‌ای به‌عنوان پلتفرم آرویکا با حلقه‌های مداری و سه شخصیت دستیار روی آن‌ها"
-            fetchPriority="high"
-          />
+          <ProductsThinkingOrb isStatic={isStatic}>
+            <img
+              src={heroArt1300}
+              srcSet={`${heroArt800} 800w, ${heroArt1300} 1300w, ${heroArt1676} 1676w`}
+              sizes="(max-width: 1023px) 92vw, 62vw"
+              width={1676}
+              height={979}
+              alt="کره‌ای شیشه‌ای به‌عنوان پلتفرم آرویکا با حلقه‌های مداری و سه شخصیت دستیار روی آن‌ها"
+              fetchPriority="high"
+            />
+          </ProductsThinkingOrb>
         </figure>
       </section>
 
