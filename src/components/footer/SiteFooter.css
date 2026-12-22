@@ -105,8 +105,9 @@
 .site-footer__group ul { display: grid; gap: .94em; margin: 1.15em 0 0; }
 .site-footer__group li > * { display: inline-flex; align-items: baseline; gap: .32em; font-weight: 650; }
 .site-footer__group li svg { flex: none; align-self: center; width: .92em; height: .92em; transform: rotate(180deg); }
-.site-footer a:hover { color: var(--footer-accent); }
-.site-footer a:focus-visible { outline: 2px solid var(--footer-accent); outline-offset: 4px; border-radius: 3px; }
+/* Text-link states must not override the white label or pill-shaped focus ring of the CTA. */
+.site-footer a:where(:not(.site-footer__cta)):hover { color: var(--footer-accent); }
+.site-footer a:where(:not(.site-footer__cta)):focus-visible { outline: 2px solid var(--footer-accent); outline-offset: 4px; border-radius: 3px; }
 
 .site-footer__brand { text-align: center; padding-block-start: .25em; }
 .site-footer__wordmark { display: inline-flex; align-items: center; gap: .44em; font-size: clamp(1.45rem, 1.85vw, 2rem); font-weight: 900; line-height: 1; }
