@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 
 import landingBackgroundImage from './assets/landing-background.webp';
 import landingBackgroundImage4k from './assets/landing-background-4k.webp';
@@ -8,12 +8,7 @@ import { HomePage } from './pages/HomePage';
 import { Navbar } from './components/Navbar';
 import { ScientificBackground } from './components/ScientificBackground';
 import { ProductDetailModal } from './components/ecosystem/ProductDetailModal';
-import { SolutionsPage } from './components/SolutionsPage';
 import { SiteFooter } from './components/footer/SiteFooter';
-import { AboutPage } from './components/AboutPage';
-import { ProductsPage } from './components/ProductsPage';
-import { ContactPage } from './components/ContactPage';
-import { LegalPage } from './components/LegalPage';
 import {
   resolveProductByHash,
   type EcosystemProductId,
@@ -40,6 +35,13 @@ import {
   SITE_PAGE_TITLES,
 } from './config/sitePages';
 import type { SitePageId } from './config/sitePages';
+
+// Inner pages load on demand so the home page ships less JavaScript.
+const SolutionsPage = lazy(() => import('./components/SolutionsPage').then((m) => ({ default: m.SolutionsPage })));
+const AboutPage = lazy(() => import('./components/AboutPage').then((m) => ({ default: m.AboutPage })));
+const ProductsPage = lazy(() => import('./components/ProductsPage').then((m) => ({ default: m.ProductsPage })));
+const ContactPage = lazy(() => import('./components/ContactPage').then((m) => ({ default: m.ContactPage })));
+const LegalPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.LegalPage })));
 
 const STATIC_HERO_PARALLAX = { nx: 0, ny: 0 };
 const MAX_BACKGROUND_WIDTH = 3840;
@@ -175,6 +177,11 @@ export default function App() {
 
   useEffect(() => {
     document.title = SITE_PAGE_TITLES[sitePage];
+    // Keep the canonical and share URL in step with the current page.
+    const url = `https://arvicahealth.ir${getSitePagePath(sitePage)}`;
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', SITE_PAGE_TITLES[sitePage]);
   }, [sitePage]);
 
   const handleExploreProduct = useCallback((productId: EcosystemProductId) => {
@@ -300,6 +307,7 @@ export default function App() {
           <header className="relative z-50 mx-auto w-full max-w-[1540px] px-4 pt-4 sm:px-6 sm:pt-6">
             <div className="h-[62px] sm:h-[72px]">{sharedNavbar}</div>
           </header>
+          <Suspense fallback={<div className="min-h-[100vh]" aria-busy="true" />}>
           {sitePage === 'products' && (
             <ProductsPage
               theme={theme}
@@ -316,6 +324,7 @@ export default function App() {
           {(sitePage === 'privacy' || sitePage === 'terms' || sitePage === 'cookies') && (
             <LegalPage page={sitePage} theme={theme} onNavigatePage={navigateToPage} />
           )}
+          </Suspense>
         </>
       )}
 

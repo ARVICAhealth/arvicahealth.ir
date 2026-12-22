@@ -6,6 +6,9 @@ import {
 } from '../../config/ecosystemConfig';
 import type { ThemeMode } from '../../config/heroConfig';
 import { AgentChatPanel } from './AgentChatPanel';
+import assetCircularPlatform from '../../assets/hero/circular-platform.webp';
+import assetMascotGreen560 from '../../assets/hero/mascot-green-560.webp';
+import assetMascotPurple560 from '../../assets/hero/mascot-purple-560.webp';
 
 interface AgentIllustrationSceneProps {
   theme: ThemeMode;
@@ -95,7 +98,7 @@ export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({
         style={{ zIndex: 20, ...shift(4, 3) }}
       >
         <img
-          src="/src/assets/hero/circular-platform.webp"
+          src={assetCircularPlatform}
           alt=""
           draggable={false}
           className="h-full w-full object-fill"
@@ -161,7 +164,7 @@ export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({
         >
           <div aria-hidden="true" className="absolute left-[26%] top-[92%] h-[8px] w-[54%] rounded-full blur-[4px]" style={{ background: isDark ? 'rgba(4,4,20,0.75)' : 'rgba(18,86,68,0.34)' }} />
           <div className={`relative h-full w-full ${animate ? 'anim-float' : ''}`} style={{ ['--float-dur' as string]: `${ECOSYSTEM_ANIMATION_CONFIG.mascotFloatDurationSec}s`, ['--float-amp' as string]: '-3px' } as React.CSSProperties}>
-            <img src="/src/assets/hero/mascot-green-hq.png" alt="نمونه تصویری پشتیبان گردش‌کار آزمایشگاه" draggable={false} className="h-full w-full object-contain" />
+            <img src={assetMascotGreen560} alt="نمونه تصویری پشتیبان گردش‌کار آزمایشگاه" draggable={false} className="h-full w-full object-contain" />
           </div>
         </div>
 
@@ -172,7 +175,7 @@ export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({
         >
           <div aria-hidden="true" className="absolute left-[24%] top-[92%] h-[8px] w-[54%] rounded-full blur-[4px]" style={{ background: isDark ? 'rgba(4,4,20,0.75)' : 'rgba(68,38,142,0.34)' }} />
           <div className={`relative h-full w-full ${animate ? 'anim-float' : ''}`} style={{ ['--float-dur' as string]: `${ECOSYSTEM_ANIMATION_CONFIG.mascotFloatDurationSec + 0.5}s`, ['--float-delay' as string]: '0.9s', ['--float-amp' as string]: '-3px' } as React.CSSProperties}>
-            <img src="/src/assets/hero/mascot-purple-hq.png" alt="نمونه تصویری همراه گزارش‌گیری آزمایشگاه" draggable={false} className="h-full w-full object-contain" />
+            <img src={assetMascotPurple560} alt="نمونه تصویری همراه گزارش‌گیری آزمایشگاه" draggable={false} className="h-full w-full object-contain" />
           </div>
         </div>
       </div>

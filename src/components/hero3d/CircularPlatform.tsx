@@ -1,6 +1,7 @@
 import React from 'react';
 import { PLATFORM_RECT, type ThemeMode } from '../../config/heroConfig';
 import { rectToPercent } from '../../config/heroLayout';
+import assetHeroPlatform from '../../assets/hero/hero-platform.webp';
 
 interface CircularPlatformProps {
   theme: ThemeMode;
@@ -112,7 +113,7 @@ export const CircularPlatform: React.FC<CircularPlatformProps> = ({
         }}
       >
         <img
-          src="/src/assets/hero/hero-platform-hq.png"
+          src={assetHeroPlatform}
           alt=""
           draggable={false}
           className="h-full w-full object-contain"

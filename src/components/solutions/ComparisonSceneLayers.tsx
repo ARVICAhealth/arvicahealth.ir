@@ -31,6 +31,8 @@ export const BeforeSceneLayer: React.FC<SceneLayerProps> = ({ solution }) => {
     <div className="relative h-full w-full overflow-hidden bg-slate-200 select-none">
       {!imgFailed ? (
         <img
+          loading="lazy"
+          decoding="async"
           src={solution.beforeImage}
           alt={`${solution.label} — نمونه‌ای از چالش‌های رایج امروز`}
           draggable={false}
@@ -129,6 +131,8 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
       <div className="relative h-full w-full overflow-hidden bg-slate-200 select-none">
         {!imgFailed ? (
           <img
+          loading="lazy"
+          decoding="async"
             src={solution.afterImage}
             alt={`${solution.label} — نمونه‌ای از مسیر دیجیتال قابل بررسی`}
             draggable={false}
@@ -150,6 +154,8 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
     <div className="relative h-full w-full overflow-hidden bg-[#1D184E] select-none">
       {!imgFailed ? (
         <img
+          loading="lazy"
+          decoding="async"
           src={solution.afterImage}
           alt={`${solution.label} — نمونه‌ای از مسیر دیجیتال قابل بررسی`}
           draggable={false}
