@@ -234,7 +234,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
             srcSet={`${crewArt800} 800w, ${crewArt1300} 1300w, ${crewArt1800} 1800w`}
             sizes="(max-width: 1023px) 92vw, 58vw"
             width={1800}
-            height={1032}
+            height={1013}
             alt="چهار دستیار هوشمند آرویکا با حلقه‌های نورانی دور یک سکوی شیشه‌ای و کارت‌های وظیفه؛ تأیید، بررسی، پیگیری و آزمایش"
             loading="lazy"
           />
