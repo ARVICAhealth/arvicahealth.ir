@@ -45,6 +45,12 @@ export interface DashboardKpiItem {
 
 export const ECOSYSTEM_REF_WIDTH = 1774;
 export const ECOSYSTEM_REF_HEIGHT = 510;
+export const AGENT_ARTWORK_WIDTH = 400;
+export const AGENT_ARTWORK_HEIGHT = 420;
+
+export function computeAgentArtworkScale(containerWidth: number): number {
+  return Math.max(0, Math.min(1, containerWidth / AGENT_ARTWORK_WIDTH));
+}
 
 export const ECOSYSTEM_ANIMATION_CONFIG = {
   entranceDurationMs: 650,

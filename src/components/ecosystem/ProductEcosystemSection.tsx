@@ -11,6 +11,7 @@ import { DashboardIllustrationScene } from './DashboardIllustrationScene';
 import { EcosystemConnector } from './EcosystemConnector';
 import { ProductCard } from './ProductCard';
 import { SectionHeader } from './SectionHeader';
+import './ProductEcosystem.css';
 
 interface ProductEcosystemSectionProps {
   theme: ThemeMode;
@@ -25,7 +26,10 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [isInView, setIsInView] = useState(isStatic);
-  const [hasEntered, setHasEntered] = useState(isStatic);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const effectiveStatic = isStatic || prefersReducedMotion;
   const [hoveredCard, setHoveredCard] = useState<EcosystemProductId | null>(null);
   const [viewportW, setViewportW] = useState<number>(
     typeof window !== 'undefined' ? window.innerWidth : 1440
@@ -37,27 +41,30 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Pause continuous animations outside viewport & trigger one-time entrance
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setPrefersReducedMotion(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+
+  // Visibility only controls decorative motion, never whether content is painted.
   useEffect(() => {
     if (isStatic) {
       setIsInView(true);
-      setHasEntered(true);
       return;
     }
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
       setIsInView(true);
-      setHasEntered(true);
       return;
     }
     const obs = new IntersectionObserver(
       ([entry]) => {
         setIsInView(entry.isIntersecting);
-        if (entry.isIntersecting) {
-          setHasEntered(true);
-        }
       },
-      { threshold: 0.12 }
+      { threshold: 0 }
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -76,23 +83,21 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
       {isDesktopTwoCol ? (
         /* Desktop: fluid card widths keep product text at readable sizes. */
         <div className="relative z-10 mx-auto w-full max-w-[1540px] px-5 py-7 xl:px-8">
-          <SectionHeader theme={theme} isVisible={hasEntered} isStatic={isStatic} />
+          <SectionHeader theme={theme} />
 
-          <div className="mt-6 grid grid-cols-[minmax(0,1fr)_96px_minmax(0,1fr)] items-center gap-4">
-            <div className="relative z-20 min-w-0" style={{ height: 'clamp(400px, 31vw, 440px)' }}>
+          <div className="mt-6 grid grid-cols-[minmax(0,1fr)_96px_minmax(0,1fr)] items-stretch gap-4">
+            <div className="relative z-20 flex min-w-0">
               <ProductCard
                 content={AI_AGENTS_CONTENT}
                 theme={theme}
-                isStatic={isStatic}
-                isVisible={hasEntered}
-                staggerIndex={0}
+                isStatic={effectiveStatic}
                 onExplore={onExploreProduct}
                 onHoverChange={(h) => setHoveredCard(h ? 'ai-agents' : null)}
                 renderScene={(p) => (
                   <AgentIllustrationScene
                     theme={theme}
                     parallax={p}
-                    isStatic={isStatic}
+                    isStatic={effectiveStatic}
                     isInView={isInView}
                     isPaused={pauseCardMotion}
                   />
@@ -103,20 +108,18 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
             <div className="relative z-30 flex items-center justify-center">
               <EcosystemConnector
                 theme={theme}
-                isStatic={isStatic}
-                isInView={hasEntered}
+                isStatic={effectiveStatic}
+                isInView={isInView}
                 isHovered={hoveredCard !== null}
                 orientation="horizontal"
               />
             </div>
 
-            <div className="relative z-20 min-w-0" style={{ height: 'clamp(400px, 31vw, 440px)' }}>
+            <div className="relative z-20 flex min-w-0">
               <ProductCard
                 content={LAB_PLATFORM_CONTENT}
                 theme={theme}
-                isStatic={isStatic}
-                isVisible={hasEntered}
-                staggerIndex={1}
+                isStatic={effectiveStatic}
                 onExplore={onExploreProduct}
                 onHoverChange={(h) => setHoveredCard(h ? 'arvica-lab' : null)}
                 renderScene={() => <DashboardIllustrationScene theme={theme} />}
@@ -127,16 +130,14 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
       ) : (
         /* MOBILE & PORTRAIT TABLET: Vertical Stack (Lab Platform first -> Vertical Connector -> AI Agents) */
         <div className="relative z-10 mx-auto flex w-full max-w-[680px] flex-col items-center px-4 py-10 sm:px-6">
-          <SectionHeader theme={theme} isVisible={hasEntered} isStatic={isStatic} />
+          <SectionHeader theme={theme} />
 
           <div className="mt-7 flex w-full flex-col items-center">
             <div className="w-full">
               <ProductCard
                 content={LAB_PLATFORM_CONTENT}
                 theme={theme}
-                isStatic={isStatic}
-                isVisible={hasEntered}
-                staggerIndex={0}
+                isStatic={effectiveStatic}
                 onExplore={onExploreProduct}
                 onHoverChange={(h) => setHoveredCard(h ? 'arvica-lab' : null)}
                 renderScene={() => <DashboardIllustrationScene theme={theme} />}
@@ -145,8 +146,8 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
 
             <EcosystemConnector
               theme={theme}
-              isStatic={isStatic}
-              isInView={hasEntered}
+              isStatic={effectiveStatic}
+              isInView={isInView}
               isHovered={hoveredCard !== null}
               orientation="vertical"
             />
@@ -155,16 +156,14 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
               <ProductCard
                 content={AI_AGENTS_CONTENT}
                 theme={theme}
-                isStatic={isStatic}
-                isVisible={hasEntered}
-                staggerIndex={1}
+                isStatic={effectiveStatic}
                 onExplore={onExploreProduct}
                 onHoverChange={(h) => setHoveredCard(h ? 'ai-agents' : null)}
                 renderScene={(p) => (
                   <AgentIllustrationScene
                     theme={theme}
                     parallax={p}
-                    isStatic={isStatic}
+                    isStatic={effectiveStatic}
                     isInView={isInView}
                     isPaused={pauseCardMotion}
                   />

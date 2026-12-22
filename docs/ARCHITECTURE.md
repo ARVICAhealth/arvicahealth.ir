@@ -69,11 +69,11 @@ Where everything lives. Keep this file in sync when you add, move or remove a pa
 ## Product Ecosystem Showcase (`src/components/ecosystem/`)
 
 - `src/config/ecosystemConfig.ts`: Centralized configuration for the `1774 × 446` desktop reference artboard, header copy, `ARVICA Lab` and `AI Agents` product cards, cycling chat messages, KPI metrics, animation timings (`ECOSYSTEM_ANIMATION_CONFIG`), and hash route helpers (`#products/arvica-lab`, `#products/ai-agents`).
-- `src/components/ecosystem/ProductEcosystemSection.tsx`: Responsive container with `IntersectionObserver` animation gating, proportional desktop scaling (`1774px` reference), and mobile vertical flow (`ARVICA Lab` → vertical connector → `AI Agents`).
+- `src/components/ecosystem/ProductEcosystemSection.tsx`: Responsive fluid grid with intrinsically sized cards and `IntersectionObserver` gating decorative motion only, plus mobile vertical flow (`ARVICA Lab` → vertical connector → `AI Agents`).
 - `src/components/ecosystem/EcosystemBackground.tsx`: Multi-radial light/dark backdrop, top-left hexagonal molecular network, sweeping curves, bottom-left tilted DNA fragment, far-right vertical DNA double helix, and floating spheres.
 - `src/components/ecosystem/SectionHeader.tsx`: Editable `محصولات ARVICA` pill badge, headline, and description.
 - `src/components/ecosystem/EcosystemConnector.tsx`: Central glowing ARVICA core, glass ring, rotating orbital ring, and animated energy strands (`horizontal` on desktop, `vertical` on mobile).
-- `src/components/ecosystem/ProductCard.tsx`: Reusable glassmorphism card (`±2°` pointer tilt on desktop) with checkmark list and theme-aware `بیشتر بدانید` CTA button.
+- `src/components/ecosystem/ProductCard.tsx`: Reusable glassmorphism card with independent aspect-ratio artwork frame, content-driven height, checkmark list and theme-aware `بیشتر بدانید` CTA button.
 - `src/components/ecosystem/AgentIllustrationScene.tsx`: Green & Purple mascots with blinking eyes, botanical leaves, tilted frosted-glass Chat UI with cycling bubbles, and floating Chat/Sparkle squircles.
 - `src/components/ecosystem/DashboardIllustrationScene.tsx`: Blue headset mascot with curved happy-eye expression, tilted metallic laptop dashboard with animated KPI cards and wave area chart, plus floating Flask and Analytics tiles.
 - `src/components/ecosystem/ProductDetailModal.tsx`: Interactive product detail dialog triggered by card CTA buttons or URL hash navigation.

@@ -4,27 +4,17 @@ import type { ThemeMode } from '../../config/heroConfig';
 
 interface SectionHeaderProps {
   theme: ThemeMode;
-  isVisible: boolean;
-  isStatic: boolean;
 }
 
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
   theme,
-  isVisible,
-  isStatic,
 }) => {
   const isDark = theme === 'dark';
 
   return (
     <div
       dir="rtl"
-      className={`relative z-20 flex flex-col items-center text-center ${
-        isStatic ? '' : 'transition-all duration-700 ease-out'
-      } ${
-        isVisible || isStatic
-          ? 'opacity-100 translate-y-0'
-          : 'opacity-0 translate-y-4'
-      }`}
+      className="relative z-20 flex flex-col items-center text-center"
     >
       {/* Main Section Heading */}
       <h2

@@ -1,0 +1,43 @@
+/* Content determines card height. The illustration has an independent,
+   non-collapsing frame; no percentage height depends on an auto-height parent. */
+.ecosystem-product-card {
+  display: grid;
+}
+.ecosystem-card-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "copy" "art";
+  align-items: center;
+}
+.ecosystem-card-copy {
+  grid-area: copy;
+}
+.ecosystem-card-media {
+  grid-area: art;
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  padding: 0 12px 14px;
+}
+.ecosystem-card-artwork {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  aspect-ratio: 20 / 21;
+  min-width: 0;
+}
+.ecosystem-agent-artboard {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: top left;
+}
+@media (min-width: 768px) {
+  .ecosystem-card-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "art copy";
+    align-items: stretch;
+  }
+  .ecosystem-card-media {
+    padding: 12px 6px 12px 12px;
+  }
+}
