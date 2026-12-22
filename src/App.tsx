@@ -89,15 +89,12 @@ export default function App() {
     typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('subject') ?? '',
   );
   const [activeNavId, setActiveNavId] = useState<string>(sitePage);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDemoOpen, setIsDemoOpen] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState<EcosystemProductId | null>(() => {
     if (typeof window === 'undefined') return null;
     return resolveProductByHash(window.location.hash);
   });
 
-  const toggleMenu = useCallback(() => setIsMenuOpen((open) => !open), []);
-  const closeMenu = useCallback(() => setIsMenuOpen(false), []);
   const toggleTheme = useCallback(() => {
     setThemePreference((preference) => {
       const activeTheme = preference === 'system' ? systemTheme : preference;
@@ -119,7 +116,6 @@ export default function App() {
     setSitePage(knownPage);
     setActiveNavId(knownPage);
     setSelectedProductId(null);
-    setIsMenuOpen(false);
     window.scrollTo({ top: 0, behavior: isStatic ? 'instant' : 'smooth' });
   }, [isStatic]);
 
@@ -132,7 +128,6 @@ export default function App() {
     setActiveNavId('contact');
     setContactSubject('consultation');
     setSelectedProductId(null);
-    setIsMenuOpen(false);
     setIsDemoOpen(false);
     window.scrollTo({ top: 0, behavior: isStatic ? 'instant' : 'smooth' });
   }, [isStatic]);
@@ -235,9 +230,6 @@ export default function App() {
       onOpenDemo={() => setIsDemoOpen(true)}
       onSelectNavLink={navigateToPage}
       activeNavId={activeNavId}
-      isMenuOpen={isMenuOpen}
-      onToggleMenu={toggleMenu}
-      onCloseMenu={closeMenu}
       isStatic={isStatic}
     />
   );

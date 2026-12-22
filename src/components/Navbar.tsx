@@ -1,9 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Menu, Monitor, Moon, Sun, X } from 'lucide-react';
 import { NAV_LINKS, type ThemeMode, type ThemePreference } from '../config/heroConfig';
 import { RESPONSIVE_LAYOUT_BREAKPOINTS } from '../config/layout';
 import arvicaMark from '../assets/brand/arvica-mark-256.webp';
+import { getMenuRevealGeometry } from '../config/menuReveal';
+import './Navbar.css';
 
 interface NavbarProps {
   theme: ThemeMode;
@@ -13,9 +15,6 @@ interface NavbarProps {
   onOpenDemo: () => void;
   onSelectNavLink: (id: string) => void;
   activeNavId: string;
-  isMenuOpen: boolean;
-  onToggleMenu: () => void;
-  onCloseMenu: () => void;
   isStatic: boolean;
 }
 
@@ -161,12 +160,13 @@ const ThemePreferencePicker: React.FC<ThemePreferencePickerProps> = ({ preferenc
 const syncMenuRevealOrigin = (trigger: HTMLButtonElement | null, overlay: HTMLDivElement | null) => {
   if (!trigger || !overlay) return;
 
-  const triggerBounds = trigger.getBoundingClientRect();
-  overlay.style.transitionProperty = 'none';
-  overlay.style.setProperty('--menu-origin-x', `${triggerBounds.left + triggerBounds.width / 2}px`);
-  overlay.style.setProperty('--menu-origin-y', `${triggerBounds.top + triggerBounds.height / 2}px`);
-  void overlay.offsetWidth;
-  overlay.style.removeProperty('transition-property');
+  const { x, y, diameter } = getMenuRevealGeometry(
+    trigger.getBoundingClientRect(), window.innerWidth, window.innerHeight,
+  );
+  // Measure once, then batch writes. Nothing reads layout again during the transition.
+  overlay.style.setProperty('--menu-origin-x', `${x}px`);
+  overlay.style.setProperty('--menu-origin-y', `${y}px`);
+  overlay.style.setProperty('--menu-diameter', `${diameter}px`);
 };
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -177,16 +177,20 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenDemo,
   onSelectNavLink,
   activeNavId,
-  isMenuOpen,
-  onToggleMenu,
-  onCloseMenu,
   isStatic,
 }) => {
   const isDark = theme === 'dark';
+  // A menu interaction should not rerender the landing page or its artwork.
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const onCloseMenu = useCallback(() => setIsMenuOpen(false), []);
   const hamburgerButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const pendingNavLinkRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    onCloseMenu();
+  }, [activeNavId, onCloseMenu]);
 
   useEffect(() => {
     if (!isMenuOpen || typeof document === 'undefined') return;
@@ -214,7 +218,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     body.style.overflow = 'hidden';
     if (pageRoot) pageRoot.inert = true;
 
-    const focusFrame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
+    const focusFrame = window.requestAnimationFrame(() => closeButtonRef.current?.focus({ preventScroll: true }));
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -256,7 +260,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       window.scrollTo({ top: scrollTop, behavior: 'instant' });
 
       if (hamburgerButtonRef.current?.getClientRects().length) {
-        hamburgerButtonRef.current.focus();
+        hamburgerButtonRef.current.focus({ preventScroll: true });
       }
     };
   }, [isMenuOpen, onCloseMenu]);
@@ -289,7 +293,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     if (!isMenuOpen && hamburgerButtonRef.current && menuRef.current) {
       syncMenuRevealOrigin(hamburgerButtonRef.current, menuRef.current);
     }
-    onToggleMenu();
+    setIsMenuOpen((open) => !open);
   };
 
   return (
@@ -437,25 +441,20 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-hidden={!isMenuOpen}
           inert={!isMenuOpen}
           tabIndex={-1}
-          className={`fixed inset-0 z-[100] overflow-y-auto overscroll-contain transition-[clip-path,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none min-[1280px]:hidden ${
-            isMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+          data-open={isMenuOpen}
+          data-static={isStatic}
+          data-theme={theme}
+          className={`mobile-navigation-overlay fixed inset-0 z-[100] overflow-hidden min-[1280px]:hidden ${
+            isMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'
           } ${isDark ? 'text-white' : 'text-[#141042]'}`}
-          style={{
-            background: isDark ? 'rgba(9, 8, 29, 0.97)' : 'rgba(246, 244, 255, 0.97)',
-            backdropFilter: 'blur(24px)',
-            WebkitBackdropFilter: 'blur(24px)',
-            clipPath: isStatic
-              ? 'none'
-              : `circle(${isMenuOpen ? '150vmax' : '0px'} at var(--menu-origin-x, calc(100% - 44px)) var(--menu-origin-y, 44px))`,
-            transitionDuration: isStatic ? '0ms' : undefined,
-          }}
         >
+          <div className="mobile-navigation-reveal" aria-hidden="true" />
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onCloseMenu}
             aria-label="بستن منوی ناوبری"
-            className={`absolute z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 ${
+            className={`mobile-navigation-close absolute z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 ${
               isDark
                 ? 'text-indigo-100 hover:bg-white/10 focus-visible:ring-offset-[#09081D]'
                 : 'text-[#24175B] hover:bg-white/70 focus-visible:ring-offset-[#F6F4FF]'
@@ -467,87 +466,84 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <X aria-hidden="true" className="h-5 w-5" />
           </button>
-          <div
-            className={`mx-auto flex min-h-full w-full max-w-[760px] flex-col px-5 pb-8 pt-5 transition-[opacity,transform] duration-200 ease-out motion-reduce:transform-none motion-reduce:transition-none sm:px-8 sm:pb-10 sm:pt-8 ${
-              isMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
-            }`}
-            style={{ transitionDuration: isStatic ? '0ms' : undefined }}
-          >
-            <div className="flex items-center justify-between gap-4">
-              <span aria-hidden="true" className="h-10 w-10 shrink-0" />
-              <h2 id="mobile-navigation-title" className="min-w-0">
-                <a
-                  href="/"
-                  aria-label="ARVICA Health, home"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    pendingNavLinkRef.current = 'home';
-                    onCloseMenu();
-                  }}
-                  className="flex items-center gap-2.5 rounded-full py-1 pr-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
-                >
-                  <ArvicaLogoMark />
-                  <span className="flex flex-col leading-none">
-                    <span lang="en" dir="ltr" className={`font-latin text-[18px] font-black tracking-[0.02em] sm:text-[22px] ${isDark ? 'text-white' : 'text-[#121042]'}`}>
-                      ARVICA
+          <div className="absolute inset-0 overflow-y-auto overscroll-contain">
+            <div className="mobile-navigation-content mx-auto flex min-h-full w-full max-w-[760px] flex-col px-5 pb-8 pt-5 sm:px-8 sm:pb-10 sm:pt-8">
+              <div className="flex items-center justify-between gap-4">
+                <span aria-hidden="true" className="h-10 w-10 shrink-0" />
+                <h2 id="mobile-navigation-title" className="min-w-0">
+                  <a
+                    href="/"
+                    aria-label="ARVICA Health, home"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      pendingNavLinkRef.current = 'home';
+                      onCloseMenu();
+                    }}
+                    className="flex items-center gap-2.5 rounded-full py-1 pr-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+                  >
+                    <ArvicaLogoMark />
+                    <span className="flex flex-col leading-none">
+                      <span lang="en" dir="ltr" className={`font-latin text-[18px] font-black tracking-[0.02em] sm:text-[22px] ${isDark ? 'text-white' : 'text-[#121042]'}`}>
+                        ARVICA
+                      </span>
+                      <span lang="en" dir="ltr" className={`font-latin mt-[2px] text-[10px] font-medium tracking-[0.18em] sm:text-[11.5px] ${isDark ? 'text-indigo-200/90' : 'text-[#1E1B52]/95'}`}>
+                        Health
+                      </span>
                     </span>
-                    <span lang="en" dir="ltr" className={`font-latin mt-[2px] text-[10px] font-medium tracking-[0.18em] sm:text-[11.5px] ${isDark ? 'text-indigo-200/90' : 'text-[#1E1B52]/95'}`}>
-                      Health
-                    </span>
-                  </span>
-                </a>
-              </h2>
-            </div>
+                  </a>
+                </h2>
+              </div>
 
-            <nav aria-label="منوی اصلی" className="my-auto flex flex-col gap-2 py-10 sm:gap-3">
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    pendingNavLinkRef.current = link.id;
+              <nav aria-label="منوی اصلی" className="my-auto flex flex-col gap-2 py-10 sm:gap-3">
+                {NAV_LINKS.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      pendingNavLinkRef.current = link.id;
+                      onCloseMenu();
+                    }}
+                    className={`group flex min-h-[60px] items-center justify-between gap-4 rounded-2xl border px-4 py-3.5 text-base font-semibold transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none sm:min-h-[68px] sm:px-6 sm:text-lg ${
+                      activeNavId === link.id
+                        ? isDark
+                          ? 'border-violet-400/35 bg-gradient-to-l from-violet-500/20 via-violet-500/10 to-indigo-500/10 text-violet-100 shadow-[0_14px_30px_-22px_rgba(167,139,250,0.9)]'
+                          : 'border-violet-300/75 bg-gradient-to-l from-violet-100/90 via-white/80 to-violet-50/70 text-[#5928DF] shadow-[0_14px_30px_-22px_rgba(99,40,223,0.8)]'
+                        : isDark
+                        ? 'border-indigo-300/10 bg-white/[0.035] text-indigo-100/90 hover:border-violet-300/30 hover:bg-white/[0.075] hover:shadow-[0_12px_24px_-18px_rgba(139,92,246,0.45)] focus-visible:ring-offset-[#09081D]'
+                        : 'border-transparent bg-white/45 text-[#1B174A] hover:border-violet-200/80 hover:bg-white/85 hover:shadow-[0_12px_24px_-18px_rgba(89,72,167,0.45)] focus-visible:ring-offset-[#F6F4FF]'
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                  </a>
+                ))}
+              </nav>
+
+              <div className="flex flex-col gap-3 border-t border-violet-300/25 pt-5">
+                <button
+                  type="button"
+                  onClick={() => {
                     onCloseMenu();
+                    onOpenDemo();
                   }}
-                  className={`group flex min-h-[60px] items-center justify-between gap-4 rounded-2xl border px-4 py-3.5 text-base font-semibold transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none sm:min-h-[68px] sm:px-6 sm:text-lg ${
-                    activeNavId === link.id
-                      ? isDark
-                        ? 'border-violet-400/35 bg-gradient-to-l from-violet-500/20 via-violet-500/10 to-indigo-500/10 text-violet-100 shadow-[0_14px_30px_-22px_rgba(167,139,250,0.9)]'
-                        : 'border-violet-300/75 bg-gradient-to-l from-violet-100/90 via-white/80 to-violet-50/70 text-[#5928DF] shadow-[0_14px_30px_-22px_rgba(99,40,223,0.8)]'
-                      : isDark
-                      ? 'border-indigo-300/10 bg-white/[0.035] text-indigo-100/90 hover:border-violet-300/30 hover:bg-white/[0.075] hover:shadow-[0_12px_24px_-18px_rgba(139,92,246,0.45)] focus-visible:ring-offset-[#09081D]'
-                      : 'border-transparent bg-white/45 text-[#1B174A] hover:border-violet-200/80 hover:bg-white/85 hover:shadow-[0_12px_24px_-18px_rgba(89,72,167,0.45)] focus-visible:ring-offset-[#F6F4FF]'
-                  }`}
+                  className="flex h-[60px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white shadow-[0_12px_28px_-12px_rgba(72,40,178,0.75)] transition-shadow hover:shadow-[0_16px_30px_-10px_rgba(72,40,178,0.8)] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 motion-reduce:transition-none"
+                  style={{
+                    background: isDark
+                      ? 'linear-gradient(90deg, #432BB5 0%, #724DF0 100%)'
+                      : 'linear-gradient(90deg, #211975 0%, #4C2AB8 100%)',
+                  }}
                 >
-                  <span>{link.label}</span>
-                </a>
-              ))}
-            </nav>
-
-            <div className="flex flex-col gap-3 border-t border-violet-300/25 pt-5">
-              <button
-                type="button"
-                onClick={() => {
-                  onCloseMenu();
-                  onOpenDemo();
-                }}
-                className="flex h-[60px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white shadow-[0_12px_28px_-12px_rgba(72,40,178,0.75)] transition-shadow hover:shadow-[0_16px_30px_-10px_rgba(72,40,178,0.8)] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 motion-reduce:transition-none"
-                style={{
-                  background: isDark
-                    ? 'linear-gradient(90deg, #432BB5 0%, #724DF0 100%)'
-                    : 'linear-gradient(90deg, #211975 0%, #4C2AB8 100%)',
-                }}
-              >
-                <svg width="17" height="14" viewBox="0 0 17 14" fill="none" aria-hidden="true">
-                  <path d="M1.5 7H15.5M15.5 7L10 1.5M15.5 7L10 12.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span>درخواست دمو رایگان</span>
-              </button>
-              <ThemePreferencePicker
-                preference={themePreference}
-                isDark={isDark}
-                onSelect={onSelectThemePreference}
-              />
+                  <svg width="17" height="14" viewBox="0 0 17 14" fill="none" aria-hidden="true">
+                    <path d="M1.5 7H15.5M15.5 7L10 1.5M15.5 7L10 12.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>درخواست دمو رایگان</span>
+                </button>
+                <ThemePreferencePicker
+                  preference={themePreference}
+                  isDark={isDark}
+                  onSelect={onSelectThemePreference}
+                />
+              </div>
             </div>
           </div>
         </div>,
