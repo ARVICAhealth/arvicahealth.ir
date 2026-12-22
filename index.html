@@ -3,6 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Apply the initial preference before styles or the app load to avoid a light flash.
+      (() => {
+        const params = new URLSearchParams(location.search);
+        const valid = value => ['light', 'dark', 'system'].includes(value);
+        let saved = null;
+        try { saved = localStorage.getItem('arvica-theme-preference'); } catch {}
+        const requested = params.get('theme');
+        const preference = valid(requested) ? requested
+          : params.get('static') !== '1' && valid(saved) ? saved : 'light';
+        const dark = preference === 'dark' ||
+          (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        document.documentElement.style.backgroundColor = dark ? '#090818' : '#F4F2FE';
+      })();
+    </script>
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/arvica-mark-48.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/arvica-mark-180.png" />
     <title>سلامت هوشمند آرویکا — زیرساخت دیجیتال برای آینده آزمایشگاه</title>
