@@ -3,7 +3,7 @@
 
 .about-lab {
   --about-ink: #19173b;
-  --about-muted: #5c5a78;
+  --about-muted: #4a4766;
   --about-violet: #6740cf;
   --about-violet-strong: #4b2bb8;
   --about-mint: #2f9b85;
@@ -20,7 +20,7 @@
 
 .about-lab--dark {
   --about-ink: #f2f0ff;
-  --about-muted: #b9b6d3;
+  --about-muted: #cfcbe8;
   --about-violet: #b9a2ff;
   --about-violet-strong: #cbb9ff;
   --about-mint: #7fd8c5;
@@ -232,7 +232,7 @@
   background: var(--about-glass);
   backdrop-filter: blur(10px);
   color: var(--about-ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -411,7 +411,7 @@
   border-radius: 999px;
   background: var(--about-glass);
   color: var(--about-ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -503,7 +503,7 @@
   max-width: 290px;
   margin: 8px auto 0;
   color: var(--about-muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.95;
 }
 
@@ -764,7 +764,7 @@
   .about-lab__actions { flex-direction: column; align-items: stretch; }
   .about-lab__actions .about-lab__button { width: 100%; }
   .about-lab__actions .about-lab__link { justify-content: center; }
-  .about-lab__facts li { font-size: 12px; }
+  .about-lab__facts li { font-size: 13px; }
 }
 
 /* ---------- motion preferences ---------- */

@@ -87,6 +87,9 @@ function FooterDecoration() {
   );
 }
 
+// The newsletter form stays hidden until a verified sending address exists.
+const NEWSLETTER_LIVE = false;
+
 function FooterLinks({ links }: { links: { label: string; href?: string }[] }) {
   return (
     <ul>
@@ -176,6 +179,8 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
         <div className="site-footer__grid">
           <div className="site-footer__newsletter">
             <h2>آینده آزمایشگاه را با هم بسازیم</h2>
+            {NEWSLETTER_LIVE ? (
+              <>
             <p>بخش خبرنامه هنوز فعال نیست؛ این فرم در نسخه فعلی فقط یک پیش‌نمایش است.</p>
             <form aria-label="پیش‌نمایش خبرنامه آرویکا" onSubmit={handleNewsletterSubmit}>
               <div className="site-footer__email">
@@ -183,6 +188,23 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
                 <button type="submit" aria-label="بررسی پیش‌نمایش خبرنامه"><Send size={22} aria-hidden="true" /></button>
               </div>
             </form>
+              </>
+            ) : (
+              <>
+                <p>برای گفت‌وگو درباره نیاز مجموعه‌تان، از صفحه تماس با ما در ارتباط باشید.</p>
+                <a
+                  className="site-footer__cta"
+                  href="/contact/"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onNavigatePage('contact');
+                  }}
+                >
+                  تماس با ما
+                  <ChevronLeft aria-hidden="true" />
+                </a>
+              </>
+            )}
           </div>
           {groups.map(({ title, icon: Icon, links }) => (
             <nav className={`site-footer__group${compactGroups ? ' is-compact' : ''}`} aria-label={title} key={title}>
