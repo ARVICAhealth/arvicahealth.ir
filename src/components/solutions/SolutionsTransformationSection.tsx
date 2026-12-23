@@ -102,11 +102,10 @@ export const SolutionsTransformationSection: React.FC<
       id="solutions"
       aria-label="مسیرهای قابل بررسی برای تحول دیجیتال آزمایشگاه و مراکز درمانی"
       className="relative w-full overflow-hidden"
-      style={
-        layout === 'desktop'
-          ? { height: `${Math.round(artboardHeight * scale)}px` }
-          : undefined
-      }
+      style={{
+        '--solution-layout-scale': layout === 'desktop' ? scale : 1,
+        ...(layout === 'desktop' ? { height: `${Math.round(artboardHeight * scale)}px` } : {}),
+      } as React.CSSProperties}
     >
       {layout === 'desktop' ? (
         /* DESKTOP: Exact 1672x861 Proportional Artboard */

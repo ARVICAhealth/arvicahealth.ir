@@ -73,3 +73,15 @@ test('requires a valid phone only when phone contact is selected', () => {
   values.phone = '09123456789';
   assert.deepEqual(validateDemoRequest(values), {});
 });
+
+
+test('accepts locally typed Persian and Arabic phone numerals', () => {
+  const values = validRequest();
+  values.preferredContact = 'phone';
+  for (const phone of ['۰۹۱۲۳۴۵۶۷۸۹', '٠٩١٢٣٤٥٦٧٨٩', '+۹۸ ۹۱۲ ۳۴۵ ۶۷۸۹']) {
+    values.phone = phone;
+    assert.equal(validateDemoRequest(values).phone, undefined);
+  }
+  values.phone = '۰۹۱۲';
+  assert.ok(validateDemoRequest(values).phone);
+});

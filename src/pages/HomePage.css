@@ -1,0 +1,17 @@
+/* Desktop artboard coordinates scale together. Make the hit targets scale
+   inverse to that layout only as needed to retain 44 CSS-pixel tap targets. */
+.home-hero--desktop .character-team__actions button {
+  min-height: max(44px, calc(44px / var(--hero-artboard-scale, 1)));
+}
+
+.home-hero--desktop .home-hero-scroll {
+  min-width: max(44px, calc(44px / var(--hero-artboard-scale, 1)));
+}
+
+/* A portrait tablet can be much taller than its naturally stacked hero.
+   Keep the header at the top while centering the full, uncropped composition
+   in the remaining viewport instead of leaving a large empty trailing area. */
+@media (min-height: 1100px) and (max-width: 1279px) {
+  .home-hero-mobile-flow { min-height: 100svh; }
+  .home-hero-mobile-content { flex: 1; justify-content: center; }
+}

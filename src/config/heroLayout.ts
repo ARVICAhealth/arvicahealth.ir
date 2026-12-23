@@ -67,8 +67,10 @@ export function computeArtboardScale(
   }
   const scaleX = viewportWidth / REFERENCE_WIDTH;
   const scaleY = viewportHeight / REFERENCE_HEIGHT;
+  // In a short landscape/windowed desktop, allow normal vertical scrolling
+  // instead of shrinking every label and control to the available height.
   return {
-    scale: Math.min(scaleX, scaleY),
+    scale: Math.max(Math.min(scaleX, scaleY), Math.min(scaleX, 0.8)),
     mode: 'desktop',
   };
 }

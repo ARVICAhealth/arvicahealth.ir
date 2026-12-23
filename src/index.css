@@ -53,7 +53,8 @@ body {
 }
 
 /* Give every landing-page section a consistent, responsive breathing space. */
-#top > section + section {
+#top > section + section,
+#top > main > section + section {
   margin-block-start: clamp(3rem, 5vw, 5rem);
 }
 
@@ -250,7 +251,9 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Setting a tiny duration alone creates transitions on elements with
+       the default transition-property: all, delaying responsive reflow. */
+    transition: none !important;
   }
 
   .hero-underline-draw {
@@ -297,4 +300,112 @@ h1, h2, h3 { text-wrap: balance; }
 @keyframes home-hero-drift {
   from { translate: 0 0; }
   to { translate: 0 14px; }
+}
+
+
+/* A keyboard-only escape from the repeated navigation. It does not change
+   the visual layout and focuses the route headline, not the toolbar. */
+.site-skip-link {
+  position: fixed;
+  inset-block-start: 10px;
+  inset-inline-start: 10px;
+  z-index: 90;
+  padding: .65rem 1rem;
+  border: 2px solid #fff;
+  border-radius: .6rem;
+  color: #fff;
+  background: #4226a7;
+  font-weight: 700;
+  opacity: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.site-skip-link:focus-visible {
+  opacity: 1;
+  clip-path: none;
+  pointer-events: auto;
+  outline: 3px solid #8a64e8;
+  outline-offset: 3px;
+}
+.dark .site-skip-link:focus-visible {
+  background: #4a2bb5;
+  outline-color: #dacbff;
+}
+#main-content h1[tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--hero-accent-purple);
+  outline-offset: 4px;
+  border-radius: .25rem;
+}
+
+/* Large native-CSS-pixel displays (e.g. a TV without OS scaling) shouldn't
+   show the site as a tiny desktop island. Bounded logical zoom retains the
+   approved layout and reading line lengths, keeps original image sources,
+   and lets sticky elements, pointer coordinates and scrolling remain native.
+   At ordinary desktops and high-DPI phones the original sizing is unchanged. */
+:root { --large-display-scale: 1; }
+@supports (zoom: 1.15) {
+  /* Keep the same property present at scale 1, so a resize out of TV
+     mode reflows every descendant rather than retaining prior zoom. */
+  #top > main:not(.home-route-content),
+  #top > .site-inner-header,
+  #top > footer,
+  #top > .energy-section-divider,
+  #top > main.home-route-content > section:not(.home-hero),
+  #top > main.home-route-content > .energy-section-divider,
+  #top .home-hero-navbar > header,
+  [role='dialog'][aria-labelledby='product-detail-title'] > div,
+  .site-footer__modal { zoom: var(--large-display-scale); }
+  @media (min-width: 2560px) and (min-height: 900px) {
+    :root { --large-display-scale: 1.15; }
+
+    /* The home hero already has its own responsive artboard transform.
+       Only the independent header needs a larger readable control size. */
+    #top .home-hero-navbar {
+      max-width: calc(1540px * var(--large-display-scale));
+      height: calc(72px * var(--large-display-scale)) !important;
+    }
+
+    /* Scale the content panels rather than their viewport-fixed backdrops.
+       Portal listboxes retain physical placement from getBoundingClientRect. */
+    [role='dialog'][aria-labelledby='product-detail-title'] > div,
+    .site-footer__modal {
+      max-height: calc((100dvh - 40px) / var(--large-display-scale));
+    }
+    /* The demo's fixed dropdowns portal into its section. Keep that
+       coordinate space unzoomed while scaling type and real hit areas. */
+    [role='dialog'][aria-labelledby='demo-modal-title'] {
+      max-width: calc(760px * var(--large-display-scale));
+      padding: calc(28px * var(--large-display-scale));
+    }
+    [role='dialog'][aria-labelledby='demo-modal-title'] h2 {
+      font-size: calc(24px * var(--large-display-scale));
+    }
+    [role='dialog'][aria-labelledby='demo-modal-title'] :is(p,label,input,textarea,button,[role='combobox']) {
+      font-size: calc(14px * var(--large-display-scale));
+    }
+    [role='dialog'][aria-labelledby='demo-modal-title'] :is(input:not([type='hidden']),[role='combobox'],button[type='submit']) {
+      min-height: calc(48px * var(--large-display-scale));
+    }
+    [role='dialog'][aria-labelledby='demo-modal-title'] button[aria-label] {
+      min-width: calc(44px * var(--large-display-scale));
+      min-height: calc(44px * var(--large-display-scale));
+    }
+    .themed-select__menu [role='option'] {
+      font-size: calc(14px * var(--large-display-scale));
+      min-height: calc(44px * var(--large-display-scale));
+      padding-block: calc(10px * var(--large-display-scale));
+    }
+  }
+  @media (min-width: 3200px) and (min-height: 1200px) {
+    :root { --large-display-scale: 1.3; }
+  }
+  @media (min-width: 3840px) and (min-height: 1400px) {
+    :root { --large-display-scale: 1.5; }
+  }
+  @media (min-width: 5120px) and (min-height: 1800px) {
+    :root { --large-display-scale: 1.75; }
+  }
+  @media (min-width: 7680px) and (min-height: 2160px) {
+    :root { --large-display-scale: 2; }
+  }
 }

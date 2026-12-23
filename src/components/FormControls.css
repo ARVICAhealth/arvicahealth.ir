@@ -1,0 +1,43 @@
+/* Shared contact and demo field treatment: enough contrast to find a field
+   against its glass panel, including placeholders and keyboard focus. */
+.form-control-scope {
+  --form-edge: #8a82ae;
+  --form-placeholder: #5d5878;
+  --form-focus: #6a3bc9;
+  --form-error: #b72b4e;
+}
+.form-control-scope[data-form-theme='dark'] {
+  --form-edge: #8278a6;
+  --form-placeholder: #bfb6d6;
+  --form-focus: #c6b0ff;
+  --form-error: #ffadb9;
+}
+.form-control-scope :is(input:not([type='hidden']), textarea) {
+  min-width: 0;
+  border-color: var(--form-edge);
+}
+.form-control-scope :is(input:not([type='hidden']), textarea)::placeholder {
+  color: var(--form-placeholder);
+  opacity: 1;
+}
+.form-control-scope :is(input:not([type='hidden']), textarea):focus-visible {
+  outline: 2px solid var(--form-focus);
+  outline-offset: 2px;
+}
+.form-control-scope :is(input:not([type='hidden']), textarea)[aria-invalid='true'] {
+  border-color: var(--form-error);
+}
+.form-control-scope :is(input:not([type='hidden']), textarea)[aria-invalid='true']:focus-visible {
+  outline-color: var(--form-error);
+}
+.form-control-scope .form-required-mark {
+  color: var(--form-focus);
+}
+.form-control-scope .form-field-error {
+  color: var(--form-error);
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .form-control-scope :is(input:not([type='hidden']), textarea) {
+    font-size: 1rem;
+  }
+}

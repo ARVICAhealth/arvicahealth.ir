@@ -16,7 +16,9 @@ export function useArtworkCarousel(count: number) {
   useLayoutEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
-    const sync = () => setSceneScale(computeAgentArtworkScale(frame.getBoundingClientRect().width));
+    // Layout pixels, not visual pixels: ancestor zoom/scale on large displays
+    // already enlarges the frame and its contents together.
+    const sync = () => setSceneScale(computeAgentArtworkScale(frame.clientWidth));
     sync();
     if (typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver(sync);

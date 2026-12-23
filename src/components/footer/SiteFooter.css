@@ -237,3 +237,22 @@
   .site-footer__dna { top: -1%; opacity: .37; }
   .site-footer__flask { bottom: 18%; }
 }
+
+/* Keep standalone actions easy to hit without inflating the footer's desktop layout. */
+@media (pointer: coarse) {
+  .site-footer__cta,
+  .site-footer__group.is-compact summary h2 {
+    min-height: 44px;
+  }
+
+  .site-footer__social a {
+    min-width: 44px;
+  }
+
+  .site-footer__group li > a,
+  .site-footer__policies a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+}

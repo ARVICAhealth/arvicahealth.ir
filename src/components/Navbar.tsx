@@ -187,6 +187,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const hamburgerButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const pendingDemoRef = useRef(false);
   const pendingNavLinkRef = useRef<string | null>(null);
   const desktopNavRef = useRef<HTMLElement>(null);
   const mobileNavRef = useRef<HTMLElement>(null);
@@ -287,6 +288,14 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.cancelAnimationFrame(frame);
   }, [isMenuOpen, onSelectNavLink]);
 
+  // Release the menu's scroll lock and restore focus before opening the next dialog.
+  useEffect(() => {
+    if (isMenuOpen || !pendingDemoRef.current) return;
+    pendingDemoRef.current = false;
+    const frame = window.requestAnimationFrame(onOpenDemo);
+    return () => window.cancelAnimationFrame(frame);
+  }, [isMenuOpen, onOpenDemo]);
+
   useEffect(() => {
     if (!isMenuOpen) return;
     const syncOriginAfterResize = () => syncMenuRevealOrigin(hamburgerButtonRef.current, menuRef.current);
@@ -357,10 +366,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 data-highlight-current={isActive}
                 onClick={(e) => {
+                  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   e.preventDefault();
                   onSelectNavLink(link.id);
                 }}
-                className={`relative whitespace-nowrap shrink-0 text-[15.5px] font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded-md px-1 py-1 ${
+                className={`relative inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap shrink-0 text-[15.5px] font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded-md px-1 py-1 ${
                   isDark
                     ? isActive
                       ? 'text-violet-300'
@@ -430,7 +440,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-expanded={isMenuOpen}
             aria-label={isMenuOpen ? 'بستن منو' : 'باز کردن منو'}
             aria-controls="mobile-navigation-overlay"
-            className={`flex h-[40px] w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 min-[1280px]:hidden ${
+            className={`flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 min-[1280px]:hidden ${
               isDark
                 ? 'text-indigo-100 hover:bg-white/10'
                 : 'text-[#181447] hover:bg-indigo-100/60'
@@ -465,14 +475,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onCloseMenu}
             aria-label="بستن منوی ناوبری"
-            className={`mobile-navigation-close absolute z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 ${
+            className={`mobile-navigation-close absolute z-20 flex size-11 shrink-0 items-center justify-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 ${
               isDark
                 ? 'text-indigo-100 hover:bg-white/10 focus-visible:ring-offset-[#09081D]'
                 : 'text-[#24175B] hover:bg-white/70 focus-visible:ring-offset-[#F6F4FF]'
             }`}
             style={{
-              left: 'calc(var(--menu-origin-x, 100%) - 20px)',
-              top: 'calc(var(--menu-origin-y, 44px) - 20px)',
+              left: 'calc(var(--menu-origin-x, 100%) - 22px)',
+              top: 'calc(var(--menu-origin-y, 44px) - 22px)',
             }}
           >
             <X aria-hidden="true" className="h-5 w-5" />
@@ -486,6 +496,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     href="/"
                     aria-label="ARVICA Health, home"
                     onClick={(event) => {
+                      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                       event.preventDefault();
                       pendingNavLinkRef.current = 'home';
                       onCloseMenu();
@@ -514,6 +525,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     aria-current={activeNavId === link.id ? 'page' : undefined}
                     data-highlight-current={mobileActiveId === link.id}
                     onClick={(event) => {
+                      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                       event.preventDefault();
                       pendingNavLinkRef.current = link.id;
                       setMobileSelection(link.id);
@@ -539,8 +551,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   data-signature-button="primary"
                   onClick={() => {
+                    pendingDemoRef.current = true;
                     onCloseMenu();
-                    onOpenDemo();
                   }}
                   className="flex h-[60px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white shadow-[0_12px_28px_-12px_rgba(72,40,178,0.75)] transition-shadow hover:shadow-[0_16px_30px_-10px_rgba(72,40,178,0.8)] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 motion-reduce:transition-none"
                   style={{

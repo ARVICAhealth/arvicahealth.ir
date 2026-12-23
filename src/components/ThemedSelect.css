@@ -1,0 +1,54 @@
+/* Select-only comboboxes retain their visual glass styling without sacrificing
+   contrast, control size or long translated option text. */
+.themed-select__trigger {
+  --select-edge: #8a82ae;
+  --select-focus: #6a3bc9;
+  --select-placeholder: #5d5878;
+  --select-error: #b72b4e;
+  min-width: 0;
+  height: auto;
+  padding-block: 7px;
+  border-color: var(--select-edge);
+  color: #110d3c;
+  background: linear-gradient(to left, #fff, #f5f2ff);
+}
+.themed-select__trigger[data-select-theme='dark'] {
+  --select-edge: #8278a6;
+  --select-focus: #c6b0ff;
+  --select-placeholder: #bfb6d6;
+  --select-error: #ffadb9;
+  color: #fff;
+  background: linear-gradient(to left, #211c4b, #171438);
+}
+.themed-select__trigger[aria-expanded='true'] {
+  border-color: var(--select-focus);
+}
+.themed-select__trigger[aria-invalid='true'] {
+  border-color: var(--select-error);
+}
+.themed-select__trigger:focus-visible {
+  outline: 2px solid var(--select-focus);
+  outline-offset: 2px;
+}
+.themed-select__trigger[aria-invalid='true']:focus-visible {
+  outline-color: var(--select-error);
+}
+.themed-select__value,
+.themed-select__option-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.themed-select__placeholder { color: var(--select-placeholder); }
+.themed-select__menu {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+@media (max-width: 640px), (pointer: coarse) {
+  /* 16px prevents the iOS form zoom jump while remaining legible on small screens. */
+  .themed-select__trigger { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .themed-select__menu { transition: none; }
+}
+html:has(#top.is-static) .themed-select__menu { transition: none; }

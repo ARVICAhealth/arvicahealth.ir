@@ -8,9 +8,10 @@ _Rewrite this file (don't append) whenever the project's state changes. Last upd
 - **Deployment:** not deployed. No hosting or DNS work has happened from this repo.
 - **Forms:** demo request and contact forms are local previews; nothing is sent or stored. Business email destination is still pending from the founder.
 - **Data:** all dashboards, chats and KPIs in the UI are synthetic.
-- **Checks:** `npm run check` (lint + 46 unit tests + build) passes as of 2026-12-23.
+- **Checks:** `npm run check` (lint + 52 unit tests + build) passes as of 2026-12-23.
 
 ## Recent changes
+- 2026-12-23 — Site-wide responsive and interaction audit, with page-level repairs, contrast and focus fixes, original artwork preserved, and bounded large-display sizing. See [responsive audit](RESPONSIVE-QA.md).
 - 2026-12-23 — Owner-approved signature typography and controls: one cursor-responsive hero accent per page, RTL gradient underlines, readable whole-phrase entrances, consistent Vazirmatn hierarchy, shared CTA/secondary/link and icon motion, sliding navigation and product selection highlights. Mouse effects do not run on touch or reduced-motion/static previews.
 - 2026-12-23 — Owner-approved site-wide motion and UX refinements: native scrolling and route history restoration, shorter reveals, offscreen decorative loop suspension, Product sticky section navigation, selected Solutions map paths and crossfades, About energy connection and progressive milestones, accessible contact validation. Form delivery remains unconnected.
 - 2026-12-23 — Owner-approved Living Aurora: one adaptive light/dark optical field across all routes, CSS-only ambient motion paused offscreen/when hidden, reduced-motion fallback, transparent comparison and Solutions backgrounds.

@@ -43,7 +43,7 @@ export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({ 
     >
       <div
         className="ecosystem-agent-artboard"
-        style={{ width: AGENT_ARTWORK_WIDTH, height: AGENT_ARTWORK_HEIGHT, transform: `scale(${sceneScale})` }}
+        style={{ width: AGENT_ARTWORK_WIDTH, height: AGENT_ARTWORK_HEIGHT, transform: `scale(${sceneScale})`, '--artwork-scale': Math.max(sceneScale, 0.01) } as React.CSSProperties}
       >
         <div
           className={`agent-workflow${theme === 'dark' ? ' agent-workflow--dark' : ''}${animate ? ' agent-workflow--animated' : ''}`}

@@ -5,7 +5,7 @@
 .prod-orbit {
   --po-ink: #19173b;
   --po-muted: #4a4766;
-  --po-violet: #6740cf;
+  --po-violet: #5932b8;
   --po-mint: #2f9b85;
   --po-glass: rgba(255, 255, 255, 0.58);
   --po-glass-strong: rgba(255, 255, 255, 0.86);
@@ -526,7 +526,7 @@
 
 /* Prevent the illustrated orbit from extending beyond the content gutter at
    medium laptop widths; the orb and its overlay retain their shared bounds. */
-@media (min-width: 1024px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1399px) {
   .prod-orbit__hero {
     gap: clamp(24px, 3.2vw, 42px);
     grid-template-columns: minmax(0, .78fr) minmax(0, 1fr);
@@ -583,7 +583,7 @@
 
 @media (max-width: 767px) {
   .prod-orbit > .prod-orbit__horizon { border-radius: 24px; }
-  .prod-orbit__night { height: 260px; object-position: 50% 100%; }
+  .prod-orbit__night { height: clamp(150px, 63vw, 260px); object-position: 50% 100%; }
   .prod-orbit__closing { justify-content: center; text-align: center; }
   .prod-orbit__closing .prod-orbit__actions { justify-content: center; }
 }

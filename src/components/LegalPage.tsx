@@ -200,7 +200,7 @@ export const LegalPage: React.FC<{ page: LegalPageId; theme: ThemeMode; onNaviga
         <nav aria-label="سایر سیاست‌ها" className={`mt-8 flex flex-wrap items-center gap-2 border-t pt-6 ${isDark ? 'border-indigo-200/10' : 'border-violet-100'}`}>
           <span className={`ml-1 text-sm font-semibold ${colors.muted}`}>صفحه‌های مرتبط</span>
           {POLICY_LINKS.filter((link) => link.id !== page).map((link) => (
-            <a key={link.id} href={link.href} onClick={(event) => { event.preventDefault(); onNavigatePage(link.id); }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${isDark ? 'border-violet-300/15 bg-white/[0.04] text-indigo-100 hover:bg-violet-300/10' : 'border-violet-100 bg-white/65 text-[#3f3477] hover:border-violet-300 hover:bg-white'}`}>
+            <a key={link.id} href={link.href} onClick={(event) => { if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); onNavigatePage(link.id); }} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${isDark ? 'border-violet-300/15 bg-white/[0.04] text-indigo-100 hover:bg-violet-300/10' : 'border-violet-100 bg-white/65 text-[#3f3477] hover:border-violet-300 hover:bg-white'}`}>
               {link.label}<ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
             </a>
           ))}

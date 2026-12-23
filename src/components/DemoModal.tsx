@@ -8,10 +8,11 @@ import {
   DEMO_ORGANIZATION_TYPES,
   DEMO_TOPIC_OPTIONS,
   validateDemoRequest,
-  type DemoRequestErrors,
   type DemoRequestField,
   type DemoRequestValues,
 } from '../config/demoRequest';
+import { getVisibleContactErrors, type ContactTouchedFields } from '../config/contactFieldValidation';
+import './FormControls.css';
 
 const PREFERRED_CONTACT_OPTIONS = [
   { value: 'email', label: 'ایمیل (پیش‌فرض)' },
@@ -37,17 +38,17 @@ interface FieldProps {
 }
 
 function Field({ id, label, isDark, required, optional, error, hint, children }: FieldProps) {
-  const descriptionId = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  const descriptionId = [hint ? `${id}-hint` : undefined, error ? `${id}-error` : undefined].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className="min-w-0">
       <div className="mb-1.5 flex items-center gap-2">
         <label id={`${id}-label`} htmlFor={id} className="text-sm font-semibold">
           {label}
-          {required && <span className="ms-1 text-violet-600" aria-hidden="true">*</span>}
+          {required && <span className="form-required-mark ms-1 text-violet-600" aria-hidden="true">*</span>}
         </label>
         {optional && (
-          <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+          <span className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
             اختیاری
           </span>
         )}
@@ -59,15 +60,14 @@ function Field({ id, label, isDark, required, optional, error, hint, children }:
           'aria-labelledby': `${id}-label`,
           })
         : children}
-      {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-xs leading-5 text-rose-500" role="alert">
-          {error}
+      {hint && (
+        <p id={`${id}-hint`} className={`mt-1.5 text-xs leading-5 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>{hint}</p>
+      )}
+      {error && (
+        <p id={`${id}-error`} className="form-field-error mt-1.5 flex items-start gap-1.5 text-xs font-semibold leading-5" role="alert">
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>{error}</span>
         </p>
-      ) : hint ? (
-        <p id={`${id}-hint`} className={`mt-1.5 text-xs leading-5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-          {hint}
-        </p>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -75,7 +75,9 @@ function Field({ id, label, isDark, required, optional, error, hint, children }:
 export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) => {
   const isDark = theme === 'dark';
   const [form, setForm] = useState<DemoRequestValues>(createEmptyDemoRequest);
-  const [errors, setErrors] = useState<DemoRequestErrors>({});
+  const [touched, setTouched] = useState<ContactTouchedFields>({});
+  const [submissionAttempted, setSubmissionAttempted] = useState(false);
+  const errors = getVisibleContactErrors(form, touched, submissionAttempted);
   const [unavailableNotice, setUnavailableNotice] = useState(false);
   const dialogRef = useRef<HTMLElement | null>(null);
   const [dialogPortalRoot, setDialogPortalRoot] = useState<HTMLElement | null>(null);
@@ -90,7 +92,8 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
 
   const closeDialog = useCallback(() => {
     setForm(createEmptyDemoRequest());
-    setErrors({});
+    setTouched({});
+    setSubmissionAttempted(false);
     setUnavailableNotice(false);
     onCloseRef.current();
   }, []);
@@ -105,11 +108,13 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const focusFrame = window.requestAnimationFrame(() => {
-      dialogRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
-    });
+    // The heading exists when the modal's effect runs. Focus immediately rather
+    // than waiting on a frame; a slow display or busy tab must not leave focus on
+    // the background contact form. Focusing the heading avoids the mobile keyboard.
+    dialogRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         closeRef.current();
@@ -118,7 +123,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
 
       if (event.key !== 'Tab' || !dialogRef.current) return;
       const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        'button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, a[href], [tabindex]:not([tabindex="-1"])'
       )).filter((element) => element.getClientRects().length > 0);
 
       if (focusable.length === 0) {
@@ -129,7 +134,8 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
 
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (event.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+      const initialHeading = dialogRef.current.querySelector('[data-autofocus]');
+      if (event.shiftKey && (document.activeElement === initialHeading || document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && (document.activeElement === last || !dialogRef.current.contains(document.activeElement))) {
@@ -140,10 +146,15 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
 
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.cancelAnimationFrame(focusFrame);
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      previouslyFocused?.focus();
+      if (previouslyFocused?.isConnected && previouslyFocused.getClientRects().length && !previouslyFocused.closest('[inert]')) {
+        previouslyFocused.focus({ preventScroll: true });
+      } else {
+        // Opening from a mobile menu can remove its trigger. Return to the visible navbar control.
+        const headerControls = document.querySelectorAll<HTMLElement>('header [data-signature-button=primary], header button[aria-controls=mobile-navigation-overlay]');
+        Array.from(headerControls).find((node) => node.getClientRects().length)?.focus({ preventScroll: true });
+      }
     };
   }, [isOpen]);
 
@@ -165,33 +176,24 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
 
   const updateField = <K extends DemoRequestField>(field: K, value: DemoRequestValues[K]) => {
     setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => {
-      if (!current[field]) return current;
-      const next = { ...current };
-      delete next[field];
-      return next;
-    });
     if (field === 'preferredContact' && value === 'email') {
-      setErrors((current) => {
-        if (!current.phone) return current;
-        const next = { ...current };
-        delete next.phone;
-        return next;
-      });
+      setTouched((current) => ({ ...current, phone: undefined }));
     }
     setUnavailableNotice(false);
   };
 
+  const markTouched = (field: DemoRequestField) => setTouched((current) => current[field] ? current : { ...current, [field]: true });
+
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors = validateDemoRequest(form);
-    setErrors(nextErrors);
+    setSubmissionAttempted(true);
     setUnavailableNotice(false);
 
-    const firstInvalidField = Object.keys(nextErrors)[0] as DemoRequestField | undefined;
-    if (firstInvalidField) {
+    if (Object.keys(nextErrors).length) {
+      const formElement = event.currentTarget;
       window.requestAnimationFrame(() => {
-        document.getElementById(`demo-${firstInvalidField}`)?.focus();
+        formElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       });
       return;
     }
@@ -203,7 +205,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
   return createPortal(
     <div
       dir="rtl"
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/65 p-2 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-[100] flex items-center justify-center overscroll-contain bg-slate-950/65 p-2 backdrop-blur-sm sm:p-5"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) closeDialog();
       }}
@@ -215,7 +217,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
         aria-labelledby="demo-modal-title"
         aria-describedby="demo-modal-description"
         tabIndex={-1}
-        className={`w-full max-w-[760px] overflow-y-auto rounded-3xl border p-4 shadow-2xl sm:p-7 ${
+        className={`w-full max-w-[760px] overflow-y-auto overscroll-contain rounded-3xl border p-4 shadow-2xl sm:p-7 ${
           isDark
             ? 'max-h-[calc(100dvh-1rem)] border-violet-300/20 bg-[#151238] text-white shadow-black/40 sm:max-h-[calc(100dvh-2.5rem)]'
             : 'max-h-[calc(100dvh-1rem)] border-indigo-100 bg-[#FCFBFF] text-[#110D3C] shadow-indigo-950/20 sm:max-h-[calc(100dvh-2.5rem)]'
@@ -224,7 +226,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
       >
         <div className="mb-5 flex items-start justify-between gap-4 sm:mb-6">
           <div className="min-w-0">
-            <h2 id="demo-modal-title" className="text-lg font-bold sm:text-2xl">
+            <h2 id="demo-modal-title" data-autofocus tabIndex={-1} className="text-lg font-bold sm:text-2xl">
               درخواست دمو آرویکا
             </h2>
             <p id="demo-modal-description" className={`mt-1.5 text-sm leading-6 ${isDark ? 'text-indigo-100/75' : 'text-slate-600'}`}>
@@ -235,7 +237,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
             type="button"
             onClick={closeDialog}
             aria-label="بستن فرم درخواست دمو"
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-violet-500 ${
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-violet-500 ${
               isDark ? 'text-indigo-100 hover:bg-white/10' : 'text-slate-600 hover:bg-indigo-100/70'
             }`}
           >
@@ -252,12 +254,17 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
           <p>این فرم فعلاً پیش‌نمایش محلی است؛ اطلاعات واردشده نه ارسال می‌شود و نه ذخیره.</p>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="form-control-scope space-y-4" data-form-theme={theme}
+          onBlur={(event) => {
+            const target = event.target;
+            if (!(target instanceof HTMLElement) || !target.id.startsWith('demo-') || target.getAttribute('aria-expanded') === 'true') return;
+            const field = target.id.slice('demo-'.length) as DemoRequestField;
+            if (Object.hasOwn(form, field)) markTouched(field);
+          }}>
           <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
             <Field id="demo-fullName" label="نام و نام خانوادگی" isDark={isDark} required error={errors.fullName}>
               <input
                 id="demo-fullName"
-                data-autofocus
                 type="text"
                 name="name"
                 autoComplete="name"
@@ -338,7 +345,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                   placeholder="انتخاب موضوع"
                   isDark={isDark}
                   portalRoot={dialogPortalRoot}
-                  onChange={(value) => updateField('topic', value)}
+                  onChange={(value) => { updateField('topic', value); markTouched('topic'); }}
                 />
               </Field>
             </div>
@@ -371,7 +378,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
               isDark ? 'text-white hover:bg-white/[0.04] group-open:bg-white/[0.04]' : 'text-slate-900 hover:bg-indigo-50/60 group-open:bg-indigo-50/60'
             }`}>
               <span>
-                اطلاعات تکمیلی <span className={`ms-1 text-xs font-normal ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>(اختیاری)</span>
+                اطلاعات تکمیلی <span className={`ms-1 text-xs font-normal ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>(اختیاری)</span>
               </span>
               <span aria-hidden="true" className="shrink-0 text-violet-600 transition-transform group-open:rotate-180">
                 <ChevronDown className="h-4 w-4" />
@@ -389,7 +396,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                   placeholder="انتخاب کنید"
                   isDark={isDark}
                   portalRoot={dialogPortalRoot}
-                  onChange={(value) => updateField('organizationType', value)}
+                  onChange={(value) => { updateField('organizationType', value); markTouched('organizationType'); }}
                 />
               </Field>
 
@@ -423,7 +430,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
             </div>
           </details>
 
-          <p className={`flex items-start gap-2 text-xs leading-5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+          <p className={`flex items-start gap-2 text-xs leading-5 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             فقط اطلاعات کاری لازم برای هماهنگی دمو را وارد کنید. از ثبت اطلاعات بیماران، پرونده پزشکی یا شناسه‌های حساس خودداری کنید.
           </p>

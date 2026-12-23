@@ -132,7 +132,7 @@ export const DashboardIllustrationScene: React.FC<DashboardIllustrationSceneProp
     <div ref={frameRef} data-testid="lab-platform-scene" className="relative h-full w-full overflow-visible select-none">
       <div
         className="ecosystem-agent-artboard"
-        style={{ width: AGENT_ARTWORK_WIDTH, height: AGENT_ARTWORK_HEIGHT, transform: `scale(${sceneScale})` }}
+        style={{ width: AGENT_ARTWORK_WIDTH, height: AGENT_ARTWORK_HEIGHT, transform: `scale(${sceneScale})`, '--artwork-scale': Math.max(sceneScale, 0.01) } as React.CSSProperties}
       >
         <div
           className={`lab-carousel${theme === 'dark' ? ' lab-carousel--dark' : ''}${animate ? ' lab-carousel--animated' : ''}`}

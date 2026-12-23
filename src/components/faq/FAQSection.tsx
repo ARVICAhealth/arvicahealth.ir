@@ -111,14 +111,15 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
       aria-label="پرسش‌های متداول درباره زیرساخت دیجیتال آرویکا"
       data-active-faq={activeFaqId ?? 'none'}
       className="relative w-full overflow-hidden"
-      style={
-        layout === 'desktop'
+      style={{
+        '--faq-layout-scale': layout === 'desktop' ? scale : 1,
+        ...(layout === 'desktop'
           ? {
               height: `${Math.round(desktopArtboardHeight * scale)}px`,
               transition: effectiveStatic ? undefined : 'height 300ms ease-out',
             }
-          : undefined
-      }
+          : {}),
+      } as React.CSSProperties}
     >
       {layout === 'desktop' ? (
         /* DESKTOP: Exact 1774x440 Proportional Artboard (expands cleanly when Q1/Q3/Q4 open) */
