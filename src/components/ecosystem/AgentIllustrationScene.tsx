@@ -1,44 +1,41 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import {
-  CHAT_DEMO_CONVERSATIONS,
-  AGENT_ARTWORK_WIDTH,
-  AGENT_ARTWORK_HEIGHT,
-  computeAgentArtworkScale,
-  ECOSYSTEM_ANIMATION_CONFIG,
-  type ChatDemoMessage,
-} from '../../config/ecosystemConfig';
+import React, { useId, useLayoutEffect, useRef, useState } from 'react';
+import { MessageCircle, ShieldCheck, SlidersHorizontal, Zap } from 'lucide-react';
+import { AGENT_ARTWORK_WIDTH, AGENT_ARTWORK_HEIGHT, computeAgentArtworkScale } from '../../config/ecosystemConfig';
+import { AGENT_WORKFLOW_ROLES, cycleAgentRoleIndex, resolveAgentSwipe, type AgentWorkflowRole } from '../../config/agentWorkflowConfig';
 import type { ThemeMode } from '../../config/heroConfig';
-import { AgentChatPanel } from './AgentChatPanel';
-import assetCircularPlatform from '../../assets/hero/circular-platform.webp';
-import assetMascotGreen560 from '../../assets/hero/mascot-green-560.webp';
-import assetMascotPurple560 from '../../assets/hero/mascot-purple-560.webp';
+import blue from '../../assets/hero/assistant-workflow/blue-450.webp';
+import green from '../../assets/hero/assistant-workflow/green-450.webp';
+import purple from '../../assets/hero/assistant-workflow/purple-450.webp';
+import red from '../../assets/hero/assistant-workflow/red-450.webp';
+import './AgentWorkflowCarousel.css';
+
+const ARTWORK: Record<AgentWorkflowRole, string> = { blue, green, purple, red };
+const TASK_STYLES = [
+  { id: 'guide', icon: MessageCircle },
+  { id: 'routine', icon: Zap },
+  { id: 'review', icon: ShieldCheck },
+] as const;
+const PERSIAN_NUMBERS = ['۱', '۲', '۳', '۴'];
 
 interface AgentIllustrationSceneProps {
   theme: ThemeMode;
-  parallax: { nx: number; ny: number };
   isStatic: boolean;
   isInView: boolean;
   isPaused: boolean;
 }
 
-export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({
-  theme,
-  parallax,
-  isStatic,
-  isInView,
-  isPaused,
-}) => {
-  const isDark = theme === 'dark';
-  const [sceneInView, setSceneInView] = useState(false);
-  const animate = !isStatic && isInView && sceneInView && !isPaused;
-  const animateChat = !isStatic && isInView && sceneInView;
-  const [convIndex, setConvIndex] = useState(0);
-  const [demoPhase, setDemoPhase] = useState(isStatic ? 6 : 1);
-  const [conversationHistory, setConversationHistory] = useState<ChatDemoMessage[]>([]);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const historySequence = useRef(0);
+export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({ theme, isStatic, isInView, isPaused }) => {
+  const [selected, setSelected] = useState(0);
   const [sceneScale, setSceneScale] = useState(1);
-  // Scale one fixed composition to its actual container rather than to the viewport.
+  const frameRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const id = useId();
+  const role = AGENT_WORKFLOW_ROLES[selected];
+  const animate = !isStatic && isInView && !isPaused;
+  const panelId = `${id}-panel`;
+
+  // Keep the approved composition proportional to the actual card, not the viewport.
   useLayoutEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
@@ -53,61 +50,32 @@ export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({
     return () => window.removeEventListener('resize', sync);
   }, []);
 
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!frame || typeof IntersectionObserver === 'undefined') {
-      setSceneInView(true);
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      setSceneInView(entry.isIntersecting);
-    }, { threshold: 0 });
-    observer.observe(frame);
-    return () => observer.disconnect();
-  }, []);
+  const onTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    let next: number;
+    if (event.key === 'ArrowLeft') next = cycleAgentRoleIndex(selected, 1); // RTL order
+    else if (event.key === 'ArrowRight') next = cycleAgentRoleIndex(selected, -1);
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = AGENT_WORKFLOW_ROLES.length - 1;
+    else return;
+    event.preventDefault();
+    setSelected(next);
+    tabRefs.current[next]?.focus();
+  };
 
-  // Cycle realistic chat conversations & typing progression when active
-  useEffect(() => {
-    if (!animateChat) return;
+  const onTouchStart = (event: React.TouchEvent) => {
+    touchStart.current = event.touches.length === 1
+      ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+      : null;
+  };
 
-    let phase = demoPhase;
-    const timer = window.setInterval(() => {
-      if (phase >= 7) {
-        const completedConversation = CHAT_DEMO_CONVERSATIONS[convIndex];
-        const sequence = historySequence.current++;
-        setConversationHistory((history) => [
-          ...history,
-          ...completedConversation.messages.map((message) => ({
-            ...message,
-            id: `${message.id}-history-${sequence}`,
-          })),
-        ].slice(-4));
-        setConvIndex((current) => (current + 1) % CHAT_DEMO_CONVERSATIONS.length);
-        phase = 1;
-      } else {
-        phase += 1;
-      }
-      setDemoPhase(phase);
-    }, ECOSYSTEM_ANIMATION_CONFIG.chatCycleIntervalMs / 3);
-
-    return () => window.clearInterval(timer);
-  }, [animateChat, convIndex]);
-
-  const activeConversation = CHAT_DEMO_CONVERSATIONS[convIndex];
-  const visibleBubbles = isStatic ? 2 : demoPhase === 0 ? 0 : demoPhase < 6 ? 1 : 2;
-  const activeMessages = [
-    ...conversationHistory,
-    ...activeConversation.messages.slice(0, visibleBubbles),
-  ];
-  const visibleActions = isStatic ? activeConversation.actions.length : demoPhase >= 4 ? Math.min(demoPhase - 3, activeConversation.actions.length) : 0;
-  const showAgenticActions = activeConversation.requiresAgenticWorkflow && (isStatic || demoPhase >= 3);
-  const shift = (factorX: number, factorY: number) =>
-    animate
-      ? {
-          transform: `translate3d(${(parallax.nx * factorX).toFixed(2)}px, ${(parallax.ny * factorY).toFixed(2)}px, 0)`,
-          transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
-        }
-      : undefined;
+  const onTouchEnd = (event: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    const end = event.changedTouches[0];
+    if (!start || !end || event.touches.length) return;
+    const direction = resolveAgentSwipe(end.clientX - start.x, end.clientY - start.y);
+    if (direction) setSelected(index => cycleAgentRoleIndex(index, direction));
+  };
 
   return (
     <div
@@ -115,105 +83,75 @@ export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({
       data-testid="ai-agents-scene"
       className="relative h-full w-full overflow-visible select-none"
     >
-      <div className="ecosystem-agent-artboard" style={{ width: AGENT_ARTWORK_WIDTH, height: AGENT_ARTWORK_HEIGHT, transform: `scale(${sceneScale})` }}>
-        {/* Ambient Purple & Teal Floor Lighting */}
+      <div
+        className="ecosystem-agent-artboard"
+        style={{ width: AGENT_ARTWORK_WIDTH, height: AGENT_ARTWORK_HEIGHT, transform: `scale(${sceneScale})` }}
+      >
         <div
-          data-annotation-part="ai-agents-stage-light"
-          aria-hidden="true"
-          className="absolute left-[8%] bottom-[10px] h-[95px] w-[84%] rounded-full blur-[18px]"
-          style={{
-            background: isDark
-              ? 'radial-gradient(60% 60% at 30% 60%, rgba(16, 185, 129, 0.25), transparent), radial-gradient(60% 60% at 72% 60%, rgba(139, 92, 246, 0.4), transparent)'
-              : 'radial-gradient(60% 60% at 30% 60%, rgba(110, 231, 183, 0.28), transparent), radial-gradient(60% 60% at 72% 60%, rgba(167, 139, 250, 0.32), transparent)',
-          }}
-        />
-
-        {/* Circular Illuminated Platform */}
-        <div
-          data-annotation-part="ai-agents-stage"
-          className="absolute left-[4%] bottom-[12px] w-[92%] h-[70px]"
-          style={{ zIndex: 20, ...shift(4, 3) }}
+          className={`agent-workflow${theme === 'dark' ? ' agent-workflow--dark' : ''}${animate ? ' agent-workflow--animated' : ''}`}
+          data-role={role.id}
+          aria-label="نمونه دستیارهای وظیفه‌محور"
         >
-          <img
-            src={assetCircularPlatform}
-            alt=""
-            draggable={false}
-            className="h-full w-full object-contain object-bottom"
-            style={{
-              filter: isDark
-                ? 'brightness(0.78) contrast(1.12) drop-shadow(0 12px 26px rgba(109,40,217,0.58))'
-                : 'drop-shadow(0 10px 20px rgba(124,108,230,0.3))',
-            }}
-          />
-        </div>
-
-        {/* Decorative Translucent Botanical Leaves Behind Green Mascot */}
-        <div
-          data-annotation-part="ai-agents-leaves"
-          aria-hidden="true"
-          className="absolute left-[16px] bottom-[52px] h-[116px] w-[78px]"
-          style={{ zIndex: 14, ...shift(6, 4) }}
-        >
-          <svg
-            viewBox="0 0 152 214"
-            className={`h-full w-full overflow-visible ${animate ? 'anim-leaf' : ''}`}
-            style={{ transformOrigin: '92% 94%' }}
-          >
-            <defs>
-              <linearGradient id="eco-leaf-1" x1="15%" y1="0%" x2="90%" y2="100%">
-                <stop offset="0%" stopColor={isDark ? '#6EE7B7' : '#A6EFE0'} />
-                <stop offset="100%" stopColor={isDark ? '#059669' : '#2C9D8B'} />
-              </linearGradient>
-            </defs>
-            <path
-              d="M 140 202 C 118 145, 72 68, 72 8 C 115 24, 148 88, 146 168 C 145 186, 142 198, 140 202 Z"
-              fill="url(#eco-leaf-1)"
-              opacity="0.88"
-            />
-            <path
-              d="M 136 206 C 90 182, 22 140, 6 88 C 52 84, 108 118, 134 176 C 138 188, 138 198, 136 206 Z"
-              fill="url(#eco-leaf-1)"
-              opacity="0.82"
-            />
-          </svg>
-        </div>
-
-        <AgentChatPanel
-          isDark={isDark}
-          animate={animateChat}
-          activeMessages={activeMessages}
-          activeActions={activeConversation.actions}
-          showAgenticActions={showAgenticActions}
-          visibleActions={visibleActions}
-          showTyping={demoPhase === 2}
-          shiftStyle={shift(8, 5)}
-        />
-
-        {/* The two original mascots stand together on the foreground stage. */}
-        <div
-          data-annotation-part="ai-agents-team"
-          className="absolute bottom-[14px] left-1/2 z-[30] h-[185px] w-full max-w-[310px] -translate-x-1/2 pointer-events-none"
-        >
+          <div className="agent-workflow__header">
+            <strong>نمونه گردش‌کار</strong>
+            <span className="agent-workflow__sample" dir="rtl">{PERSIAN_NUMBERS[selected]} از ۴</span>
+          </div>
           <div
-            data-annotation-part="ai-agents-green-character"
-            className="absolute bottom-0 left-0 h-[175px] w-[140px]"
-            style={{ zIndex: 32, ...shift(8, 5) }}
+            id={panelId}
+            role="tabpanel"
+            aria-labelledby={`${id}-tab-${role.id}`}
+            className="agent-workflow__panel"
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+            onTouchCancel={() => { touchStart.current = null; }}
           >
-            <div aria-hidden="true" className="absolute left-[26%] top-[92%] h-[8px] w-[54%] rounded-full blur-[4px]" style={{ background: isDark ? 'rgba(4,4,20,0.75)' : 'rgba(18,86,68,0.34)' }} />
-            <div className={`relative h-full w-full ${animate ? 'anim-float' : ''}`} style={{ ['--float-dur' as string]: `${ECOSYSTEM_ANIMATION_CONFIG.mascotFloatDurationSec}s`, ['--float-amp' as string]: '-3px' } as React.CSSProperties}>
-              <img src={assetMascotGreen560} alt="نمونه تصویری پشتیبان گردش‌کار آزمایشگاه" draggable={false} className="h-full w-full object-contain" />
+            <div className="agent-workflow__state" key={role.id}>
+              <svg className="agent-workflow__connections" viewBox="0 0 400 420" aria-hidden="true" focusable="false">
+                <path d="M 136 179 C 160 179,149 89,173 89" stroke="#55bfa9" />
+                <path d="M 136 179 L173 179" stroke="#9e7bfa" />
+                <path d="M 136 179 C 160 179,149 269,173 269" stroke="#d3a35b" />
+              </svg>
+              <div className="agent-workflow__node">
+                <img src={ARTWORK[role.id]} alt="" loading="lazy" decoding="async" draggable={false} width={450} height={373} />
+                <span className="agent-workflow__node-label">{role.label}</span>
+              </div>
+              <div className="agent-workflow__cards">
+                {role.tasks.map((task, index) => {
+                  const { id: style, icon: Icon } = TASK_STYLES[index];
+                  return (
+                    <div className={`agent-workflow__task agent-workflow__task--${style}`} key={style}>
+                      <span className="agent-workflow__icon" aria-hidden="true"><Icon /></span>
+                      <span><strong>{task.title}</strong><small>{task.detail}</small></span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="agent-workflow__footer">
+              <SlidersHorizontal aria-hidden="true" />
+              متناسب با نقش و تنظیمات هر مجموعه
             </div>
           </div>
-
-          <div
-            data-annotation-part="ai-agents-purple-character"
-            className="absolute bottom-0 right-0 h-[175px] w-[140px]"
-            style={{ zIndex: 33, ...shift(9, 5) }}
-          >
-            <div aria-hidden="true" className="absolute left-[24%] top-[92%] h-[8px] w-[54%] rounded-full blur-[4px]" style={{ background: isDark ? 'rgba(4,4,20,0.75)' : 'rgba(68,38,142,0.34)' }} />
-            <div className={`relative h-full w-full ${animate ? 'anim-float' : ''}`} style={{ ['--float-dur' as string]: `${ECOSYSTEM_ANIMATION_CONFIG.mascotFloatDurationSec + 0.5}s`, ['--float-delay' as string]: '0.9s', ['--float-amp' as string]: '-3px' } as React.CSSProperties}>
-              <img src={assetMascotPurple560} alt="نمونه تصویری همراه گزارش‌گیری آزمایشگاه" draggable={false} className="h-full w-full object-contain" />
-            </div>
+          <div className="agent-workflow__tabs" role="tablist" aria-label="انتخاب دستیار" onKeyDown={onTabKeyDown}>
+            {AGENT_WORKFLOW_ROLES.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                id={`${id}-tab-${item.id}`}
+                aria-controls={panelId}
+                aria-selected={selected === index}
+                aria-label={item.label}
+                tabIndex={selected === index ? 0 : -1}
+                data-role={item.id}
+                className="agent-workflow__tab"
+                ref={el => { tabRefs.current[index] = el; }}
+                onClick={() => setSelected(index)}
+              >
+                <img src={ARTWORK[item.id]} alt="" loading="lazy" decoding="async" width={54} height={42} draggable={false} />
+                <span>{item.short}</span>
+              </button>
+            ))}
           </div>
         </div>
       </div>

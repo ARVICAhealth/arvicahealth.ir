@@ -30,6 +30,8 @@
   position: absolute;
   inset: 0 auto auto 0;
   transform-origin: top left;
+  /* Container scaling is layout, not motion; never transition it on resize. */
+  transition: none !important;
 }
 @media (min-width: 768px) {
   .ecosystem-card-layout {
