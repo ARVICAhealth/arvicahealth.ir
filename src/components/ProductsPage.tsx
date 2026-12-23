@@ -9,6 +9,7 @@ import type { ThemeMode } from '../config/heroConfig';
 import type { EcosystemProductId } from '../config/ecosystemConfig';
 import './ProductsPage.css';
 import { ProductsThinkingOrb } from './ProductsThinkingOrb';
+import { PurpleAssistantOrbit } from './PurpleAssistantOrbit';
 import { ProductOptionsComparison } from './ProductOptionsComparison';
 import { PlatformDetailPreview } from './PlatformDetailPreview';
 import heroArt800 from '../assets/products/lab-orbit/orbit-hero-800.webp';
@@ -119,6 +120,7 @@ function Pills({ items, label }: { items: string[]; label: string }) {
 
 export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onExploreProduct, onRequestDemo }) => {
   const rootRef = useRef<HTMLElement | null>(null);
+  const [crewReady, setCrewReady] = React.useState(false);
   useRevealOnScroll(rootRef, isStatic);
 
   return (
@@ -185,15 +187,20 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
       {/* 3 · Product 02 — agents with their own rings around the task platform */}
       <section className="prod-orbit__product prod-orbit__product--agents" aria-labelledby="agents-title">
         <figure className="prod-orbit__art prod-orbit__art--crew prod-reveal" data-prod-reveal>
-          <img
-            src={crewArt1300}
-            srcSet={`${crewArt800} 800w, ${crewArt1300} 1300w, ${crewArt1670} 1670w`}
-            sizes="(max-width: 1023px) 92vw, 58vw"
-            width={1670}
-            height={941}
-            alt="چهار دستیار سبز، آبی، بنفش و قرمز آرویکا با حلقه‌های نورانی دور سکوی شیشه‌ای و کارت‌های وظیفه؛ تأیید، بررسی، پیگیری و آزمایش"
-            loading="lazy"
-          />
+          <div className="crew-ring-composite">
+            {crewReady && <PurpleAssistantOrbit />}
+            <img
+              src={crewArt1300}
+              srcSet={`${crewArt800} 800w, ${crewArt1300} 1300w, ${crewArt1670} 1670w`}
+              sizes="(max-width: 1023px) 92vw, 58vw"
+              width={1670}
+              height={941}
+              alt="چهار دستیار سبز، آبی، بنفش و قرمز آرویکا با حلقه‌های نورانی دور سکوی شیشه‌ای و کارت‌های وظیفه؛ تأیید، بررسی، پیگیری و آزمایش"
+              onLoad={() => setCrewReady(true)}
+              onError={() => setCrewReady(false)}
+              loading="lazy"
+            />
+          </div>
           <figcaption>نمونه نمایشی؛ نقش‌ها و اقدام‌ها بر اساس طرح و امکانات فعال انتخاب می‌شوند.</figcaption>
         </figure>
 
