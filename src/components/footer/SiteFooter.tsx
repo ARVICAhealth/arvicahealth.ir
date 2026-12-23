@@ -270,13 +270,13 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
             className="site-footer__modal"
             dir="rtl"
           >
-            <button data-autofocus className="site-footer__modal-close" type="button" onClick={() => setNewsletterConfirmationOpen(false)} aria-label="بستن پیام">
+            <button data-autofocus className="site-footer__modal-close" data-signature-icon="true" type="button" onClick={() => setNewsletterConfirmationOpen(false)} aria-label="بستن پیام">
               <X aria-hidden="true" />
             </button>
             <CheckCircle2 className="site-footer__modal-icon" aria-hidden="true" />
             <h2 id="footer-newsletter-title">از همراهی شما سپاسگزاریم</h2>
             <p id="footer-newsletter-message">خبرنامه هنوز فعال نیست؛ ایمیل شما ارسال یا ذخیره نشد.</p>
-            <button className="site-footer__modal-confirm" type="button" onClick={() => setNewsletterConfirmationOpen(false)}>متوجه شدم</button>
+            <button className="site-footer__modal-confirm" data-signature-button="primary" type="button" onClick={() => setNewsletterConfirmationOpen(false)}>متوجه شدم</button>
           </section>
         </div>,
         document.body

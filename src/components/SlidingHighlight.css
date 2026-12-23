@@ -1,0 +1,21 @@
+/* One inert layer per control group. All positions are measured exactly once
+   per selection/resize, with no scroll syncing or animation frame callbacks. */
+.sliding-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 0;
+  visibility: hidden;
+  width: var(--highlight-width, 0px);
+  height: var(--highlight-height, 0px);
+  transform: translate3d(var(--highlight-x, 0px), var(--highlight-y, 0px), 0);
+  transition: transform 240ms cubic-bezier(.2,.8,.25,1), width 240ms cubic-bezier(.2,.8,.25,1), height 240ms cubic-bezier(.2,.8,.25,1), background-color 160ms ease;
+}
+[data-highlight-ready="true"] > .sliding-highlight { visibility: visible; }
+.sliding-highlight[data-highlight-motion="off"],
+.is-static .sliding-highlight,
+[data-static="true"] .sliding-highlight { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .sliding-highlight { transition: none !important; }
+}

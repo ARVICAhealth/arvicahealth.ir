@@ -152,9 +152,11 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
       <section className="sol-hero" aria-labelledby="solutions-title">
         <div className="sol-hero__copy sol-reveal" data-sol-reveal>
           <p className="sol-kicker"><span aria-hidden="true" />{SOLUTIONS_PAGE_HERO.kicker}</p>
-          <h1 id="solutions-title">
-            {SOLUTIONS_PAGE_HERO.title}
-            <span>{SOLUTIONS_PAGE_HERO.titleAccent}</span>
+          <h1 id="solutions-title" className="signature-heading">
+            <span className="signature-heading-lead signature-phrase">{SOLUTIONS_PAGE_HERO.title}</span>
+            <span className="signature-accent-line signature-phrase">
+              <span className="signature-underline"><span className="signature-aurora" data-aurora-text>{SOLUTIONS_PAGE_HERO.titleAccent}</span></span>
+            </span>
           </h1>
           <p className="sol-lede">{SOLUTIONS_PAGE_HERO.lede}</p>
           <div className="sol-actions">

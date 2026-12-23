@@ -24,24 +24,17 @@ export const HeroContent: React.FC<HeroContentProps> = ({
     >
       {/* Main Persian Headline with a delayed brush underline */}
       <h1
-        className={`font-black tracking-tight ${compact ? 'text-center' : ''} ${
+        className={`signature-heading font-extrabold ${compact ? 'text-center' : ''} ${
           compact
-            ? 'text-[34px] sm:text-[44px] leading-[1.32]'
+            ? 'text-[clamp(28px,9vw,34px)] sm:text-[44px] leading-[1.32]'
             : 'text-[61px] leading-[1.24]'
         } ${isDark ? 'text-[#F3F4FF]' : 'text-[#110D3C]'}`}
       >
-        <span className="block whitespace-nowrap">آزمایشگاه فردا،</span>
-        <span className="block whitespace-nowrap">
+        <span className="signature-phrase block whitespace-nowrap">آزمایشگاه فردا،</span>
+        <span className="signature-phrase block whitespace-nowrap">
           با{' '}
-          <span className="relative inline-block pb-[3px]">
-            <span
-              className="bg-clip-text text-transparent"
-              style={{
-                backgroundImage: isDark
-                  ? 'linear-gradient(90deg, #A78BFA 0%, #C4B5FD 100%)'
-                  : 'linear-gradient(90deg, #6328DF 0%, #7C3AED 100%)',
-              }}
-            >
+          <span className="signature-hero-brush relative inline-block pb-[3px]">
+            <span className="signature-aurora" data-aurora-text>
               هوش مصنوعی
             </span>
             {/* Decorative Curved Brush Underline 1 */}
@@ -63,14 +56,14 @@ export const HeroContent: React.FC<HeroContentProps> = ({
             </svg>
           </span>
         </span>
-        <span className="block whitespace-nowrap">از امروز ساخته می‌شود</span>
+        <span className="signature-phrase block whitespace-nowrap">از امروز ساخته می‌شود</span>
       </h1>
 
       {/* Supporting Persian Paragraph */}
       <p
         className={`${compact ? 'text-center' : ''} ${
           compact ? 'mt-5 text-[15px] sm:text-[16.5px]' : 'mt-[26px] text-[18.5px]'
-        } font-medium leading-[1.78] ${
+        } signature-body font-normal leading-[1.78] ${
           isDark ? 'text-indigo-200/90' : 'text-[#2F2A56]'
         }`}
       >

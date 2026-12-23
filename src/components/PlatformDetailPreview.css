@@ -69,3 +69,18 @@
   from { opacity: .68; transform: translate3d(0, 5px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
+
+.detail-tabs { position: relative; }
+.detail-tabs > .sliding-highlight {
+  width: var(--highlight-width);
+  height: 2px;
+  border-radius: 2px;
+  background: #996ef8;
+  transform: translate3d(var(--highlight-x), calc(var(--highlight-y) + var(--highlight-height) - 2px), 0);
+}
+.detail-tabs > button { position: relative; }
+.detail-tabs[data-highlight-ready="true"] > button[aria-selected="true"] {
+  border-bottom-color: transparent;
+}
+.detail-tabs[data-highlight-ready="true"] > .sliding-highlight { z-index: 2; }
+.detail-tabs[data-highlight-ready="true"] > button:focus-visible { z-index: 3; }

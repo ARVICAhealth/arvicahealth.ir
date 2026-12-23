@@ -1,0 +1,289 @@
+/* Site marketing actions only. No dashboard / carousel / theme controls are targeted.
+   Native background, border and focus treatments keep all states legible; motion
+   is driven by the existing pointer coordinates, never a perpetual animation. */
+:root {
+  --signature-primary-start: #38249f;
+  --signature-primary-end: #6937d7;
+  --signature-secondary-edge: rgb(109 57 232 / 34%);
+  --signature-secondary-surface: rgb(255 255 255 / 70%);
+  --signature-secondary-ink: #21164d;
+  --signature-focus: #7042cf;
+}
+.dark,
+[data-theme='dark'] {
+  --signature-primary-start: #4930b8;
+  --signature-primary-end: #7040e1;
+  --signature-secondary-edge: rgb(189 164 255 / 40%);
+  --signature-secondary-surface: rgb(45 34 81 / 72%);
+  --signature-secondary-ink: #f5f0ff;
+  --signature-focus: #c5aeff;
+}
+
+/* Explicit primary CTA selector also powers our delegated pointer listener. */
+:is(
+  [data-signature-button='primary'],
+  .character-team__demo,
+  .prod-orbit__button,
+  .sol-button,
+  .about-lab__button:not(.about-lab__button--light),
+  .site-footer__cta,
+  .contact-form button[type='submit']
+) {
+  position: relative;
+  isolation: isolate;
+  /* Keep even the brightest hovered point at AA contrast with white text. */
+  color: #fff !important;
+  background: linear-gradient(110deg, var(--signature-primary-start), var(--signature-primary-end)) !important;
+  filter: none !important;
+}
+:is(
+  [data-signature-button='primary'],
+  .character-team__demo,
+  .prod-orbit__button,
+  .sol-button,
+  .about-lab__button:not(.about-lab__button--light),
+  .site-footer__cta,
+  .contact-form button[type='submit']
+) > :is(span, svg) {
+  color: #fff !important;
+}
+:is(
+  [data-signature-button='primary'],
+  .character-team__demo,
+  .prod-orbit__button,
+  .sol-button,
+  .about-lab__button:not(.about-lab__button--light),
+  .site-footer__cta,
+  .contact-form button[type='submit']
+)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse 92px 48px at var(--pointer-x, 50%) var(--pointer-y, 50%), rgb(255 255 255 / 10%), transparent 100%);
+  opacity: 0;
+  transition: opacity 170ms ease-out;
+}
+.character-team__demo::after { animation: none !important; }
+
+/* Glass secondaries respect the theme while maintaining an opaque readable ink. */
+:is(
+  [data-signature-button='secondary'],
+  .character-team__consultation,
+  .prod-orbit__ghost,
+  .about-lab__button--light
+) {
+  border: 1px solid var(--signature-secondary-edge) !important;
+  color: var(--signature-secondary-ink) !important;
+  background: linear-gradient(145deg, rgb(255 255 255 / 8%), transparent 55%), var(--signature-secondary-surface) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 6px 20px -14px rgb(81 42 178 / 48%) !important;
+  filter: none !important;
+}
+
+:is(
+  [data-signature-button='primary'], [data-signature-button='secondary'],
+  .character-team__demo, .character-team__consultation,
+  .prod-orbit__button, .prod-orbit__ghost, .sol-button,
+  .about-lab__button, .site-footer__cta, .contact-form button[type='submit']
+) {
+  /* These replace scattered earlier translate/scale/brightness hover utilities. */
+  transform: none !important;
+  translate: 0 0;
+  scale: 1;
+  transition: translate 170ms cubic-bezier(.2,.75,.2,1), scale 105ms ease-out, border-color 170ms ease-out, box-shadow 170ms ease-out;
+}
+
+:is(
+  [data-signature-button='primary'], [data-signature-button='secondary'],
+  .character-team__demo, .character-team__consultation,
+  .prod-orbit__button, .prod-orbit__ghost, .sol-button,
+  .about-lab__button, .site-footer__cta, .contact-form button[type='submit'],
+  .prod-orbit__link, .sol-link, .about-lab__link,
+  .site-footer__group li > a, .site-footer__policies a,
+  .site-footer__social a, [data-signature-icon], [data-signature-button='toggle']
+):focus-visible {
+  outline: 2px solid var(--signature-focus);
+  outline-offset: 3px;
+}
+
+/* Logical underline, grows from the reading start; preserve a normal underline
+   for focus/touch and multi-line footer links via the static resting copy. */
+:is(
+  .prod-orbit__link, .sol-link, .about-lab__link,
+  .site-footer__group li > a, .site-footer__policies a
+) {
+  position: relative;
+  text-decoration: none;
+}
+:is(
+  .prod-orbit__link, .sol-link, .about-lab__link,
+  .site-footer__group li > a, .site-footer__policies a
+)::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 5px;
+  height: 1px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: .82;
+  transform: scaleX(0);
+  transform-origin: right center;
+  pointer-events: none;
+  transition: transform 190ms cubic-bezier(.2,.75,.2,1);
+}
+:is(.site-footer__group li > a, .site-footer__policies a)::after { inset-block-end: -3px; }
+:is(.prod-orbit__link, .sol-link, .about-lab__link, .site-footer__group li > a, .site-footer__policies a):dir(ltr)::after {
+  transform-origin: left center;
+}
+:is(.prod-orbit__link, .sol-link, .about-lab__link, .site-footer__group li > a, .site-footer__policies a):focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Icon responses keep original icon rotation/path positions intact. */
+:is(
+  [data-signature-button='primary'], [data-signature-button='secondary'],
+  .character-team__demo, .character-team__consultation,
+  .prod-orbit__button, .prod-orbit__ghost, .sol-button, .about-lab__button,
+  .site-footer__cta, .contact-form button[type='submit'],
+  .prod-orbit__link, .sol-link, .about-lab__link, .site-footer__group li > a,
+  .site-footer__social a, [data-signature-icon]
+) > svg {
+  translate: 0 0;
+  scale: 1;
+  transition: translate 170ms cubic-bezier(.2,.75,.2,1), scale 170ms ease-out;
+}
+:is(.about-lab__button, .about-lab__link, .prod-orbit__button, .prod-orbit__link):hover > svg {
+  transform: none;
+}
+/* Preserve FAQ expansion rotation. Only the leading glyph gets hover feedback. */
+[data-signature-button='toggle'] > span:first-child > span:first-child {
+  scale: 1;
+  rotate: 0deg;
+  transition: scale 170ms ease-out, rotate 170ms ease-out, color 170ms ease-out;
+}
+.site-footer__social a,
+[data-signature-icon] {
+  transition: translate 170ms ease-out, scale 105ms ease-out, border-color 170ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(
+    [data-signature-button='primary'],
+    .character-team__demo, .prod-orbit__button, .sol-button,
+    .about-lab__button:not(.about-lab__button--light), .site-footer__cta,
+    .contact-form button[type='submit']
+  )[data-pointer-active]:not(:disabled):hover::before { opacity: 1; }
+
+  :is(
+    [data-signature-button='primary'], [data-signature-button='secondary'],
+    .character-team__demo, .character-team__consultation, .prod-orbit__button, .prod-orbit__ghost,
+    .sol-button, .about-lab__button, .site-footer__cta, .contact-form button[type='submit']
+  ):not(:disabled):hover { translate: 0 -2px; }
+
+  :is([data-signature-button='secondary'], .character-team__consultation, .prod-orbit__ghost, .about-lab__button--light):not(:disabled):hover {
+    border-color: var(--signature-focus) !important;
+  }
+  :is(.prod-orbit__link, .sol-link, .about-lab__link, .site-footer__group li > a, .site-footer__policies a):hover::after {
+    transform: scaleX(1);
+  }
+  :is(.site-footer__group li > a, .site-footer__policies a):hover { text-decoration: none; }
+
+  :is(
+    [data-signature-button='primary'], [data-signature-button='secondary'],
+    .character-team__demo, .character-team__consultation,
+    .prod-orbit__button, .prod-orbit__ghost, .sol-button, .about-lab__button,
+    .site-footer__cta, .prod-orbit__link, .sol-link, .about-lab__link,
+    .site-footer__group li > a
+  ):not(:disabled):hover > svg { translate: 2px 0; }
+  :is(
+    [data-signature-button='primary'], [data-signature-button='secondary'],
+    .character-team__demo, .character-team__consultation,
+    .prod-orbit__button, .prod-orbit__ghost, .sol-button, .about-lab__button,
+    .site-footer__cta, .prod-orbit__link, .sol-link, .about-lab__link
+  ):not(:disabled):hover > :is(.lucide-arrow-left, .lucide-chevron-left) { translate: -2px 0; }
+  :is(
+    [data-signature-button='secondary'], .prod-orbit__link, .sol-link, .about-lab__link
+  ):not(:disabled):hover > .lucide-arrow-up-left { translate: -2px -2px; }
+  :is(.character-team__consultation, .site-footer__social a, [data-signature-icon]):hover > svg { translate: 0 0; scale: 1.06; }
+  [data-signature-button='toggle']:hover > span:first-child > span:first-child {
+    scale: 1.06;
+    rotate: -2deg;
+  }
+  .site-footer__social a:hover, [data-signature-icon]:hover { translate: 0 -2px; }
+}
+
+/* Press feedback works with touch screens as well; no sticky hover dependency. */
+:is(
+  [data-signature-button='primary'], [data-signature-button='secondary'],
+  .character-team__demo, .character-team__consultation, .prod-orbit__button, .prod-orbit__ghost,
+  .sol-button, .about-lab__button, .site-footer__cta, .contact-form button[type='submit'],
+  .site-footer__social a, [data-signature-icon]
+):not(:disabled):active { translate: 0 0; scale: .985; }
+[data-signature-button='toggle']:active > span:first-child > span:first-child { scale: .96; }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    [data-signature-button], .character-team__demo, .character-team__consultation,
+    .prod-orbit__button, .prod-orbit__ghost, .sol-button, .about-lab__button,
+    .site-footer__cta, .contact-form button[type='submit'],
+    .prod-orbit__link, .sol-link, .about-lab__link, .site-footer__group li > a,
+    .site-footer__policies a, .site-footer__social a, [data-signature-icon]
+  ),
+  :is(
+    [data-signature-button], .character-team__demo, .character-team__consultation,
+    .prod-orbit__button, .prod-orbit__ghost, .sol-button, .about-lab__button,
+    .site-footer__cta, .contact-form button[type='submit'],
+    .prod-orbit__link, .sol-link, .about-lab__link, .site-footer__group li > a,
+    .site-footer__social a, [data-signature-icon]
+  ) > svg,
+  [data-signature-button='toggle'] > span:first-child > span:first-child {
+    translate: none !important;
+    scale: none !important;
+    rotate: none !important;
+    transition: none !important;
+  }
+  :is(
+    [data-signature-button='primary'], .character-team__demo, .prod-orbit__button,
+    .sol-button, .about-lab__button:not(.about-lab__button--light), .site-footer__cta,
+    .contact-form button[type='submit']
+  )::before { display: none; }
+  :is(.prod-orbit__link, .sol-link, .about-lab__link, .site-footer__group li > a, .site-footer__policies a)::after { transition: none; }
+}
+
+/* Static capture mode applies to portal controls outside #top as well. */
+html:has(#top.is-static) :is(
+  [data-signature-button], .character-team__demo, .character-team__consultation,
+  .prod-orbit__button, .prod-orbit__ghost, .sol-button, .about-lab__button,
+  .site-footer__cta, .contact-form button[type='submit'], .prod-orbit__link,
+  .sol-link, .about-lab__link, .site-footer__group li > a,
+  .site-footer__policies a, .site-footer__social a, [data-signature-icon]
+),
+html:has(#top.is-static) :is(
+  [data-signature-button], .character-team__demo, .character-team__consultation,
+  .prod-orbit__button, .prod-orbit__ghost, .sol-button, .about-lab__button,
+  .site-footer__cta, .contact-form button[type='submit'], .prod-orbit__link,
+  .sol-link, .about-lab__link, .site-footer__group li > a,
+  .site-footer__social a, [data-signature-icon]
+) > svg,
+html:has(#top.is-static) [data-signature-button='toggle'] > span:first-child > span:first-child {
+  translate: none !important;
+  scale: none !important;
+  rotate: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+html:has(#top.is-static) :is(
+  [data-signature-button='primary'], .character-team__demo, .prod-orbit__button,
+  .sol-button, .about-lab__button:not(.about-lab__button--light),
+  .site-footer__cta, .contact-form button[type='submit']
+)::before { display: none; }
+html:has(#top.is-static) :is(
+  .prod-orbit__link, .sol-link, .about-lab__link,
+  .site-footer__group li > a, .site-footer__policies a
+)::after { transition: none; }
+
+/* Don't compound the old footer transform with the new individual translate. */
+.site-footer__social a, [data-signature-icon] { transform: none !important; }

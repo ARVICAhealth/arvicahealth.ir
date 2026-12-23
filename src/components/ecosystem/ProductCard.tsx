@@ -158,6 +158,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {/* CTA Button: بیشتر بدانید */}
           <div className="mt-4 md:mt-3">
             <a
+              data-signature-button="secondary"
               data-annotation-part={`product-link-${content.id}`}
               href={content.routeHash}
               onClick={(e) => {

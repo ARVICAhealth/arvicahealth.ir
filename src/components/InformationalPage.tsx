@@ -43,6 +43,7 @@ export const InformationalPage: React.FC<InformationalPageProps> = ({ page, them
           <button
             type="button"
             onClick={onRequestDemo}
+            data-signature-button="primary"
             className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-gradient-to-l from-[#6D39E8] to-[#35219B] px-6 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-12px_rgba(72,40,178,0.65)] transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none"
           >
             <span>درخواست دمو</span>
@@ -50,6 +51,7 @@ export const InformationalPage: React.FC<InformationalPageProps> = ({ page, them
           </button>
           <a
             href={isAbout ? '/products/' : '/'}
+            data-signature-button="secondary"
             className={`inline-flex min-h-12 items-center gap-2 rounded-full border px-6 py-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 ${
               isDark
                 ? 'border-indigo-200/25 text-indigo-100 hover:bg-white/5'

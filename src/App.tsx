@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo
 
 import { useRouteScroll, prefersNoMotion } from './hooks/useRouteScroll';
 import { useOffscreenMotion } from './hooks/useOffscreenMotion';
+import { useSignaturePointer } from './hooks/useSignaturePointer';
 import { DemoModal } from './components/DemoModal';
 // Keep HomePage here: its sections' CSS must load in this order (before footer/about CSS).
 import { HomePage } from './pages/HomePage';
@@ -44,6 +45,9 @@ import {
   SITE_PAGE_TITLES,
 } from './config/sitePages';
 import type { SitePageId } from './config/sitePages';
+
+import './components/SignatureTypography.css';
+import './components/SignatureButtons.css';
 
 // Inner pages load on demand so the home page ships less JavaScript.
 const SolutionsPage = lazy(() => import('./components/SolutionsPage').then((m) => ({ default: m.SolutionsPage })));
@@ -106,6 +110,7 @@ export default function App() {
   const rootRef = useRef<HTMLDivElement>(null);
   const { push: pushRoute, pop: popRoute, ready: routeReady, top: scrollTop } = useRouteScroll();
   useOffscreenMotion(rootRef, isStatic);
+  useSignaturePointer(rootRef, isStatic, '[data-aurora-text], [data-signature-button=primary], .character-team__demo, .prod-orbit__button, .sol-button, .about-lab__button:not(.about-lab__button--light), .site-footer__cta, .contact-form button[type=submit]');
   const [viewport, setViewport] = useState<{ w: number; h: number }>({
     w: typeof window !== 'undefined' ? window.innerWidth : REFERENCE_WIDTH,
     h: typeof window !== 'undefined' ? window.innerHeight : REFERENCE_HEIGHT,

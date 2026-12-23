@@ -13,6 +13,7 @@ import { ProductsThinkingOrb } from './ProductsThinkingOrb';
 import { PurpleAssistantOrbit } from './PurpleAssistantOrbit';
 import { ProductOptionsComparison } from './ProductOptionsComparison';
 import { PlatformDetailPreview } from './PlatformDetailPreview';
+import { SlidingHighlight } from './SlidingHighlight';
 import heroArt800 from '../assets/products/lab-orbit/orbit-hero-800.webp';
 import heroArt1300 from '../assets/products/lab-orbit/orbit-hero-1300.webp';
 import heroArt1676 from '../assets/products/lab-orbit/orbit-hero-1676.webp';
@@ -114,8 +115,9 @@ function ProductSectionNav({ rootRef }: { rootRef: React.RefObject<HTMLElement |
 
   return (
     <nav ref={navRef} className="prod-orbit__section-nav" aria-label="بخش‌های محصولات">
+      <SlidingHighlight containerRef={navRef} activeKey={active} />
       {PRODUCT_NAV_ITEMS.map(item => (
-        <a key={item.id} href={`#${item.id}`} aria-label={item.label} aria-current={active === item.id ? 'location' : undefined}>
+        <a key={item.id} href={`#${item.id}`} aria-label={item.label} data-highlight-current={active === item.id} aria-current={active === item.id ? 'location' : undefined}>
           <span className="prod-orbit__section-nav-full">{item.label}</span>
           <span className="prod-orbit__section-nav-short" aria-hidden="true">{item.short}</span>
         </a>
@@ -201,9 +203,11 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
       <section className="prod-orbit__hero" aria-labelledby="products-title">
         <div className="prod-orbit__hero-copy prod-reveal" data-prod-reveal>
           <p className="prod-orbit__kicker"><span aria-hidden="true" />محصولات آرویکا</p>
-          <h1 id="products-title">
-            یک پایه دیجیتال،
-            <span>و دستیارهایی که کار را پیش می‌برند</span>
+          <h1 id="products-title" className="signature-heading">
+            <span className="signature-heading-lead signature-phrase">یک پایه دیجیتال،</span>
+            <span className="signature-accent-line signature-phrase">
+              <span className="signature-underline"><span className="signature-aurora" data-aurora-text>و دستیارهایی که کار را پیش می‌برند</span></span>
+            </span>
           </h1>
           <p className="prod-orbit__lede">
             پلتفرم دیجیتال آزمایشگاه مرکز این مدار است و دستیارهای هوشمند دور آن کار می‌کنند؛ ساخته‌شده برای کنار هم بودن،

@@ -438,6 +438,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
 
           <button
             type="submit"
+            data-signature-button="primary"
             className="h-12 w-full cursor-pointer rounded-2xl px-5 text-sm font-bold text-white shadow-lg shadow-violet-950/15 outline-none transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white active:scale-[0.99] dark:focus-visible:ring-offset-[#151238] sm:h-13"
             style={{
               background: isDark

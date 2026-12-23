@@ -4,6 +4,7 @@ import { AGENT_ARTWORK_WIDTH, AGENT_ARTWORK_HEIGHT } from '../../config/ecosyste
 import { PLATFORM_PANEL_ROLES, PLATFORM_PANEL_SAMPLE_LABEL, type PlatformPanel, type PlatformPanelId } from '../../config/platformPanelConfig';
 import type { ThemeMode } from '../../config/heroConfig';
 import { useArtworkCarousel } from './useArtworkCarousel';
+import { SlidingHighlight } from '../SlidingHighlight';
 import './PlatformPanelCarousel.css';
 
 const PANEL_ICONS = { admin: LayoutGrid, lab: FlaskConical, doctor: Stethoscope, patient: UserRound } satisfies Record<PlatformPanelId, LucideIcon>;
@@ -123,6 +124,7 @@ export const DashboardIllustrationScene: React.FC<DashboardIllustrationSceneProp
     selected, setSelected, sceneScale, frameRef, tabRefs, id, panelId,
     onTabKeyDown, onTouchStart, onTouchEnd, onTouchCancel,
   } = useArtworkCarousel(PLATFORM_PANEL_ROLES.length);
+  const tabsRef = React.useRef<HTMLDivElement>(null);
   const role = PLATFORM_PANEL_ROLES[selected];
   const animate = !isStatic && isInView;
 
@@ -157,7 +159,8 @@ export const DashboardIllustrationScene: React.FC<DashboardIllustrationSceneProp
               : <DesktopPanel key={role.id} role={role} gradientId={`${id}-gradient`} />}
           </div>
           <div className="lab-carousel__caption" id={`${id}-caption`}>{role.caption}</div>
-          <div className="lab-carousel__tabs" role="tablist" aria-label="انتخاب پنل" onKeyDown={onTabKeyDown}>
+          <div className="lab-carousel__tabs" ref={tabsRef} role="tablist" aria-label="انتخاب پنل" onKeyDown={onTabKeyDown}>
+            <SlidingHighlight containerRef={tabsRef} activeKey={selected} motion={animate} />
             {PLATFORM_PANEL_ROLES.map((item, index) => {
               const Icon = PANEL_ICONS[item.id];
               return (
@@ -168,6 +171,7 @@ export const DashboardIllustrationScene: React.FC<DashboardIllustrationSceneProp
                   id={`${id}-tab-${item.id}`}
                   aria-controls={panelId}
                   aria-selected={selected === index}
+                  data-highlight-current={selected === index}
                   aria-label={item.label}
                   tabIndex={selected === index ? 0 : -1}
                   data-role={item.id}
