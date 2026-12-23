@@ -1,12 +1,10 @@
 import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 
-import landingBackgroundImage from './assets/landing-background.webp';
-import landingBackgroundImage4k from './assets/landing-background-4k.webp';
 import { DemoModal } from './components/DemoModal';
 // Keep HomePage here: its sections' CSS must load in this order (before footer/about CSS).
 import { HomePage } from './pages/HomePage';
 import { Navbar } from './components/Navbar';
-import { ScientificBackground } from './components/ScientificBackground';
+import { LivingAurora } from './components/LivingAurora';
 import { ProductDetailModal } from './components/ecosystem/ProductDetailModal';
 import { SiteFooter } from './components/footer/SiteFooter';
 import {
@@ -52,8 +50,6 @@ const ContactPage = lazy(() => import('./components/ContactPage').then((m) => ({
 const NotFoundPage = lazy(() => import('./components/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 const LegalPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.LegalPage })));
 
-const STATIC_HERO_PARALLAX = { nx: 0, ny: 0 };
-const MAX_BACKGROUND_WIDTH = 3840;
 
 export default function App() {
   const initialParams = useMemo(() => {
@@ -257,8 +253,6 @@ export default function App() {
   );
 
   const isDark = theme === 'dark';
-  const landingBackgroundHeight = Math.min(viewport.w, MAX_BACKGROUND_WIDTH) * (REFERENCE_HEIGHT / REFERENCE_WIDTH);
-  const heroAtmosphereHeight = Math.max(viewport.h, landingBackgroundHeight);
 
   return (
     <div
@@ -267,53 +261,7 @@ export default function App() {
         isStatic ? 'is-static' : ''
       } ${isDark ? 'text-white' : 'text-[#110D3C]'}`}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-        style={isDark ? {
-          backgroundColor: '#090818',
-          backgroundImage:
-            `radial-gradient(62% 58% at 14% 8%, rgba(76, 53, 198, 0.42) 0%, transparent 65%),
-             radial-gradient(58% 55% at 92% 10%, rgba(109, 40, 217, 0.35) 0%, transparent 62%),
-             radial-gradient(55% 50% at 35% 52%, rgba(56, 44, 130, 0.34) 0%, transparent 70%),
-             linear-gradient(155deg, #0D0B21 0%, #141033 48%, #090818 100%)`,
-          backgroundSize: `100% ${heroAtmosphereHeight}px, 100% ${heroAtmosphereHeight}px, 100% ${heroAtmosphereHeight}px, 100% 100%`,
-          backgroundRepeat: 'no-repeat',
-        } : {
-          backgroundColor: '#F4F2FE',
-          backgroundImage:
-            'linear-gradient(90deg, #D8D2FC 0%, #F2F0FE 25%, #FCFBFF 50%, #EEEAFE 75%, #C8BFFC 100%)',
-        }}
-      >
-        {!isDark && (
-          <img
-            src={landingBackgroundImage}
-            srcSet={`${landingBackgroundImage} 1672w, ${landingBackgroundImage4k} 3840w`}
-            sizes={`min(100vw, ${MAX_BACKGROUND_WIDTH}px)`}
-            alt=""
-            draggable={false}
-            className="absolute left-1/2 top-0 block h-auto max-w-none -translate-x-1/2"
-            style={{
-              width: `min(100vw, ${MAX_BACKGROUND_WIDTH}px)`,
-              maskImage: 'linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%)',
-            }}
-          />
-        )}
-
-        {isDark && (
-          <div
-            className="absolute inset-x-0 top-0 overflow-hidden"
-            style={{
-              height: `${heroAtmosphereHeight}px`,
-              maskImage: 'linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%)',
-            }}
-          >
-            <ScientificBackground theme={theme} parallax={STATIC_HERO_PARALLAX} isStatic={true} />
-          </div>
-        )}
-      </div>
+      <LivingAurora isStatic={isStatic} />
 
       {sitePage === 'home' ? (
         <HomePage

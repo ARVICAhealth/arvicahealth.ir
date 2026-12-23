@@ -17,7 +17,7 @@
   padding: 98px clamp(16px, 4vw, 40px) 0;
   overflow-x: clip;
   color: var(--sol-ink);
-  background: linear-gradient(180deg, #ebe7fb 0%, #e6e1fa 34%, #ece8fb 62%, #e3ddf8 100%);
+  background: transparent;
 }
 
 .sol-sky--dark {
@@ -29,7 +29,7 @@
   --sol-glass-strong: rgba(40, 34, 88, 0.88);
   --sol-line: rgba(200, 186, 255, 0.2);
   --sol-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
-  background: linear-gradient(180deg, #110e2c 0%, #17123a 40%, #1a1442 70%, #120f30 100%);
+
 }
 
 @media (min-width: 640px) {
