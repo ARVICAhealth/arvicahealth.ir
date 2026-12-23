@@ -10,6 +10,8 @@ import type { ThemeMode } from '../../config/heroConfig';
 interface IndustrySelectorProps {
   selectedIndustry: IndustryId;
   onSelectIndustry: (id: IndustryId) => void;
+  onIntent?: (id: IndustryId) => void;
+  pendingIndustry?: IndustryId | null;
   theme: ThemeMode;
   isStatic: boolean;
   isVisible: boolean;
@@ -25,6 +27,8 @@ const TAB_ICONS: Record<IndustryId, React.ComponentType<{ className?: string; st
 export const IndustrySelector: React.FC<IndustrySelectorProps> = ({
   selectedIndustry,
   onSelectIndustry,
+  onIntent,
+  pendingIndustry,
   theme,
   isStatic,
   isVisible,
@@ -77,6 +81,10 @@ export const IndustrySelector: React.FC<IndustrySelectorProps> = ({
             aria-controls="solutions-comparison-panel"
             tabIndex={isSelected ? 0 : -1}
             data-testid={`industry-tab-${tab.id}`}
+            aria-busy={pendingIndustry === tab.id || undefined}
+            onPointerEnter={() => onIntent?.(tab.id)}
+            onPointerDown={() => onIntent?.(tab.id)}
+            onFocus={() => onIntent?.(tab.id)}
             onClick={() => onSelectIndustry(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
               className={`group relative flex [--industry-tab-min:46px] min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 py-2 text-center text-[11px] font-bold leading-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 sm:[--industry-tab-min:54px] sm:gap-2.5 sm:px-3 sm:text-[14.5px] min-[1280px]:h-[56px] min-[1280px]:[--industry-tab-min:56px] min-[1280px]:min-w-[274px] min-[1280px]:shrink-0 min-[1280px]:whitespace-nowrap min-[1280px]:px-6 min-[1280px]:py-0 min-[1280px]:text-[16px] ${

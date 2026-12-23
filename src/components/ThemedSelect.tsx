@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
 import { getThemedSelectPosition, type MenuPosition } from '../config/themedSelectGeometry';
+import { createRafBatch } from '../hooks/rafBatch';
 import './ThemedSelect.css';
 
 export interface ThemedSelectOption {
@@ -74,9 +75,10 @@ export const ThemedSelect: React.FC<ThemedSelectProps> = ({
 
     updateMenuPosition();
     const frame = window.requestAnimationFrame(() => setMenuIsVisible(true));
+    const positionBatch = createRafBatch(updateMenuPosition);
     const handleViewportChange = (event?: Event) => {
       if (event?.target instanceof Node && menuRef.current?.contains(event.target)) return;
-      updateMenuPosition();
+      positionBatch.schedule();
     };
     const handleOutsidePointer = (event: PointerEvent) => {
       const target = event.target;
@@ -86,14 +88,15 @@ export const ThemedSelect: React.FC<ThemedSelectProps> = ({
       setMenuIsVisible(false);
     };
 
-    window.addEventListener('resize', handleViewportChange);
-    window.visualViewport?.addEventListener('resize', handleViewportChange);
-    window.visualViewport?.addEventListener('scroll', handleViewportChange);
-    document.addEventListener('scroll', handleViewportChange, true);
+    window.addEventListener('resize', handleViewportChange, { passive: true });
+    window.visualViewport?.addEventListener('resize', handleViewportChange, { passive: true });
+    window.visualViewport?.addEventListener('scroll', handleViewportChange, { passive: true });
+    document.addEventListener('scroll', handleViewportChange, { capture: true, passive: true });
     document.addEventListener('pointerdown', handleOutsidePointer);
 
     return () => {
       window.cancelAnimationFrame(frame);
+      positionBatch.cancel();
       window.removeEventListener('resize', handleViewportChange);
       window.visualViewport?.removeEventListener('resize', handleViewportChange);
       window.visualViewport?.removeEventListener('scroll', handleViewportChange);

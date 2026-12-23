@@ -4,14 +4,30 @@ import { AGENT_ARTWORK_WIDTH, AGENT_ARTWORK_HEIGHT } from '../../config/ecosyste
 import { AGENT_WORKFLOW_ROLES, type AgentWorkflowRole } from '../../config/agentWorkflowConfig';
 import type { ThemeMode } from '../../config/heroConfig';
 import blue from '../../assets/hero/assistant-workflow/blue-450.webp';
+import blue240 from '../../assets/hero/assistant-workflow/blue-240w.webp';
 import green from '../../assets/hero/assistant-workflow/green-450.webp';
+import green240 from '../../assets/hero/assistant-workflow/green-240w.webp';
 import purple from '../../assets/hero/assistant-workflow/purple-450.webp';
+import purple240 from '../../assets/hero/assistant-workflow/purple-240w.webp';
 import red from '../../assets/hero/assistant-workflow/red-450.webp';
+import red240 from '../../assets/hero/assistant-workflow/red-240w.webp';
 import { useArtworkCarousel } from './useArtworkCarousel';
 import { SlidingHighlight } from '../SlidingHighlight';
 import './AgentWorkflowCarousel.css';
 
 const ARTWORK: Record<AgentWorkflowRole, string> = { blue, green, purple, red };
+const THUMBNAIL_ARTWORK: Record<AgentWorkflowRole, string> = { blue: blue240, green: green240, purple: purple240, red: red240 };
+function carouselArtworkSizes(width: number) {
+  return [
+    `(min-width: 7680px) and (min-height: 2160px) ${Math.ceil(width * 2)}px`,
+    `(min-width: 5120px) and (min-height: 1800px) ${Math.ceil(width * 1.75)}px`,
+    `(min-width: 3840px) and (min-height: 1400px) ${Math.ceil(width * 1.5)}px`,
+    `(min-width: 3200px) and (min-height: 1200px) ${Math.ceil(width * 1.3)}px`,
+    `(min-width: 2560px) and (min-height: 900px) ${Math.ceil(width * 1.15)}px`,
+    `${Math.ceil(width)}px`,
+  ].join(', ');
+}
+
 const TASK_STYLES = [
   { id: 'guide', icon: MessageCircle },
   { id: 'routine', icon: Zap },
@@ -70,7 +86,7 @@ export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({ 
                 <path d="M 136 179 C 160 179,149 269,173 269" stroke="#d3a35b" />
               </svg>
               <div className="agent-workflow__node">
-                <img src={ARTWORK[role.id]} alt="" loading="lazy" decoding="async" draggable={false} width={450} height={373} />
+                <img src={ARTWORK[role.id]} srcSet={`${THUMBNAIL_ARTWORK[role.id]} 240w, ${ARTWORK[role.id]} 450w`} sizes={carouselArtworkSizes(181 * sceneScale)} alt="" loading="lazy" decoding="async" draggable={false} width={450} height={373} />
                 <span className="agent-workflow__node-label">{role.label}</span>
               </div>
               <div className="agent-workflow__cards">
@@ -108,7 +124,7 @@ export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({ 
                 ref={el => { tabRefs.current[index] = el; }}
                 onClick={() => setSelected(index)}
               >
-                <img src={ARTWORK[item.id]} alt="" loading="lazy" decoding="async" width={54} height={42} draggable={false} />
+                <img src={THUMBNAIL_ARTWORK[item.id]} srcSet={`${THUMBNAIL_ARTWORK[item.id]} 240w, ${ARTWORK[item.id]} 450w`} sizes={carouselArtworkSizes(54 * sceneScale)} alt="" loading="lazy" decoding="async" width={54} height={42} draggable={false} />
                 <span>{item.short}</span>
               </button>
             ))}

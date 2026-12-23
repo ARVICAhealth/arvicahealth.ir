@@ -15,7 +15,12 @@ interface LivingAuroraProps {
 function positionStyle({ x, y, period, delay }: {
   x: number; y: number; period: number; delay: number;
 }): CSSProperties {
-  return { left: `${x}%`, top: `${y}%`, '--period': `${period}s`, '--delay': `${delay}s` } as CSSProperties;
+  return {
+    '--aurora-x': x,
+    '--aurora-y': y,
+    '--period': `${period}s`,
+    '--delay': `${delay}s`,
+  } as CSSProperties;
 }
 
 /** One decorative background layer behind every route, including the footer.

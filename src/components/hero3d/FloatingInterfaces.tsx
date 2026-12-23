@@ -2,19 +2,24 @@ import React from 'react';
 import type { ThemeMode } from '../../config/heroConfig';
 import { rectToPercent } from '../../config/heroLayout';
 import assetAnalyticsCard from '../../assets/hero/analytics-card.webp';
+import assetAnalyticsCardSmall from '../../assets/hero/analytics-card-320w.webp';
 import assetChecklistCard from '../../assets/hero/checklist-card.webp';
+import assetChecklistCardSmall from '../../assets/hero/checklist-card-240w.webp';
 import assetTestTubeCard from '../../assets/hero/test-tube-card.webp';
+import assetTestTubeCardSmall from '../../assets/hero/test-tube-card-240w.webp';
 
 interface FloatingInterfacesProps {
   theme: ThemeMode;
   parallax: { nx: number; ny: number };
   isStatic: boolean;
+  renderScale?: number;
 }
 
 export const FloatingInterfaces: React.FC<FloatingInterfacesProps> = ({
   theme,
   parallax,
   isStatic,
+  renderScale = 1,
 }) => {
   const isDark = theme === 'dark';
 
@@ -50,6 +55,9 @@ export const FloatingInterfaces: React.FC<FloatingInterfacesProps> = ({
         >
           <img
             src={assetTestTubeCard}
+            srcSet={`${assetTestTubeCardSmall} 240w, ${assetTestTubeCard} 420w`}
+            sizes={`${Math.ceil(146 * renderScale)}px`}
+            decoding="async"
             alt=""
             draggable={false}
             className="h-full w-full object-contain"
@@ -83,6 +91,9 @@ export const FloatingInterfaces: React.FC<FloatingInterfacesProps> = ({
         >
           <img
             src={assetChecklistCard}
+            srcSet={`${assetChecklistCardSmall} 240w, ${assetChecklistCard} 420w`}
+            sizes={`${Math.ceil(128 * renderScale)}px`}
+            decoding="async"
             alt=""
             draggable={false}
             className="h-full w-full object-contain"
@@ -116,6 +127,9 @@ export const FloatingInterfaces: React.FC<FloatingInterfacesProps> = ({
         >
           <img
             src={assetAnalyticsCard}
+            srcSet={`${assetAnalyticsCardSmall} 320w, ${assetAnalyticsCard} 560w`}
+            sizes={`${Math.ceil(210 * renderScale)}px`}
+            decoding="async"
             alt=""
             draggable={false}
             className="h-full w-full object-contain"

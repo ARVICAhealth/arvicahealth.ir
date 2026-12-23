@@ -1,3 +1,4 @@
+import { solutionMapImageSizes, solutionIslandSizes } from '../config/routeHeroImages';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { EnergySectionDivider } from './EnergySectionDivider';
 import { isSolutionBridgeActive, SOLUTION_MAP_BRIDGES } from './solutions/solutionMapBridges';
@@ -67,6 +68,9 @@ const MAP_SLOTS: Record<IndustryId, { left: number; top: number; width: number }
   'lab-networks': { left: 55, top: 50, width: 38 },
 };
 
+const EXPLORER_IMAGE_SIZES = solutionIslandSizes(500, '(max-width: 1023px) min(80vw, 420px), 500px');
+const islandSrcSet = (art: IslandArt) => `${art.small} 420w, ${art.large} ${art.largeWidth}w`;
+
 const BENEFIT_ICONS: Record<BenefitIconKey, string> = {
   layers: iconLayers,
   users: iconCare,
@@ -109,27 +113,83 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
   const rootRef = useRef<HTMLElement | null>(null);
   const explorerRef = useRef<HTMLElement | null>(null);
   const [active, setActive] = useState<IndustryId>('diagnostic-labs');
+  const [visitedIslands, setVisitedIslands] = useState<IndustryId[]>(['diagnostic-labs']);
+  const [pendingIsland, setPendingIsland] = useState<IndustryId | null>(null);
+  const [islandError, setIslandError] = useState(false);
+  const islandCache = useRef(new Map<string, Promise<HTMLImageElement>>());
+  const latestSelection = useRef(0);
+  useEffect(() => () => { latestSelection.current += 1; }, []);
   const [view, setView] = useState<'today' | 'arvica'>('arvica');
   useRevealOnScroll(rootRef, isStatic);
 
   const extra = SOLUTIONS_INDUSTRY_EXTRA[active];
 
-  const openIndustry = useCallback((id: IndustryId, scroll: boolean) => {
-    setActive(id);
+  const loadIsland = useCallback((id: IndustryId) => {
+    const key = `${id}:${window.innerWidth}:${window.innerHeight}:${window.devicePixelRatio}`;
+    const previous = islandCache.current.get(key);
+    if (previous) return previous;
+    const art = ISLAND_ART[id];
+    const image = new Image();
+    image.decoding = 'async';
+    image.sizes = EXPLORER_IMAGE_SIZES;
+    image.srcset = islandSrcSet(art);
+    image.src = art.large;
+    const promise = image.decode().then(() => image);
+    if (islandCache.current.size >= 8) islandCache.current.clear();
+    islandCache.current.set(key, promise);
+    void promise.catch(() => islandCache.current.delete(key));
+    return promise;
+  }, []);
+
+  const warmIsland = useCallback((id: IndustryId) => {
+    if (id === active) return;
+    const connection = (navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }).connection;
+    if (connection?.saveData || connection?.effectiveType?.includes('2g')) return;
+    void loadIsland(id).catch(() => undefined);
+  }, [active, loadIsland]);
+
+  const openIndustry = useCallback(async (id: IndustryId, scroll: boolean) => {
+    const version = ++latestSelection.current;
+    setIslandError(false);
     if (scroll && explorerRef.current) {
       explorerRef.current.scrollIntoView({ behavior: isStatic || prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     }
-  }, [isStatic]);
+    if (id === active) {
+      setPendingIsland(null);
+      return;
+    }
+    setPendingIsland(id);
+    try {
+      await loadIsland(id);
+      if (latestSelection.current !== version) return;
+      // Mount the already-decoded next image in the existing grid cell.
+      // The previous image stays visible until the crossfade starts.
+      if (!visitedIslands.includes(id)) {
+        setVisitedIslands(previous => previous.includes(id) ? previous : [...previous, id]);
+        if (!isStatic && !prefersReducedMotion()) {
+          await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+        }
+      }
+      if (latestSelection.current === version) setActive(id);
+    } catch {
+      if (latestSelection.current === version) setIslandError(true);
+    } finally {
+      if (latestSelection.current === version) setPendingIsland(null);
+    }
+  }, [active, isStatic, loadIsland, visitedIslands]);
 
   const onTabKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const ids = INDUSTRY_TABS.map((tab) => tab.id);
-    const index = ids.indexOf(active);
+    const focused = (event.target as HTMLElement).closest<HTMLButtonElement>('[role=tab]')?.id.replace('sol-tab-', '') as IndustryId | undefined;
+    const index = ids.indexOf(focused || active);
     // RTL: ArrowLeft moves forward, ArrowRight moves back
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       const step = event.key === 'ArrowLeft' ? 1 : -1;
       const next = ids[(index + step + ids.length) % ids.length];
-      setActive(next);
+      void openIndustry(next, false);
       document.getElementById(`sol-tab-${next}`)?.focus();
     }
   };
@@ -214,14 +274,18 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
                 }
                 aria-pressed={isActive}
                 aria-label={`${tab.label}؛ نمایش راهکار`}
+                onPointerEnter={() => warmIsland(tab.id)}
+                onPointerDown={() => warmIsland(tab.id)}
+                onFocus={() => warmIsland(tab.id)}
                 onClick={() => openIndustry(tab.id, true)}
               >
                 <img
                   src={island.small}
                   srcSet={`${island.small} 420w, ${island.large} ${island.largeWidth}w`}
-                  sizes="(max-width: 1023px) 40vw, 260px"
+                  sizes={solutionMapImageSizes(slot.width)}
                   width={island.width}
                   height={island.height}
+                  fetchPriority={tab.id === 'diagnostic-labs' ? 'high' : 'auto'}
                   alt=""
                 />
                 <span className="sol-island__label">{SOLUTIONS_INDUSTRY_EXTRA[tab.id].islandLabel}</span>
@@ -253,7 +317,11 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
                 aria-controls="sol-panel"
                 tabIndex={isActive ? 0 : -1}
                 className={`sol-tab ${isActive ? 'is-active' : ''}`}
-                onClick={() => setActive(tab.id)}
+                aria-busy={pendingIsland === tab.id || undefined}
+                onPointerEnter={() => warmIsland(tab.id)}
+                onPointerDown={() => warmIsland(tab.id)}
+                onFocus={() => warmIsland(tab.id)}
+                onClick={() => openIndustry(tab.id, false)}
               >
                 <img src={ISLAND_ART[tab.id].small} alt="" width={84} height={74} loading="lazy" />
                 <span>{tab.label}</span>
@@ -262,6 +330,7 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
           })}
         </div>
 
+        <span className="sr-only" role="status">{islandError ? 'تصویر راهکار بارگیری نشد؛ دوباره تلاش کنید.' : pendingIsland ? 'در حال آماده‌سازی راهکار انتخابی' : ''}</span>
         <div
           id="sol-panel"
           role="tabpanel"
@@ -269,10 +338,11 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
           className="sol-explorer__body sol-reveal"
           data-sol-reveal
         >
-          {/* Keep all layers in the same grid cell: the tall hospital artwork no longer
-              shifts the information panel or the mobile layout when a center changes. */}
+          {/* The tallest artwork's reserved cell keeps the same layout while
+              only the initially active / visited images occupy it. */}
           <figure className="sol-explorer__art sol-crossfade-stack">
-            {INDUSTRY_TABS.map((tab) => {
+            <span className="sol-explorer__art-reserve" aria-hidden="true" />
+            {INDUSTRY_TABS.filter(tab => visitedIslands.includes(tab.id)).map((tab) => {
               const art = ISLAND_ART[tab.id];
               const isActive = tab.id === active;
               return (
@@ -280,8 +350,8 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
                   key={tab.id}
                   className={`sol-crossfade-layer ${isActive ? 'is-active' : ''}`}
                   src={art.large}
-                  srcSet={`${art.small} 420w, ${art.large} ${art.largeWidth}w`}
-                  sizes="(max-width: 1023px) 80vw, 460px"
+                  srcSet={islandSrcSet(art)}
+                  sizes={EXPLORER_IMAGE_SIZES}
                   width={art.width}
                   height={art.height}
                   alt={isActive ? `جزیره ${SOLUTIONS_INDUSTRY_EXTRA[tab.id].islandLabel}` : ''}

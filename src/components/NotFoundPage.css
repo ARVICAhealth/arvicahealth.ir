@@ -58,8 +58,8 @@
 }
 .nf__layer--four-left { left: 3.5%; bottom: 7.6%; width: 26.5%; animation-delay: -1s; }
 .nf__layer--four-right { left: 67.3%; bottom: 9.1%; width: 26.5%; animation-delay: -3.5s; }
-.nf__layer--dish { left: 33.2%; bottom: 2.7%; width: 33.6%; animation: none; }
-.nf__layer--tube { left: 53.1%; bottom: 2.1%; width: 15.0%; animation: none; }
+.nf__layer--dish { left: 33.2%; bottom: 2.7%; width: 33.6%; animation: none; will-change: auto; }
+.nf__layer--tube { left: 53.1%; bottom: 2.1%; width: 15.0%; animation: none; will-change: auto; }
 .nf__layer--blue { left: 9.9%; bottom: 44.2%; width: 18.8%; animation-delay: -1s; }
 .nf__layer--purple { left: 76.3%; bottom: 0.0%; width: 23.2%; animation: nf-sway 7s ease-in-out infinite; transform-origin: 50% 100%; }
 

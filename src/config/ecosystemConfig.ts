@@ -1,4 +1,5 @@
-export type EcosystemProductId = 'arvica-lab' | 'ai-agents';
+import { PRODUCT_ROUTE_HASHES, type EcosystemProductId } from './routeParams';
+export { resolveProductByHash, type EcosystemProductId } from './routeParams';
 
 export interface ProductFeatureItem {
   id: string;
@@ -53,7 +54,7 @@ export const ECOSYSTEM_HEADER_CONTENT = {
 
 export const LAB_PLATFORM_CONTENT: ProductCardContent = {
   id: 'arvica-lab',
-  routeHash: '#products/arvica-lab',
+  routeHash: PRODUCT_ROUTE_HASHES['arvica-lab'],
   title: 'پلتفرم دیجیتال آزمایشگاه',
   subtitle: 'پایه‌ای منعطف برای ورود به آینده دیجیتال',
   description:
@@ -74,7 +75,7 @@ export const LAB_PLATFORM_CONTENT: ProductCardContent = {
 
 export const AI_AGENTS_CONTENT: ProductCardContent = {
   id: 'ai-agents',
-  routeHash: '#products/ai-agents',
+  routeHash: PRODUCT_ROUTE_HASHES['ai-agents'],
   title: 'دستیارهای هوشمند',
   subtitle: 'هوش مصنوعی در خدمت کارهای روزمره',
   description:
@@ -101,10 +102,4 @@ export const DASHBOARD_KPIS: DashboardKpiItem[] = [
 
 export function clampTiltAngle(angleDeg: number, maxDeg = ECOSYSTEM_ANIMATION_CONFIG.maxTiltDeg): number {
   return Math.max(-maxDeg, Math.min(maxDeg, angleDeg));
-}
-
-export function resolveProductByHash(hash: string): EcosystemProductId | null {
-  if (hash === LAB_PLATFORM_CONTENT.routeHash) return 'arvica-lab';
-  if (hash === AI_AGENTS_CONTENT.routeHash) return 'ai-agents';
-  return null;
 }

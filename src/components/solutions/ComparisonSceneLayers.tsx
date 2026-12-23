@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import {
   SOLUTIONS_ANIMATION_CONFIG,
+  COMPARISON_IMAGE_SIZES,
+  comparisonImageSrcSet,
   type IndustrySolutionConfig,
 } from '../../config/solutionsConfig';
 
@@ -32,8 +34,11 @@ export const BeforeSceneLayer: React.FC<SceneLayerProps> = ({ solution }) => {
       {!imgFailed ? (
         <img
           loading="lazy"
+          fetchPriority="low"
           decoding="async"
           src={solution.beforeImage}
+          srcSet={comparisonImageSrcSet(solution.beforeImage)}
+          sizes={COMPARISON_IMAGE_SIZES}
           alt={`${solution.label} — نمونه‌ای از چالش‌های رایج امروز`}
           draggable={false}
           referrerPolicy="no-referrer"
@@ -132,8 +137,11 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
         {!imgFailed ? (
           <img
           loading="lazy"
+          fetchPriority="low"
           decoding="async"
             src={solution.afterImage}
+            srcSet={comparisonImageSrcSet(solution.afterImage)}
+            sizes={COMPARISON_IMAGE_SIZES}
             alt={`${solution.label} — نمونه‌ای از مسیر دیجیتال قابل بررسی`}
             draggable={false}
             referrerPolicy="no-referrer"
@@ -155,8 +163,11 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
       {!imgFailed ? (
         <img
           loading="lazy"
+          fetchPriority="low"
           decoding="async"
           src={solution.afterImage}
+          srcSet={comparisonImageSrcSet(solution.afterImage)}
+          sizes={COMPARISON_IMAGE_SIZES}
           alt={`${solution.label} — نمونه‌ای از مسیر دیجیتال قابل بررسی`}
           draggable={false}
           referrerPolicy="no-referrer"

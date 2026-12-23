@@ -2,17 +2,20 @@ import React from 'react';
 import { CONSOLE_RECT, type ThemeMode } from '../../config/heroConfig';
 import { rectToPercent } from '../../config/heroLayout';
 import assetDigitalHealthPlatform from '../../assets/hero/digital-health-platform.webp';
+import console360 from '../../assets/hero/digital-health-platform-360w.webp';
 
 interface CentralConsoleProps {
   theme: ThemeMode;
   parallax: { nx: number; ny: number };
   isStatic: boolean;
+  renderScale?: number;
 }
 
 export const CentralConsole: React.FC<CentralConsoleProps> = ({
   theme,
   parallax,
   isStatic,
+  renderScale = 1,
 }) => {
   const isDark = theme === 'dark';
   const pos = rectToPercent(CONSOLE_RECT);
@@ -41,6 +44,9 @@ export const CentralConsole: React.FC<CentralConsoleProps> = ({
       {/* 3D Console Body */}
       <img
         src={assetDigitalHealthPlatform}
+        srcSet={`${console360} 360w, ${assetDigitalHealthPlatform} 600w`}
+        sizes={`${Math.ceil(CONSOLE_RECT.width * renderScale)}px`}
+        decoding="async"
         alt="پلتفرم دیجیتال سلامت"
         draggable={false}
         className="relative h-full w-full object-contain"

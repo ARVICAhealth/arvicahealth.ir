@@ -12,6 +12,7 @@ export interface MascotConfig {
   label: string;
   role: string;
   src: string;
+  smallSrc: string;
   /** Position & size in 1672x941 reference coordinates */
   rect: { x: number; y: number; width: number; height: number };
   transformOrigin: string;
@@ -97,6 +98,7 @@ export const MASCOTS_CONFIG: MascotConfig[] = [
     label: 'نمونه نقش: همراه راهنمای مراجعان',
     role: 'پاسخ به پرسش‌های عمومی بر پایه اطلاعات تأییدشده',
     src: new URL('../assets/hero/mascot-blue-560.webp', import.meta.url).href,
+    smallSrc: new URL('../assets/hero/mascot-blue-320w.webp', import.meta.url).href,
     rect: { x: 376, y: 238, width: 232, height: 192 },
     transformOrigin: '50% 92%',
     zIndex: 28,
@@ -124,6 +126,7 @@ export const MASCOTS_CONFIG: MascotConfig[] = [
     label: 'نمونه نقش: پشتیبان گردش‌کار',
     role: 'کمک به سامان‌دهی وظایف منتخب با دسترسی تعریف‌شده',
     src: new URL('../assets/hero/mascot-green-560.webp', import.meta.url).href,
+    smallSrc: new URL('../assets/hero/mascot-green-320w.webp', import.meta.url).href,
     rect: { x: 206, y: 400, width: 188, height: 234 },
     transformOrigin: '52% 94%',
     zIndex: 32,
@@ -151,6 +154,7 @@ export const MASCOTS_CONFIG: MascotConfig[] = [
     label: 'نمونه نقش: همراه گزارش و داده',
     role: 'پشتیبانی از گزارش‌گیری بر پایه امکانات فعال',
     src: new URL('../assets/hero/mascot-purple-560.webp', import.meta.url).href,
+    smallSrc: new URL('../assets/hero/mascot-purple-320w.webp', import.meta.url).href,
     rect: { x: 615, y: 434, width: 217, height: 202 },
     transformOrigin: '48% 94%',
     zIndex: 32,

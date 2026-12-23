@@ -6,6 +6,7 @@ import {
 } from '../../config/ecosystemConfig';
 import type { ThemeMode } from '../../config/heroConfig';
 import { RESPONSIVE_LAYOUT_BREAKPOINTS } from '../../config/layout';
+import { useViewportAtLeast } from '../../hooks/useViewportSize';
 import { AgentIllustrationScene } from './AgentIllustrationScene';
 import { DashboardIllustrationScene } from './DashboardIllustrationScene';
 import { EcosystemConnector } from './EcosystemConnector';
@@ -31,15 +32,7 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
   );
   const effectiveStatic = isStatic || prefersReducedMotion;
   const [hoveredCard, setHoveredCard] = useState<EcosystemProductId | null>(null);
-  const [viewportW, setViewportW] = useState<number>(
-    typeof window !== 'undefined' ? window.innerWidth : 1440
-  );
-
-  useEffect(() => {
-    const onResize = () => setViewportW(window.innerWidth);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+  const isDesktopTwoCol = useViewportAtLeast(RESPONSIVE_LAYOUT_BREAKPOINTS.desktop);
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -86,9 +79,8 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
     }, { threshold: 0.08 });
     root.querySelectorAll('.ecosystem-product-card').forEach(card => observer.observe(card));
     return () => observer.disconnect();
-  }, [effectiveStatic, viewportW >= RESPONSIVE_LAYOUT_BREAKPOINTS.desktop]);
+  }, [effectiveStatic, isDesktopTwoCol]);
 
-  const isDesktopTwoCol = viewportW >= RESPONSIVE_LAYOUT_BREAKPOINTS.desktop;
   const pauseCardMotion = hoveredCard !== null;
 
   return (

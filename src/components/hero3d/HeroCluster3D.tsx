@@ -10,6 +10,7 @@ interface HeroCluster3DProps {
   theme: ThemeMode;
   parallax: { nx: number; ny: number };
   isStatic: boolean;
+  renderScale?: number;
 }
 
 /**
@@ -21,6 +22,7 @@ export const HeroCluster3D: React.FC<HeroCluster3DProps> = ({
   theme,
   parallax,
   isStatic,
+  renderScale = 1,
 }) => {
   return (
     <div
@@ -34,10 +36,10 @@ export const HeroCluster3D: React.FC<HeroCluster3DProps> = ({
       <CircularPlatform theme={theme} parallax={parallax} isStatic={isStatic} />
 
       {/* Central ARVICA Lab Console + Glowing Flask Overlay */}
-      <CentralConsole theme={theme} parallax={parallax} isStatic={isStatic} />
+      <CentralConsole theme={theme} parallax={parallax} isStatic={isStatic} renderScale={renderScale} />
 
       {/* 3 Floating Frosted Glass 3D Interface Cards */}
-      <FloatingInterfaces theme={theme} parallax={parallax} isStatic={isStatic} />
+      <FloatingInterfaces theme={theme} parallax={parallax} isStatic={isStatic} renderScale={renderScale} />
 
       {/* 3 Independent Mascot Characters (each with blinking, float, parallax & contact shadow) */}
       <div className="pointer-events-auto">
@@ -48,6 +50,7 @@ export const HeroCluster3D: React.FC<HeroCluster3DProps> = ({
             theme={theme}
             parallax={parallax}
             isStatic={isStatic}
+            renderScale={renderScale}
           />
         ))}
       </div>

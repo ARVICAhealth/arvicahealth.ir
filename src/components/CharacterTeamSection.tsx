@@ -2,11 +2,28 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Headset } from 'lucide-react';
 import type { ThemeMode } from '../config/heroConfig';
 import reception from '../assets/team/reception.webp';
+import reception440 from '../assets/team/reception-440w.webp';
 import patient from '../assets/team/patient.webp';
+import patient440 from '../assets/team/patient-440w.webp';
 import manager from '../assets/team/manager.webp';
+import manager440 from '../assets/team/manager-440w.webp';
 import sampleRack from '../assets/team/sample-rack.webp';
 import flask from '../assets/team/flask.webp';
 import './CharacterTeamSection.css';
+
+/** Account for the scene's actual cap and native TV zoom, not just viewport width. */
+function teamImageSizes(fraction: number) {
+  const maxWidth = 976 * fraction;
+  return [
+    `(min-width: 7680px) and (min-height: 2160px) ${Math.ceil(maxWidth * 2)}px`,
+    `(min-width: 5120px) and (min-height: 1800px) ${Math.ceil(maxWidth * 1.75)}px`,
+    `(min-width: 3840px) and (min-height: 1400px) ${Math.ceil(maxWidth * 1.5)}px`,
+    `(min-width: 3200px) and (min-height: 1200px) ${Math.ceil(maxWidth * 1.3)}px`,
+    `(min-width: 2560px) and (min-height: 900px) ${Math.ceil(maxWidth * 1.15)}px`,
+    `(min-width: 1280px) min(${Math.ceil(maxWidth)}px, ${53.7 * fraction}vw)`,
+    `min(${Math.ceil(688 * fraction)}px, ${100 * fraction}vw)`,
+  ].join(', ');
+}
 
 interface CharacterTeamSectionProps {
   theme: ThemeMode;
@@ -87,9 +104,9 @@ export function CharacterTeamSection({ theme, isStatic, onRequestDemo, onFreeAdv
           <img className="character-team__rack" src={sampleRack} width={429} height={297} alt="" />
           <img className="character-team__flask" src={flask} width={237} height={297} alt="" />
         </div>
-        <img className="character-team__manager" src={manager} width={804} height={741} alt="دستیار بنفش با عینک و نمودار" loading={isStatic ? 'eager' : 'lazy'} decoding="async" />
-        <img className="character-team__reception" src={reception} width={654} height={771} alt="دستیار سبز در حال دست تکان دادن با تبلت" loading={isStatic ? 'eager' : 'lazy'} decoding="async" />
-        <img className="character-team__patient" src={patient} width={858} height={807} alt="دستیار آبی با هدست و روپوش سفید" loading={isStatic ? 'eager' : 'lazy'} decoding="async" />
+        <img className="character-team__manager" src={manager} srcSet={`${manager440} 440w, ${manager} 804w`} sizes={teamImageSizes(0.335)} width={804} height={741} alt="دستیار بنفش با عینک و نمودار" loading={isStatic ? 'eager' : 'lazy'} decoding="async" />
+        <img className="character-team__reception" src={reception} srcSet={`${reception440} 440w, ${reception} 654w`} sizes={teamImageSizes(0.2725)} width={654} height={771} alt="دستیار سبز در حال دست تکان دادن با تبلت" loading={isStatic ? 'eager' : 'lazy'} decoding="async" />
+        <img className="character-team__patient" src={patient} srcSet={`${patient440} 440w, ${patient} 858w`} sizes={teamImageSizes(0.3575)} width={858} height={807} alt="دستیار آبی با هدست و روپوش سفید" loading={isStatic ? 'eager' : 'lazy'} decoding="async" />
       </div>
       <svg className="character-team__molecule" aria-hidden="true" viewBox="0 0 148 143" fill="none">
         <path d="M0 63l38-6 18-36 39-5 24 29-18 36-39 6-24-30M62 87 45 121 8 127 0 114m45 7 22 23m52-99 25-4" stroke="currentColor" strokeWidth="2" />

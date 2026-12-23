@@ -1,4 +1,5 @@
 import { useEffect, useState, type RefObject } from 'react';
+import { createRafBatch } from './rafBatch';
 
 /**
  * Desktop sections are drawn on a fixed reference artboard and scaled. When the real content
@@ -34,13 +35,14 @@ export function useArtboardContentHeight(
 
     measure();
     if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(measure);
+    const batch = createRafBatch(measure);
+    const observer = new ResizeObserver(batch.schedule);
     for (const child of Array.from(artboard.children)) observer.observe(child);
     // Observe one level deeper so content growing inside a fixed wrapper is caught too
     for (const child of Array.from(artboard.children)) {
       for (const grand of Array.from(child.children)) observer.observe(grand);
     }
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); batch.cancel(); };
   }, [artboardRef, minHeight, enabled, bottomPadding]);
 
   return height;

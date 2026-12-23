@@ -1,9 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useArtboardContentHeight } from '../../hooks/useArtboardContentHeight';
+import { useViewportWidth } from '../../hooks/useViewportSize';
 import {
   computeSectionScale,
   INDUSTRY_SOLUTIONS,
-  INDUSTRY_TABS,
+  COMPARISON_IMAGE_SIZES,
+  comparisonImageSrcSet,
   SOLUTIONS_DEFAULT_SPLIT_PCT,
   SOLUTIONS_REF_HEIGHT,
   SOLUTIONS_REF_WIDTH,
@@ -28,38 +30,67 @@ export const SolutionsTransformationSection: React.FC<
     useState<IndustryId>('diagnostic-labs');
   const [isInView, setIsInView] = useState(isStatic);
   const [hasEntered, setHasEntered] = useState(isStatic);
-  const [viewportW, setViewportW] = useState<number>(
-    typeof window !== 'undefined' ? window.innerWidth : SOLUTIONS_REF_WIDTH
-  );
+  const viewportW = useViewportWidth();
 
-  useEffect(() => {
-    const onResize = () => setViewportW(window.innerWidth);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+  const [pendingIndustry, setPendingIndustry] = useState<IndustryId | null>(null);
+  const [sceneError, setSceneError] = useState(false);
+  const selectionVersion = useRef(0);
+  const prefetchCache = useRef(new Map<string, Promise<HTMLImageElement[]>>());
+
+  /** Prefetch only an intended pair, using precisely the same responsive
+   * candidate-selection attributes as the mounted scene. No all-six timer. */
+  const loadIndustry = useCallback((id: IndustryId) => {
+    const key = `${id}:${window.innerWidth}:${window.innerHeight}:${window.devicePixelRatio}`;
+    const existing = prefetchCache.current.get(key);
+    if (existing) return existing;
+    const config = INDUSTRY_SOLUTIONS[id];
+    const loading = Promise.all([config.beforeImage, config.afterImage].map((source) => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.sizes = COMPARISON_IMAGE_SIZES;
+      image.srcset = comparisonImageSrcSet(source);
+      image.src = source;
+      return image.decode().then(() => image);
+    }));
+    // Retain decoded image objects for the current viewport, rather than
+    // accumulating decoded surfaces through every responsive resize.
+    if (prefetchCache.current.size >= 8) prefetchCache.current.clear();
+    prefetchCache.current.set(key, loading);
+    // A failed or interrupted load remains retryable.
+    void loading.catch(() => prefetchCache.current.delete(key));
+    return loading;
   }, []);
 
-  // Warm the comparison images only once the section is near the viewport, so the
-  // first screen of the home page does not download all eight scenes up front.
-  useEffect(() => {
-    if (typeof window === 'undefined' || !hasEntered) return;
-    const primary = INDUSTRY_SOLUTIONS['diagnostic-labs'];
-    [primary.beforeImage, primary.afterImage].forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
+  const warmOnIntent = useCallback((id: IndustryId) => {
+    if (id === selectedIndustry) return;
+    const connection = (navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }).connection;
+    if (connection?.saveData || connection?.effectiveType?.includes('2g')) return;
+    void loadIndustry(id).catch(() => undefined);
+  }, [loadIndustry, selectedIndustry]);
 
-    const timer = window.setTimeout(() => {
-      INDUSTRY_TABS.forEach((t) => {
-        if (t.id === 'diagnostic-labs') return;
-        const cfg = INDUSTRY_SOLUTIONS[t.id];
-        [cfg.beforeImage, cfg.afterImage].forEach((src) => {
-          const img = new Image();
-          img.src = src;
-        });
-      });
-    }, 800);
-    return () => window.clearTimeout(timer);
-  }, [hasEntered]);
+  const selectIndustry = useCallback(async (id: IndustryId) => {
+    const version = ++selectionVersion.current;
+    setSceneError(false);
+    if (id === selectedIndustry) {
+      setPendingIndustry(null);
+      return;
+    }
+    // Keep the existing comparison, its handle and information visible
+    // while the selected images download and decode.
+    setPendingIndustry(id);
+    try {
+      await loadIndustry(id);
+      if (selectionVersion.current === version) setSelectedIndustry(id);
+    } catch {
+      if (selectionVersion.current === version) setSceneError(true);
+    } finally {
+      if (selectionVersion.current === version) setPendingIndustry(null);
+    }
+  }, [loadIndustry, selectedIndustry]);
+
+  useEffect(() => () => { selectionVersion.current += 1; }, []);
 
   // IntersectionObserver pauses offscreen loops & triggers entrance + discovery sweep
   useEffect(() => {
@@ -107,6 +138,9 @@ export const SolutionsTransformationSection: React.FC<
         ...(layout === 'desktop' ? { height: `${Math.round(artboardHeight * scale)}px` } : {}),
       } as React.CSSProperties}
     >
+      <span className="sr-only" role="status">
+        {sceneError ? 'تصویر راهکار بارگیری نشد؛ دوباره تلاش کنید.' : pendingIndustry ? 'در حال آماده‌سازی تصویر راهکار انتخابی' : ''}
+      </span>
       {layout === 'desktop' ? (
         /* DESKTOP: Exact 1672x861 Proportional Artboard */
         <div className="relative z-10 flex h-full w-full items-start justify-center">
@@ -133,7 +167,9 @@ export const SolutionsTransformationSection: React.FC<
             <div className="absolute inset-x-0 top-[177px] mx-auto w-[1260px]">
               <IndustrySelector
                 selectedIndustry={selectedIndustry}
-                onSelectIndustry={setSelectedIndustry}
+                onSelectIndustry={selectIndustry}
+                onIntent={warmOnIntent}
+                pendingIndustry={pendingIndustry}
                 theme={theme}
                 isStatic={isStatic}
                 isVisible={hasEntered}
@@ -167,7 +203,9 @@ export const SolutionsTransformationSection: React.FC<
           <div className="mt-6 w-full max-w-[780px]">
             <IndustrySelector
               selectedIndustry={selectedIndustry}
-              onSelectIndustry={setSelectedIndustry}
+              onSelectIndustry={selectIndustry}
+                onIntent={warmOnIntent}
+                pendingIndustry={pendingIndustry}
               theme={theme}
               isStatic={isStatic}
               isVisible={hasEntered}

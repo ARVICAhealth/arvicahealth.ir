@@ -37,6 +37,7 @@ export const EcosystemConnector: React.FC<EcosystemConnectorProps> = ({
       {/* Curved Energy Connecting Beams & Traveling Data Particles */}
       <svg
         viewBox={isVertical ? '0 0 220 112' : '0 0 220 156'}
+        data-motion-smil=""
         className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
       >
         <defs>
@@ -177,6 +178,7 @@ export const EcosystemConnector: React.FC<EcosystemConnectorProps> = ({
         {/* Slowly Rotating Orbital Ring */}
         <svg
           viewBox="0 0 126 126"
+          data-motion-loop=""
           className="pointer-events-none absolute inset-0 h-full w-full"
           style={
             animate
