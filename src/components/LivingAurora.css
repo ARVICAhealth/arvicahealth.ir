@@ -1,0 +1,83 @@
+/* A single open field with distinct drifting optical color volumes.
+   No raster background, canvas loop, framework or section seam. */
+.living-aurora {
+  --field-lavender: rgba(159,132,248,.42);
+  --field-ice: rgba(119,208,228,.32);
+  --field-violet: rgba(191,155,250,.40);
+  --field-rose: rgba(224,195,245,.36);
+  --field-node: #796ebd;
+  --field-bond: #9c8bcd;
+  background: linear-gradient(160deg,#f9f8ff 0%,#f6f5fd 24%,#f9fbfe 48%,#f4f0fc 74%,#eeeafa 100%);
+  overflow: hidden;
+  isolation: isolate;
+}
+.dark .living-aurora {
+  --field-lavender: rgba(110,75,225,.52);
+  --field-ice: rgba(33,137,159,.36);
+  --field-violet: rgba(98,72,187,.48);
+  --field-rose: rgba(154,75,206,.31);
+  --field-node: #b6a3f3;
+  --field-bond: #a89cdb;
+  background: linear-gradient(155deg,#0d0e25 0%,#10102b 24%,#0d1528 48%,#15102c 74%,#100d29 100%);
+}
+.aurora-volume {
+ position:absolute; width:clamp(480px,76vw,1120px); height:clamp(420px,64vw,880px);
+ border-radius:50%; pointer-events:none; opacity:.82; transform-origin:50% 50%;
+ background:radial-gradient(ellipse at 50% 50%, var(--tone) 0%,var(--tone) 8%,transparent 69%);
+ transform:translate3d(-50%,-50%,0) scale(1);
+ animation: aurora-drift var(--period,16s) ease-in-out infinite alternate;
+ animation-delay:var(--delay,0s);
+}
+.aurora-volume.is-small {width:clamp(330px,49vw,760px);height:clamp(320px,47vw,640px);}
+.aurora-volume[data-tone="lavender"]{--tone:var(--field-lavender);}
+.aurora-volume[data-tone="ice"]{--tone:var(--field-ice);}
+.aurora-volume[data-tone="violet"]{--tone:var(--field-violet);}
+.aurora-volume[data-tone="rose"]{--tone:var(--field-rose);}
+@keyframes aurora-drift {
+ 0% { transform:translate3d(-64%,-57%,0) scale(.9);opacity:.60; }
+ 45% { transform:translate3d(-42%,-42%,0) scale(1.05);opacity:.88; }
+ 100% { transform:translate3d(-28%,-52%,0) scale(1.12);opacity:.78; }
+}
+.aurora-constellation {
+ position:absolute;width:clamp(138px,17vw,248px);height:auto;opacity:.34;pointer-events:none;
+ transform:translate3d(-50%,-50%,0);
+ animation:aurora-constellation-float 13s ease-in-out infinite alternate;
+ animation-delay:var(--delay,0s);
+}
+.aurora-constellation path {fill:none;stroke:var(--field-bond);stroke-width:1;stroke-opacity:.55;vector-effect:non-scaling-stroke;}
+.aurora-constellation circle {fill:var(--field-node);stroke:rgba(255,255,255,.55);stroke-width:.7;}
+.dark .aurora-constellation {opacity:.33}
+@keyframes aurora-constellation-float{
+ from {transform:translate3d(-50%,-50%,0) rotate(-5deg);opacity:.21}
+ to {transform:translate3d(calc(-50% + 28px),calc(-50% - 33px),0) rotate(3deg);opacity:.42}
+}
+.aurora-specimen {
+ position:absolute; width:clamp(18px,3vw,42px); aspect-ratio:1;border-radius:50%;pointer-events:none;
+ background: radial-gradient(circle at 30% 23%,#ffffffdd 0%,#fff5 16%,transparent 27%), radial-gradient(circle at 35% 35%,#dfd4ff 0%,#a08be2 50%,#b4d7ed 81%,#ffffff90 98%); opacity:.34;
+ transform:translate3d(-50%,-50%,0);box-shadow:inset 0 0 0 1px #ffffff90;
+ animation:aurora-specimen-float var(--period,12s) ease-in-out infinite alternate;
+ animation-delay:var(--delay,0s);
+}
+.dark .aurora-specimen { background:radial-gradient(circle at 30% 23%,#e0e0ffcf 0%,#7778b155 20%,transparent 30%),radial-gradient(circle at 38% 38%,#8c7cce 0%,#40407c 55%,#6ca8bd 90%);opacity:.36;box-shadow:inset 0 0 0 1px #baa4e36b}
+@keyframes aurora-specimen-float {
+ from {transform:translate3d(-50%,-50%,0) scale(.9);opacity:.22}
+ to {transform:translate3d(calc(-50% - 26px),calc(-50% + 36px),0) scale(1.11);opacity:.42}
+}
+
+/* Offscreen/hidden elements keep their current appearance but stop moving.
+   Only nearby, visible elements animate; no will-change on a full-page surface. */
+.living-aurora [data-aurora-part] {
+  animation-play-state: paused;
+}
+.living-aurora[data-motion="running"] [data-aurora-visible="true"] {
+  animation-play-state: running;
+}
+@media (max-width: 767px) {
+  .aurora-volume { width: clamp(330px, 125vw, 570px); height: clamp(330px, 110vw, 560px); opacity: .62; }
+  .aurora-volume.is-small { width: 330px; height: 340px; }
+  .aurora-constellation { width: 108px; opacity: .24; }
+  .aurora-specimen { width: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .living-aurora [data-aurora-part] { animation: none !important; }
+}
