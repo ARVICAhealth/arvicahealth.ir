@@ -1,0 +1,327 @@
+/* Approved compact four-role artwork; the parent scales the fixed artboard uniformly. */
+.agent-workflow {
+  position: relative;
+  width: 400px;
+  height: 420px;
+  isolation: isolate;
+  --wf-ink: #211b4d;
+  --wf-muted: #706891;
+  --wf-line: #ddd4f7;
+  --wf-surface: rgba(255, 255, 255, 0.92);
+  --wf-glow: rgba(130, 92, 245, 0.13);
+  --wf-chip: #f6f2ff;
+  --wf-shadow: rgba(81, 51, 151, 0.14);
+}
+
+.agent-workflow--dark {
+  --wf-ink: #f3f0ff;
+  --wf-muted: #c0b9e2;
+  --wf-line: rgba(175, 156, 255, 0.34);
+  --wf-surface: rgba(33, 27, 76, 0.96);
+  --wf-glow: rgba(126, 91, 250, 0.22);
+  --wf-chip: #251f4e;
+  --wf-shadow: rgba(3, 2, 18, 0.4);
+}
+
+.agent-workflow::before {
+  content: '';
+  position: absolute;
+  inset: 30px 0;
+  background: radial-gradient(ellipse at 32% 52%, var(--wf-glow), transparent 65%);
+  z-index: -1;
+}
+
+.agent-workflow__header {
+  position: absolute;
+  z-index: 2;
+  left: 17px;
+  right: 17px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  direction: rtl;
+}
+
+.agent-workflow__header strong {
+  font-size: 18px;
+  color: var(--wf-ink);
+  font-weight: 850;
+}
+
+.agent-workflow__sample {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--wf-muted);
+  border: 1px solid var(--wf-line);
+  border-radius: 999px;
+  background: var(--wf-chip);
+  padding: 4px 11px;
+}
+
+.agent-workflow__panel {
+  position: absolute;
+  inset: 0 0 78px;
+  touch-action: pan-y;
+}
+
+.agent-workflow__state {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.agent-workflow__connections {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 400px;
+  height: 420px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.agent-workflow__connections path {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 4 6;
+}
+
+.agent-workflow__node {
+  position: absolute;
+  left: 2px;
+  top: 89px;
+  width: 157px;
+  height: 176px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 2;
+}
+
+.agent-workflow__node img {
+  width: 181px;
+  max-width: none;
+  height: 157px;
+  object-fit: contain;
+  filter: drop-shadow(0 11px 15px var(--wf-shadow));
+}
+
+.agent-workflow__node-label {
+  margin-top: -1px;
+  border-radius: 20px;
+  padding: 4px 12px;
+  color: var(--wf-ink);
+  border: 1px solid var(--role-accent);
+  background: var(--wf-chip);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  direction: rtl;
+}
+
+.agent-workflow__cards {
+  position: absolute;
+  left: 173px;
+  right: 14px;
+  top: 49px;
+  display: grid;
+  gap: 10px;
+  z-index: 3;
+  direction: rtl;
+}
+
+.agent-workflow__task {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 80px;
+  padding: 10px 11px;
+  border: 1px solid var(--wf-line);
+  border-radius: 16px;
+  background: var(--wf-surface);
+  box-shadow: 0 10px 24px -11px var(--wf-shadow);
+}
+
+.agent-workflow__task::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wf-accent);
+  box-shadow: 0 0 0 4px var(--wf-chip);
+}
+
+.agent-workflow__task--guide { --wf-accent: #198779; --wf-bg: #dcf7ee; --wf-icon: #138572; }
+.agent-workflow__task--routine { --wf-accent: #7c58db; --wf-bg: #ede5ff; --wf-icon: #7041d2; }
+.agent-workflow__task--review { --wf-accent: #c38430; --wf-bg: #fff0d6; --wf-icon: #a46b1c; }
+.agent-workflow--dark .agent-workflow__task--guide { --wf-accent: #81d9c3; --wf-bg: #1e4944; --wf-icon: #9aefdc; }
+.agent-workflow--dark .agent-workflow__task--routine { --wf-accent: #b09af8; --wf-bg: #483473; --wf-icon: #d8c6ff; }
+.agent-workflow--dark .agent-workflow__task--review { --wf-accent: #deb46d; --wf-bg: #493e3a; --wf-icon: #f7d49e; }
+
+.agent-workflow__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 12px;
+  background: var(--wf-bg);
+  color: var(--wf-icon);
+}
+
+.agent-workflow__icon svg { width: 22px; height: 22px; stroke-width: 1.9; }
+.agent-workflow__task strong {
+  display: block;
+  line-height: 1.6;
+  color: var(--wf-ink);
+  font-size: 15.5px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.agent-workflow__task small {
+  display: block;
+  white-space: nowrap;
+  color: var(--wf-muted);
+  font-size: 12px;
+}
+
+.agent-workflow__footer {
+  position: absolute;
+  bottom: 5px;
+  left: 15px;
+  right: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  direction: rtl;
+  color: var(--wf-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  padding-top: 6px;
+}
+
+.agent-workflow__footer svg { width: 15px; height: 15px; flex: none; stroke-width: 2; }
+
+.agent-workflow__tabs {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 2px;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  direction: rtl;
+  border-top: 1px solid var(--wf-line);
+  padding-top: 8px;
+}
+
+.agent-workflow__tab {
+  position: relative;
+  display: grid;
+  grid-template-rows: 42px auto;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: 70px;
+  min-width: 0;
+  border: 1px solid var(--wf-line);
+  border-radius: 13px;
+  background: var(--wf-surface);
+  color: var(--wf-muted);
+  font-size: 13px;
+  line-height: 1.05;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.agent-workflow--animated .agent-workflow__tab {
+  transition: border-color 220ms, background-color 220ms, box-shadow 220ms, transform 220ms;
+}
+
+.agent-workflow__tab img {
+  width: 54px;
+  height: 42px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.agent-workflow__tab[aria-selected='true'] {
+  border: 2px solid var(--tab-accent);
+  background: var(--wf-chip);
+  color: var(--wf-ink);
+  box-shadow: 0 6px 16px -8px var(--tab-accent);
+}
+
+.agent-workflow__tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--tab-accent);
+}
+
+.agent-workflow__tab:focus-visible { outline: 2px solid var(--tab-accent); outline-offset: 3px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .agent-workflow--animated .agent-workflow__tab:hover { transform: translateY(-2px); }
+}
+
+.agent-workflow__tab[data-role='blue'] { --tab-accent: #3985e5; }
+.agent-workflow__tab[data-role='green'] { --tab-accent: #159b82; }
+.agent-workflow__tab[data-role='purple'] { --tab-accent: #9164e8; }
+.agent-workflow__tab[data-role='red'] { --tab-accent: #d85867; }
+
+.agent-workflow[data-role='blue'] { --role-accent: #2563b6; }
+.agent-workflow[data-role='green'] { --role-accent: #198779; }
+.agent-workflow[data-role='purple'] { --role-accent: #7c58db; }
+.agent-workflow[data-role='red'] { --role-accent: #c34759; }
+.agent-workflow--dark[data-role='blue'] { --role-accent: #93c5fd; }
+.agent-workflow--dark[data-role='green'] { --role-accent: #81d9c3; }
+.agent-workflow--dark[data-role='purple'] { --role-accent: #c4b5fd; }
+.agent-workflow--dark[data-role='red'] { --role-accent: #ff9eaa; }
+
+/* The red assistant faces its own task cards, without changing its original asset. */
+.agent-workflow[data-role='red'] .agent-workflow__node img,
+.agent-workflow__tab[data-role='red'] img { transform: scaleX(-1); }
+
+/* Finite, composited transitions only when a visible carousel changes; no auto-advance or timer. */
+.agent-workflow--animated .agent-workflow__node,
+.agent-workflow--animated .agent-workflow__cards {
+  animation: agent-workflow-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.agent-workflow--animated .agent-workflow__connections path {
+  animation: agent-workflow-flow 420ms ease-out both;
+}
+
+@keyframes agent-workflow-in {
+  from { opacity: 0.65; transform: translate3d(0, 4px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes agent-workflow-flow {
+  from { stroke-dashoffset: 20; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-workflow *, .agent-workflow *::before, .agent-workflow *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -17,24 +17,6 @@ export interface ProductCardContent {
   highlights: { label: string; value: string }[];
 }
 
-export interface ChatDemoMessage {
-  id: string;
-  sender: 'patient' | 'agent';
-  text: string;
-}
-
-export interface ChatDemoAction {
-  id: string;
-  label: string;
-}
-
-export interface ChatDemoConversation {
-  id: string;
-  messages: ChatDemoMessage[];
-  actions: ChatDemoAction[];
-  requiresAgenticWorkflow: boolean;
-}
-
 export interface DashboardKpiItem {
   id: string;
   label: string;
@@ -57,9 +39,6 @@ export const ECOSYSTEM_ANIMATION_CONFIG = {
   cardStaggerMs: 140,
   connectorDelayMs: 260,
   maxTiltDeg: 2.0,
-  mascotFloatDurationSec: 5.6,
-  floatingIconDurationSec: 6.2,
-  chatCycleIntervalMs: 3600,
   kpiToggleIntervalMs: 4200,
   connectorOrbitDurationSec: 18,
   particleTravelDurationSec: 2.8,
@@ -118,61 +97,6 @@ export const DASHBOARD_KPIS: DashboardKpiItem[] = [
   { id: 'workflow', label: 'نمونه نمایشی', value: 'جریان کار', altValue: 'گزارش‌گیری' },
   { id: 'automation', label: 'نمونه نمایشی', value: 'کارهای منتخب', altValue: 'پیگیری کارها' },
   { id: 'quality', label: 'نمونه نمایشی', value: 'بازبینی انسانی', altValue: 'دسترسی تعریف‌شده' },
-];
-
-export const CHAT_DEMO_CONVERSATIONS: ChatDemoConversation[] = [
-  {
-    id: 'lab-preparation',
-    messages: [
-      { id: 'm1', sender: 'patient', text: 'برای آشنایی با خدمات آزمایشگاه از کجا شروع کنم؟ 🙂' },
-      { id: 'm2', sender: 'agent', text: 'با کمال میل 🌷 بر اساس اطلاعات تأییدشده مرکز، راهنمای مناسب را نشان می‌دهم.' },
-    ],
-    actions: [
-      { id: 'classify-prep', label: 'پرسش دریافت شد' },
-      { id: 'find-prep-guide', label: 'راهنمای مرتبط بررسی شد' },
-      { id: 'prepare-prep-answer', label: 'گام بعدی روشن شد' },
-    ],
-    requiresAgenticWorkflow: true,
-  },
-  {
-    id: 'reschedule-visit',
-    messages: [
-      { id: 'm3', sender: 'patient', text: 'چه کارهایی را می‌توان خودکار کرد؟ 😊' },
-      { id: 'm4', sender: 'agent', text: '🌿 ابتدا گردش‌کار و دسترسی‌های موردنیاز را بررسی می‌کنیم.' },
-    ],
-    actions: [
-      { id: 'classify-reschedule', label: 'وظایف تکراری شناسایی شدند' },
-      { id: 'check-options', label: 'نیاز به دسترسی بررسی شد' },
-      { id: 'confirm-selection', label: 'پیکربندی با تیم شماست' },
-    ],
-    requiresAgenticWorkflow: true,
-  },
-  {
-    id: 'result-follow-up',
-    messages: [
-      { id: 'm5', sender: 'patient', text: 'برای مجموعه ما کدام دستیار مناسب است؟ 🙋' },
-      { id: 'm6', sender: 'agent', text: '😊 انتخاب آن به وظایف روزمره و امکانات فعال مرکز بستگی دارد.' },
-    ],
-    actions: [
-      { id: 'identify-follow-up', label: 'نیاز مجموعه مشخص می‌شود' },
-      { id: 'find-follow-up', label: 'نقش دستیار بررسی می‌شود' },
-      { id: 'prepare-follow-up', label: 'گام بعدی پیشنهاد می‌شود' },
-    ],
-    requiresAgenticWorkflow: true,
-  },
-  {
-    id: 'multiple-visits',
-    messages: [
-      { id: 'm7', sender: 'patient', text: 'از کجا برای دیجیتالی‌شدن شروع کنیم؟ 🙏' },
-      { id: 'm8', sender: 'agent', text: '🌸 با شناخت فرایندهای فعلی، اندازه مجموعه و اولویت‌های شما.' },
-    ],
-    actions: [
-      { id: 'separate-requests', label: 'فرایندها مرور می‌شوند' },
-      { id: 'prepare-visits', label: 'فرصت‌های اتوماسیون سنجیده می‌شوند' },
-      { id: 'share-choices', label: 'مسیر متناسب طراحی می‌شود' },
-    ],
-    requiresAgenticWorkflow: true,
-  },
 ];
 
 export function clampTiltAngle(angleDeg: number, maxDeg = ECOSYSTEM_ANIMATION_CONFIG.maxTiltDeg): number {

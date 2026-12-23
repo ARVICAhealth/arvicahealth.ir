@@ -93,10 +93,9 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
                 isStatic={effectiveStatic}
                 onExplore={onExploreProduct}
                 onHoverChange={(h) => setHoveredCard(h ? 'ai-agents' : null)}
-                renderScene={(p) => (
+                renderScene={() => (
                   <AgentIllustrationScene
                     theme={theme}
-                    parallax={p}
                     isStatic={effectiveStatic}
                     isInView={isInView}
                     isPaused={pauseCardMotion}
@@ -159,10 +158,9 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
                 isStatic={effectiveStatic}
                 onExplore={onExploreProduct}
                 onHoverChange={(h) => setHoveredCard(h ? 'ai-agents' : null)}
-                renderScene={(p) => (
+                renderScene={() => (
                   <AgentIllustrationScene
                     theme={theme}
-                    parallax={p}
                     isStatic={effectiveStatic}
                     isInView={isInView}
                     isPaused={pauseCardMotion}
