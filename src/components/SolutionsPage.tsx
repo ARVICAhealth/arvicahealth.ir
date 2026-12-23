@@ -171,7 +171,7 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
         </div>
 
         <div className="sol-map sol-reveal sol-reveal--zoom" data-sol-reveal>
-          <svg className="sol-map__bridges" viewBox="0 0 1000 800" aria-hidden="true">
+          <svg className="sol-map__bridges" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="sol-bridge" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stopColor="#9ff3e4" />

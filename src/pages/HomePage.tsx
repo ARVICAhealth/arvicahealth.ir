@@ -1,4 +1,5 @@
-import { useRef, type ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
+import './HomePage.css';
 import { prefersNoMotion } from '../hooks/useRouteScroll';
 import { EnergySectionDivider } from '../components/EnergySectionDivider';
 
@@ -62,22 +63,23 @@ export function HomePage({
       <section
         ref={heroRef}
         aria-label="معرفی پلتفرم آزمایشگاه هوشمند سلامت هوشمند آرویکا"
-        className="relative w-full overflow-hidden"
+        className={`home-hero relative w-full overflow-hidden ${mode === 'desktop' ? 'home-hero--desktop' : ''}`}
         style={{
+          '--hero-artboard-scale': scale,
           minHeight: mode === 'desktop' ? `${Math.round(REFERENCE_HEIGHT * scale)}px` : '100svh',
           height: mode === 'desktop' ? `${Math.round(REFERENCE_HEIGHT * scale)}px` : 'auto',
-        }}
+        } as CSSProperties}
       >
         {mode === 'desktop' ? (
           /* DESKTOP & LAPTOP: Scaled 1672x941 Reference Artboard */
           <>
             {/* Keep desktop navigation anchored to the hero viewport, outside the vertically centered artboard. */}
             <div
-              className="absolute left-1/2 top-6 z-50"
+              key="desktop-nav" className="home-hero-navbar absolute left-1/2 top-6 z-50"
               style={{
-                width: `${REFERENCE_WIDTH - 342}px`,
+                width: `min(calc(100% - 48px), ${Math.round((REFERENCE_WIDTH - 342) * scale)}px)`,
                 height: '72px',
-                transform: `translateX(-50%) scale(${scale})`,
+                transform: 'translateX(-50%)',
                 transformOrigin: 'top center',
               }}
             >
@@ -132,12 +134,12 @@ export function HomePage({
           </>
         ) : (
           /* TABLET & MOBILE RESPONSIVE LAYOUT */
-          <div className="relative z-10 mx-auto flex w-full max-w-[960px] flex-col px-4 pt-4 pb-12 sm:px-6 sm:pt-6">
+          <div key="mobile-flow" className="home-hero-mobile-flow relative z-10 mx-auto flex w-full max-w-[960px] flex-col px-4 pt-4 pb-12 sm:px-6 sm:pt-6">
             <div className="h-[62px] sm:h-[68px] w-full">
               {sharedNavbar}
             </div>
 
-            <div className="mt-8 sm:mt-10 flex flex-col items-center gap-6">
+            <div className="home-hero-mobile-content mt-8 sm:mt-10 flex flex-col items-center gap-6">
               <div className="w-full max-w-[540px]">
                 <HeroContent
                   theme={theme}

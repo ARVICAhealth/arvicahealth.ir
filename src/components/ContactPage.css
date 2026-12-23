@@ -1,6 +1,6 @@
 /* Contact-only feedback. Keep layout stable and avoid animating geometry. */
 .contact-form {
-  --contact-focus: #7950d7;
+  --contact-focus: #6a3bc9;
   --contact-focus-glow: rgb(121 80 215 / 16%);
   --contact-error: #be3457;
   --contact-error-glow: rgb(190 52 87 / 15%);

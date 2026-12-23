@@ -631,7 +631,7 @@
   position: absolute;
   left: 11px;
   right: 11px;
-  bottom: 2px;
+  top: 339px;
   display: grid;
   grid-template-columns: repeat(4,minmax(0,1fr));
   gap: 7px;
@@ -647,12 +647,12 @@
   place-items: center;
   align-content: center;
   gap: 3px;
-  min-height: 70px;
+  min-height: max(70px, calc(44px / var(--artwork-scale, 1)));
   border: 1px solid var(--lc-line);
   border-radius: 13px;
   background: var(--lc-surface);
   color: var(--lc-muted);
-  font-size: 13px;
+  font-size: max(13px, calc(11px / var(--artwork-scale, 1)));
   line-height: 1.05;
   font-weight: 800;
   cursor: pointer;

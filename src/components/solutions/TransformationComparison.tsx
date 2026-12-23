@@ -38,7 +38,7 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
   const discoveryFrameRef = useRef<number | null>(null);
   const discoveryTimeoutRef = useRef<number | null>(null);
 
-  const pointerRef = useRef<{ id: number; left: number; width: number } | null>(null);
+  const pointerRef = useRef<{ id: number; left: number; width: number; grabOffset: number } | null>(null);
   const pendingSplitRef = useRef<number | null>(null);
   const dragFrameRef = useRef<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -159,16 +159,19 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
   const percentAt = (clientX: number) => {
     const rect = pointerRef.current;
     return rect && rect.width > 0
-      ? clampSliderPercent(((clientX - rect.left) / rect.width) * 100)
+      ? clampSliderPercent(((clientX - rect.left - rect.grabOffset) / rect.width) * 100)
       : splitRef.current;
   };
 
-  const startDrag = (e: React.PointerEvent<HTMLDivElement>, moveImmediately: boolean) => {
+  const startDrag = (e: React.PointerEvent<HTMLDivElement>, moveImmediately: boolean, fromHandle = false) => {
     if (!e.isPrimary || (e.button !== 0 && e.pointerType === 'mouse') || pointerRef.current) return;
     const stage = stageRef.current;
     if (!stage) return;
     const rect = stage.getBoundingClientRect();
-    pointerRef.current = { id: e.pointerId, left: rect.left, width: rect.width };
+    pointerRef.current = {
+      id: e.pointerId, left: rect.left, width: rect.width,
+      grabOffset: fromHandle ? e.clientX - rect.left - rect.width * splitRef.current / 100 : 0,
+    };
     cancelDiscovery();
     setIsDragging(true);
     try { stage.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
@@ -321,21 +324,21 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
             onKeyDown={handleSliderKeyDown}
             onPointerDown={(e) => {
               e.stopPropagation();
-              startDrag(e, false);
+              startDrag(e, false, true);
             }}
             style={{
-              left: 'var(--split-pct, 42%)',
+              // Keep the full thumb and focus target in-frame at 0% and 100%.
+              '--comparison-handle-size': isMobile ? '44px' : 'max(52px, calc(44px / var(--solution-layout-scale, 1)))',
+              left: 'clamp(calc(var(--comparison-handle-size) / 2), var(--split-pct, 42%), calc(100% - var(--comparison-handle-size) / 2))',
               top: '50%',
               zIndex: 30,
               touchAction: 'pan-y',
-            }}
+            } as React.CSSProperties}
             className="group/handle absolute -translate-x-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-500 focus-visible:ring-4 focus-visible:ring-violet-500/75"
           >
             {/* Outer Luminous Halo Ring */}
             <div
               className={`flex items-center justify-center rounded-full border-2 transition-transform duration-150 ${
-                isMobile ? 'h-[42px] w-[42px]' : 'h-[52px] w-[52px]'
-              } ${
                 isDragging || isHandleHighlighted
                   ? 'scale-110 ring-4 ring-violet-400/50'
                   : 'group-hover/handle:scale-105 group-focus-visible/handle:ring-4 group-focus-visible/handle:ring-violet-500/75'
@@ -345,6 +348,8 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
                   : 'border-white bg-white/95 shadow-[0_8px_28px_rgba(99,40,223,0.42)]'
               }`}
               style={{
+                width: 'var(--comparison-handle-size)',
+                height: 'var(--comparison-handle-size)',
                 backdropFilter: 'blur(12px)',
                 WebkitBackdropFilter: 'blur(12px)',
               }}

@@ -161,7 +161,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, isStatic = false, o
           <img
             src={dishHero1800}
             srcSet={`${dishHero640} 640w, ${dishHero1800} 1800w`}
-            sizes="(max-width: 767px) 86vw, (max-width: 1279px) 46vw, 560px"
+            sizes="(max-height: 480px) and (orientation: landscape) and (max-width: 559px) 56vh, (max-height: 480px) and (orientation: landscape) and (max-width: 1023px) 74vh, (max-width: 604px) 86vw, (max-width: 1023px) 520px, (max-width: 1279px) 46vw, 560px"
             width={1000}
             height={1000}
             alt="نمای بالا از یک ظرف آزمایشگاهی بزرگ؛ سه شخصیت آرویکا کنار پنل شیشه‌ای، لوله‌های آزمایش و میکروسکوپ"

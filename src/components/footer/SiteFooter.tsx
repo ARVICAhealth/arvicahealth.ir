@@ -196,6 +196,7 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
                   className="site-footer__cta"
                   href="/contact/"
                   onClick={(event) => {
+                    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                     event.preventDefault();
                     onNavigatePage('contact');
                   }}
@@ -249,7 +250,7 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
           <ul className="site-footer__policies" aria-label="سیاست‌ها">
             {policies.map(({ label, href, page }) => (
               <li key={label}>
-                <a href={href} onClick={(event) => { event.preventDefault(); onNavigatePage(page); }}>{label}</a>
+                <a href={href} onClick={(event) => { if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); onNavigatePage(page); }}>{label}</a>
               </li>
             ))}
           </ul>

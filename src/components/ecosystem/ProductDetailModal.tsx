@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { ArrowRight, CheckCircle2, FlaskConical, MessageSquare, X } from 'lucide-react';
 import {
   AI_AGENTS_CONTENT,
@@ -24,7 +24,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!productId) return undefined;
 
     const previouslyFocused = document.activeElement instanceof HTMLElement
@@ -32,9 +32,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const focusFrame = window.requestAnimationFrame(() => {
-      dialogRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
-    });
+    // Focus is part of opening the dialog, not an animation. It should also
+    // work when painting is delayed or motion is disabled.
+    dialogRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -64,10 +64,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.cancelAnimationFrame(focusFrame);
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      previouslyFocused?.focus();
+      previouslyFocused?.focus({ preventScroll: true });
     };
   }, [productId]);
 
@@ -179,7 +178,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             className="h-11 min-w-0 flex-1 cursor-pointer rounded-full px-3 text-sm font-semibold text-white shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 sm:px-6"
             style={{
               background: isDark
-                ? 'linear-gradient(90deg, #4B32C8 0%, #7C5CFF 100%)'
+                ? 'linear-gradient(90deg, #4B32C8 0%, #7354EF 100%)'
                 : 'linear-gradient(90deg, #211975 0%, #613AD8 100%)',
             }}
           >

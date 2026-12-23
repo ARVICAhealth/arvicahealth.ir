@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
+import { getThemedSelectPosition, type MenuPosition } from '../config/themedSelectGeometry';
+import './ThemedSelect.css';
 
 export interface ThemedSelectOption {
   value: string;
@@ -22,14 +24,6 @@ interface ThemedSelectProps {
   'aria-invalid'?: React.AriaAttributes['aria-invalid'];
   'aria-describedby'?: string;
   'aria-labelledby'?: string;
-}
-
-interface MenuPosition {
-  top: number;
-  left: number;
-  width: number;
-  maxHeight: number;
-  opensAbove: boolean;
 }
 
 export const ThemedSelect: React.FC<ThemedSelectProps> = ({
@@ -59,19 +53,20 @@ export const ThemedSelect: React.FC<ThemedSelectProps> = ({
     if (!trigger) return;
 
     const bounds = trigger.getBoundingClientRect();
-    const desiredHeight = Math.min(options.length * 48 + 12, 280);
-    const spaceBelow = Math.max(0, window.innerHeight - bounds.bottom - 12);
-    const spaceAbove = Math.max(0, bounds.top - 12);
-    const opensAbove = spaceBelow < desiredHeight && spaceAbove > spaceBelow;
-    const availableSpace = opensAbove ? spaceAbove : spaceBelow;
-    const maxHeight = Math.max(88, Math.min(desiredHeight, availableSpace || 88));
-    const width = Math.min(bounds.width, window.innerWidth - 24);
-    const left = Math.max(12, Math.min(bounds.left, window.innerWidth - width - 12));
-    const top = opensAbove
-      ? Math.max(12, bounds.top - maxHeight - 8)
-      : Math.min(bounds.bottom + 8, window.innerHeight - maxHeight - 12);
-
-    setMenuPosition({ top, left, width, maxHeight, opensAbove });
+    const view = window.visualViewport;
+    const viewport = {
+      left: view?.offsetLeft ?? 0,
+      top: view?.offsetTop ?? 0,
+      width: view?.width ?? window.innerWidth,
+      height: view?.height ?? window.innerHeight,
+    };
+    const rowScale = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--large-display-scale')) || 1;
+    const position = getThemedSelectPosition(bounds, viewport, options.length, rowScale);
+    setMenuPosition((current) =>
+      current && Object.entries(position).every(([key, value]) => current[key as keyof MenuPosition] === value)
+        ? current
+        : position,
+    );
   }, [options.length]);
 
   useEffect(() => {
@@ -79,7 +74,10 @@ export const ThemedSelect: React.FC<ThemedSelectProps> = ({
 
     updateMenuPosition();
     const frame = window.requestAnimationFrame(() => setMenuIsVisible(true));
-    const handleViewportChange = () => updateMenuPosition();
+    const handleViewportChange = (event?: Event) => {
+      if (event?.target instanceof Node && menuRef.current?.contains(event.target)) return;
+      updateMenuPosition();
+    };
     const handleOutsidePointer = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Node)) return;
@@ -89,12 +87,16 @@ export const ThemedSelect: React.FC<ThemedSelectProps> = ({
     };
 
     window.addEventListener('resize', handleViewportChange);
+    window.visualViewport?.addEventListener('resize', handleViewportChange);
+    window.visualViewport?.addEventListener('scroll', handleViewportChange);
     document.addEventListener('scroll', handleViewportChange, true);
     document.addEventListener('pointerdown', handleOutsidePointer);
 
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener('resize', handleViewportChange);
+      window.visualViewport?.removeEventListener('resize', handleViewportChange);
+      window.visualViewport?.removeEventListener('scroll', handleViewportChange);
       document.removeEventListener('scroll', handleViewportChange, true);
       document.removeEventListener('pointerdown', handleOutsidePointer);
     };
@@ -102,9 +104,14 @@ export const ThemedSelect: React.FC<ThemedSelectProps> = ({
 
   useEffect(() => {
     if (!isOpen || activeIndex < 0) return;
-    const activeOption = menuRef.current?.querySelector<HTMLElement>(`#${id}-option-${activeIndex}`);
-    activeOption?.scrollIntoView({ block: 'nearest' });
-  }, [activeIndex, id, isOpen]);
+    const menu = menuRef.current;
+    const activeOption = menu?.querySelector<HTMLElement>(`#${id}-option-${activeIndex}`);
+    if (!menu || !activeOption) return;
+    const menuBox = menu.getBoundingClientRect();
+    const optionBox = activeOption.getBoundingClientRect();
+    if (optionBox.top < menuBox.top) menu.scrollTop += optionBox.top - menuBox.top;
+    else if (optionBox.bottom > menuBox.bottom) menu.scrollTop += optionBox.bottom - menuBox.bottom;
+  }, [activeIndex, id, isOpen, menuPosition]);
 
   const getEnabledIndex = (startIndex: number, direction: 1 | -1) => {
     if (options.length === 0) return -1;
@@ -131,7 +138,9 @@ export const ThemedSelect: React.FC<ThemedSelectProps> = ({
   const closeMenu = (restoreFocus = false) => {
     setIsOpen(false);
     setMenuIsVisible(false);
-    if (restoreFocus) window.requestAnimationFrame(() => triggerRef.current?.focus());
+    // The existing trigger does not unmount. Restore focus now so an Escape
+    // cannot enqueue a delayed focus steal from a newly opened dialog.
+    if (restoreFocus) triggerRef.current?.focus({ preventScroll: true });
   };
 
   const selectIndex = (index: number) => {
@@ -176,6 +185,7 @@ export const ThemedSelect: React.FC<ThemedSelectProps> = ({
 
     if (event.key === 'Escape' && isOpen) {
       event.preventDefault();
+      event.stopPropagation();
       closeMenu(true);
       return;
     }
@@ -185,7 +195,7 @@ export const ThemedSelect: React.FC<ThemedSelectProps> = ({
 
   const selectedOption = options.find((option) => option.value === value);
   const invalid = ariaInvalid === true || ariaInvalid === 'true';
-  const triggerClass = `flex h-11 w-full items-center justify-between gap-3 rounded-xl border px-3.5 text-sm outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-violet-500/30 motion-reduce:transition-none ${
+  const triggerClass = `themed-select__trigger flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border px-3.5 text-sm outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-violet-500/30 motion-reduce:transition-none ${
     disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
   } ${
     invalid
@@ -205,12 +215,18 @@ export const ThemedSelect: React.FC<ThemedSelectProps> = ({
   const dropdown = (
     <div
       ref={menuRef}
+      dir="rtl"
+      onMouseDown={(event) => {
+        // Keep focus on the combobox when clicking an option, but leave the
+        // native scrollbar free to be dragged.
+        if (event.target instanceof Element && event.target.closest('[role=option]')) event.preventDefault();
+      }}
       id={`${id}-listbox`}
       role="listbox"
       aria-labelledby={ariaLabelledBy}
       aria-hidden={!isOpen}
       hidden={!isOpen}
-      className={`fixed z-[130] overflow-y-auto rounded-2xl border p-1.5 backdrop-blur-xl transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none ${menuSurface} ${
+      className={`themed-select__menu fixed z-[130] overflow-y-auto rounded-2xl border p-1.5 backdrop-blur-xl transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none ${menuSurface} ${
         isOpen && menuIsVisible
           ? 'translate-y-0 scale-100 opacity-100'
           : menuPosition?.opensAbove
@@ -253,7 +269,7 @@ export const ThemedSelect: React.FC<ThemedSelectProps> = ({
                     : 'text-[#251D55] hover:bg-violet-50/80'
             }`}
           >
-            <span>{option.label}</span>
+            <span className="themed-select__option-label">{option.label}</span>
             {isSelected ? (
               <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${isDark ? 'bg-violet-400/20 text-violet-200' : 'bg-violet-100 text-violet-700'}`}>
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -284,10 +300,14 @@ export const ThemedSelect: React.FC<ThemedSelectProps> = ({
         aria-required={required || undefined}
         disabled={disabled}
         onClick={() => (isOpen ? closeMenu() : openMenu())}
+        onBlur={(event) => {
+          if (event.relatedTarget && !menuRef.current?.contains(event.relatedTarget)) closeMenu();
+        }}
         onKeyDown={handleKeyDown}
         className={triggerClass}
+        data-select-theme={isDark ? 'dark' : 'light'}
       >
-        <span className={`min-w-0 truncate text-right ${selectedOption ? '' : isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+        <span className={`themed-select__value min-w-0 text-right ${selectedOption ? '' : 'themed-select__placeholder'}`}>
           {selectedOption?.label ?? placeholder}
         </span>
         <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${isDark ? 'bg-white/[0.07] text-violet-200' : 'bg-violet-100/80 text-violet-700'}`}>

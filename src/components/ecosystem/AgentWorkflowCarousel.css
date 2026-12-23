@@ -216,7 +216,7 @@
   position: absolute;
   left: 11px;
   right: 11px;
-  bottom: 2px;
+  top: 339px;
   z-index: 4;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -233,13 +233,13 @@
   justify-items: center;
   align-content: center;
   gap: 3px;
-  min-height: 70px;
+  min-height: max(70px, calc(44px / var(--artwork-scale, 1)));
   min-width: 0;
   border: 1px solid var(--wf-line);
   border-radius: 13px;
   background: var(--wf-surface);
   color: var(--wf-muted);
-  font-size: 13px;
+  font-size: max(13px, calc(11px / var(--artwork-scale, 1)));
   line-height: 1.05;
   font-weight: 800;
   cursor: pointer;

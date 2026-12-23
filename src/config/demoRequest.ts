@@ -66,7 +66,8 @@ export function validateDemoRequest(values: DemoRequestValues): DemoRequestError
   }
 
   if (values.preferredContact === 'phone') {
-    const cleanedPhone = values.phone.replace(/[\s\-().]/g, '');
+    const cleanedPhone = values.phone.replace(/[۰-۹٠-٩]/g, (digit) =>
+      String(digit.charCodeAt(0) - (digit >= '۰' ? 0x06f0 : 0x0660))).replace(/[\s\-().]/g, '');
     if (!PHONE_PATTERN.test(cleanedPhone)) {
       errors.phone = 'برای تماس تلفنی، شماره معتبر وارد کنید. مثال: 09123456789';
     }

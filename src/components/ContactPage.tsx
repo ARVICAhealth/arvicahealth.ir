@@ -12,6 +12,7 @@ import {
 } from '../config/demoRequest';
 import { getVisibleContactErrors, type ContactTouchedFields } from '../config/contactFieldValidation';
 import './ContactPage.css';
+import './FormControls.css';
 
 interface ContactPageProps {
   theme: ThemeMode;
@@ -44,7 +45,7 @@ function Field({
     <div className="contact-field space-y-1.5">
       <label id={`${id}-label`} htmlFor={id} className="flex items-center gap-1 text-sm font-bold text-inherit">
         {label}
-        {required && <span aria-hidden="true" className="text-violet-600">*</span>}
+        {required && <span aria-hidden="true" className="form-required-mark text-violet-600">*</span>}
       </label>
       {children}
       {hint && <p id={`${id}-hint`} className="text-xs leading-5 text-slate-500 dark:text-indigo-200/65">{hint}</p>}
@@ -142,10 +143,10 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
               <p className="text-xs font-bold tracking-wide text-violet-700 dark:text-violet-300">با آرویکا در ارتباط باشید</p>
               <h2 id="contact-form-title" className="mt-1 text-xl font-extrabold sm:text-2xl">فرم تماس</h2>
             </div>
-            <span className="shrink-0 text-xs text-slate-500 dark:text-indigo-200/60"><span className="text-violet-600">*</span> موارد ضروری</span>
+            <span className="shrink-0 text-xs text-slate-500 dark:text-indigo-200/60"><span className="form-required-mark text-violet-600">*</span> موارد ضروری</span>
           </div>
 
-        <form onSubmit={handleSubmit} noValidate className="contact-form space-y-5" data-contact-theme={theme}
+        <form onSubmit={handleSubmit} noValidate className="contact-form form-control-scope space-y-5" data-contact-theme={theme} data-form-theme={theme}
           onBlur={(event) => {
             const target = event.target;
             if (!(target instanceof HTMLElement) || !target.id.startsWith('contact-')) return;

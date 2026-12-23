@@ -17,7 +17,7 @@
   display: grid;
   min-width: 0;
   place-items: center;
-  padding: 0 12px 14px;
+  padding: 0 12px 20px;
 }
 .ecosystem-card-artwork {
   position: relative;

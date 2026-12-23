@@ -84,12 +84,12 @@ export function CharacterTeamSection({ theme, isStatic, onRequestDemo, onFreeAdv
             </svg>
           </div>
           <div className="character-team__platform" />
-          <img className="character-team__rack" src={sampleRack} alt="" />
-          <img className="character-team__flask" src={flask} alt="" />
+          <img className="character-team__rack" src={sampleRack} width={429} height={297} alt="" />
+          <img className="character-team__flask" src={flask} width={237} height={297} alt="" />
         </div>
-        <img className="character-team__manager" src={manager} alt="دستیار بنفش با عینک و نمودار" loading="lazy" decoding="async" />
-        <img className="character-team__reception" src={reception} alt="دستیار سبز در حال دست تکان دادن با تبلت" loading="lazy" decoding="async" />
-        <img className="character-team__patient" src={patient} alt="دستیار آبی با هدست و روپوش سفید" loading="lazy" decoding="async" />
+        <img className="character-team__manager" src={manager} width={804} height={741} alt="دستیار بنفش با عینک و نمودار" loading={isStatic ? 'eager' : 'lazy'} decoding="async" />
+        <img className="character-team__reception" src={reception} width={654} height={771} alt="دستیار سبز در حال دست تکان دادن با تبلت" loading={isStatic ? 'eager' : 'lazy'} decoding="async" />
+        <img className="character-team__patient" src={patient} width={858} height={807} alt="دستیار آبی با هدست و روپوش سفید" loading={isStatic ? 'eager' : 'lazy'} decoding="async" />
       </div>
       <svg className="character-team__molecule" aria-hidden="true" viewBox="0 0 148 143" fill="none">
         <path d="M0 63l38-6 18-36 39-5 24 29-18 36-39 6-24-30M62 87 45 121 8 127 0 114m45 7 22 23m52-99 25-4" stroke="currentColor" strokeWidth="2" />

@@ -61,6 +61,8 @@ const LegalPage = lazy(() => import('./components/LegalPage').then((m) => ({ def
 function PageReady({ page, ready, isStatic }: { page: SitePageId; ready: () => void; isStatic: boolean }) {
   useLayoutEffect(() => {
     ready();
+    const main = document.querySelector<HTMLElement>('#top > main');
+    if (main && !main.id) main.id = 'main-content';
     // Only the incoming page softly fades; the shared aurora, navigation and
     // footer stay put. No old-screen screenshot or delayed interaction.
     if (!prefersNoMotion(isStatic)) {
@@ -317,14 +319,31 @@ export default function App() {
       ref={rootRef}
       onClick={onInternalLink}
       id="top"
+      data-layout-width={viewport.w}
+      data-layout-height={viewport.h}
+      data-layout-mode={mode}
+      data-artboard-scale={scale}
       className={`relative isolate min-h-screen w-full transition-colors duration-500 ${
         isStatic ? 'is-static' : ''
       } ${isDark ? 'text-white' : 'text-[#110D3C]'}`}
     >
+      <a
+        className="site-skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          const heading = rootRef.current?.querySelector<HTMLElement>('main h1');
+          if (!heading) return;
+          event.preventDefault();
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+          heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }}
+      >رفتن به محتوای اصلی</a>
       <LivingAurora isStatic={isStatic} />
 
       {sitePage === 'home' ? (
         <>
+        <main id="main-content" className="home-route-content">
         <HomePage
           theme={theme}
           isStatic={isStatic}
@@ -338,13 +357,14 @@ export default function App() {
           onOpenConsultation={openFreeConsultation}
           onExploreProduct={handleExploreProduct}
         />
+        </main>
         <PageReady page={sitePage} ready={routeReady} isStatic={isStatic} />
         </>
       ) : (
         <>
-          <header className="relative z-50 mx-auto w-full max-w-[1540px] px-4 pt-4 sm:px-6 sm:pt-6">
+          <div className="site-inner-header relative z-50 mx-auto w-full max-w-[1540px] px-4 pt-4 sm:px-6 sm:pt-6">
             <div className="h-[62px] sm:h-[72px]">{sharedNavbar}</div>
-          </header>
+          </div>
           <Suspense
             fallback={
               <div className="flex min-h-[70vh] items-center justify-center" role="status" aria-busy="true">

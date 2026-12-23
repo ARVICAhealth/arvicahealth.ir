@@ -79,7 +79,7 @@ export const IndustrySelector: React.FC<IndustrySelectorProps> = ({
             data-testid={`industry-tab-${tab.id}`}
             onClick={() => onSelectIndustry(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-              className={`group relative flex min-h-[46px] min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 py-2 text-center text-[11px] font-bold leading-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 sm:min-h-[54px] sm:gap-2.5 sm:px-3 sm:text-[14.5px] min-[1280px]:h-[56px] min-[1280px]:min-w-[274px] min-[1280px]:shrink-0 min-[1280px]:whitespace-nowrap min-[1280px]:px-6 min-[1280px]:py-0 min-[1280px]:text-[16px] ${
+              className={`group relative flex [--industry-tab-min:46px] min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 py-2 text-center text-[11px] font-bold leading-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 sm:[--industry-tab-min:54px] sm:gap-2.5 sm:px-3 sm:text-[14.5px] min-[1280px]:h-[56px] min-[1280px]:[--industry-tab-min:56px] min-[1280px]:min-w-[274px] min-[1280px]:shrink-0 min-[1280px]:whitespace-nowrap min-[1280px]:px-6 min-[1280px]:py-0 min-[1280px]:text-[16px] ${
               isStatic ? '' : 'transition-all duration-300 ease-out'
             } ${
               isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
@@ -93,6 +93,7 @@ export const IndustrySelector: React.FC<IndustrySelectorProps> = ({
                 : 'border-white/95 bg-white/75 text-[#141042] shadow-[0_10px_24px_-8px_rgba(116,104,214,0.22)] hover:bg-white/95 hover:border-[#C4B5FD]'
             }`}
             style={{
+              minHeight: 'max(var(--industry-tab-min, 46px), calc(44px / var(--solution-layout-scale, 1)))',
               background: isSelected
                 ? isDark
                   ? 'linear-gradient(90deg, #5B21B6 0%, #8B5CF6 100%)'

@@ -30,7 +30,7 @@ export const HeroContent: React.FC<HeroContentProps> = ({
             : 'text-[61px] leading-[1.24]'
         } ${isDark ? 'text-[#F3F4FF]' : 'text-[#110D3C]'}`}
       >
-        <span className="signature-phrase block whitespace-nowrap">آزمایشگاه فردا،</span>
+        <span className="signature-phrase block whitespace-nowrap">آزمایشگاه فردا،</span>{' '}
         <span className="signature-phrase block whitespace-nowrap">
           با{' '}
           <span className="signature-hero-brush relative inline-block pb-[3px]">
@@ -55,7 +55,7 @@ export const HeroContent: React.FC<HeroContentProps> = ({
               />
             </svg>
           </span>
-        </span>
+        </span>{' '}
         <span className="signature-phrase block whitespace-nowrap">از امروز ساخته می‌شود</span>
       </h1>
 
@@ -131,7 +131,7 @@ export const ScrollIndicator: React.FC<ScrollIndicatorProps> = ({
       type="button"
       onClick={onClick}
       aria-label="اسکرول به بخش بعدی"
-      className="group flex flex-col items-center cursor-pointer border-0 bg-transparent p-1 rounded-full transition-transform duration-300 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+      className="home-hero-scroll group flex flex-col items-center cursor-pointer border-0 bg-transparent p-1 rounded-full transition-transform duration-300 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
     >
       <span
         className={`flex h-[36px] w-[36px] items-center justify-center rounded-full border transition-[transform,background-color,border-color] duration-300 group-hover:scale-110 ${

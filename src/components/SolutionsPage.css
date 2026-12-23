@@ -6,7 +6,7 @@
   --sol-ink: #19173b;
   --sol-muted: #4a4766;
   --sol-violet: #6740cf;
-  --sol-mint: #2f9b85;
+  --sol-mint: #1b6b58;
   --sol-glass: rgba(255, 255, 255, 0.56);
   --sol-glass-strong: rgba(255, 255, 255, 0.84);
   --sol-line: rgba(118, 88, 220, 0.2);
@@ -364,7 +364,7 @@
   position: relative;
   z-index: 1;
   min-width: 96px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 16px;
   border: 0;
   border-radius: 999px;
@@ -392,7 +392,7 @@
 }
 
 /* RTL: first button ("today") sits on the right */
-.sol-switch__thumb.is-today { transform: translateX(100%); background: linear-gradient(110deg, #8a86a6, #6b6889); }
+.sol-switch__thumb.is-today { transform: translateX(100%); background: linear-gradient(110deg, #6b6889, #55516f); }
 
 .sol-panel__list-title { margin: 18px 0 8px; color: var(--sol-ink); font-size: 14px; font-weight: 850; }
 
@@ -416,12 +416,12 @@
   height: 22px;
   margin-top: 3px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #3fc6a5, #23977f);
+  background: linear-gradient(135deg, #2a947d, #217b68);
   color: #fff;
 }
 
 .sol-list--today li { color: var(--sol-muted); }
-.sol-list--today .sol-list__mark { background: #b7b4c9; }
+.sol-list--today .sol-list__mark { background: #77738d; }
 
 .sol-panel__meta { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
 .sol-panel__meta p { margin: 0 0 8px; color: var(--sol-muted); font-size: 12.5px; font-weight: 800; }
@@ -612,7 +612,7 @@
 
 /* Leave the clickable 3D islands inside the viewport at medium laptop widths.
    Decorative background clouds may extend past the content gutter. */
-@media (min-width: 1024px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1399px) {
   .sol-hero {
     gap: clamp(24px, 3.2vw, 42px);
     grid-template-columns: minmax(0, .7fr) minmax(0, 1fr);
@@ -667,7 +667,24 @@
   .sol-cta__clouds img:nth-child(4) { right: -3%; top: -2%; width: clamp(105px, 28vw, 150px); }
 }
 
+/* On compact phones the island labels were obscured by the next row of
+   artwork and the centered hint. Keep the same island sizes, but give their
+   rows more vertical space and place the hint below the map. */
+@media (max-width: 420px) {
+  .sol-map { aspect-ratio: 1000 / 960; margin-bottom: 56px; }
+  .sol-map__hint { top: calc(100% + 8px); bottom: auto; }
+}
+
 @media (max-width: 380px) {
+  .sol-map { aspect-ratio: 1000 / 1160; }
+  .sol-island { grid-template-columns: minmax(0, 1fr); }
+  .sol-island__label {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.45;
+    padding-inline: 5px;
+  }
   .sol-tabs { grid-template-columns: minmax(0, 1fr); }
 }
 

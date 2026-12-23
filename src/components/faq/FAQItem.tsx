@@ -103,6 +103,7 @@ export const FAQItem: React.FC<FAQItemProps> = ({
             aria-controls={`faq-panel-${item.id}`}
             data-signature-button="toggle"
             data-testid={`faq-trigger-${item.id}`}
+            style={{ minHeight: 'max(48px, calc(44px / var(--faq-layout-scale, 1)))' }}
             onClick={() => onToggle(item.id)}
             onKeyDown={(e) => onKeyDown(e, item.id)}
             className="group flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 rounded-[18px] px-4 sm:px-5 py-2.5 text-right focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
@@ -190,6 +191,7 @@ export const FAQItem: React.FC<FAQItemProps> = ({
                   <button
                     type="button"
                     data-signature-button="secondary"
+                    style={{ minHeight: 'calc(44px / var(--faq-layout-scale, 1))' }}
                     onClick={item.id === 'pricing' ? (onFreeAdvice ?? onRequestDemo) : onRequestDemo}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
                       isDark
