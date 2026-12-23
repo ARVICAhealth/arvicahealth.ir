@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { EnergySectionDivider } from './EnergySectionDivider';
 import {
   ArrowLeft,
   ArrowUpLeft,
@@ -168,6 +169,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
       </section>
 
       {/* 2 · Product 01 — interactive fictional workspace preview */}
+      <EnergySectionDivider isStatic={isStatic} />
       <section id="product-platform" className="prod-orbit__product prod-orbit__product--platform platform-detail" aria-labelledby="platform-title">
         <PlatformDetailPreview />
         <div className="detail-bottom">
@@ -185,6 +187,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
       </section>
 
       {/* 3 · Product 02 — agents with their own rings around the task platform */}
+      <EnergySectionDivider isStatic={isStatic} />
       <section className="prod-orbit__product prod-orbit__product--agents" aria-labelledby="agents-title">
         <figure className="prod-orbit__art prod-orbit__art--crew prod-reveal" data-prod-reveal>
           <div className="crew-ring-composite">
@@ -224,11 +227,13 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
       </section>
 
       {/* 4 · Together or separately — connected bundle vs independent product options */}
+      <EnergySectionDivider isStatic={isStatic} />
       <section className="prod-orbit__pair bundle-choice-band" aria-labelledby="pair-title">
         <ProductOptionsComparison />
       </section>
 
       {/* 5 · On the horizon — intentionally abstract */}
+      <EnergySectionDivider isStatic={isStatic} />
       <section className="prod-orbit__horizon" aria-labelledby="horizon-title">
         <img
           className="prod-orbit__night"
@@ -248,6 +253,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
       </section>
 
       {/* 6 · Closing */}
+      <EnergySectionDivider isStatic={isStatic} />
       <section className="prod-orbit__closing prod-reveal" data-prod-reveal aria-label="شروع همکاری">
         <p>کدام ترکیب برای مجموعه شما مناسب است؟ در یک گفت‌وگوی کوتاه با هم بررسی می‌کنیم.</p>
         <div className="prod-orbit__actions">

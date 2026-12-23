@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import { EnergySectionDivider } from '../components/EnergySectionDivider';
 
 import { HeroContent, ScrollIndicator } from '../components/HeroContent';
 import { HeroCluster3D } from '../components/hero3d/HeroCluster3D';
@@ -183,6 +184,7 @@ export function HomePage({
       </section>
 
       {/* PRODUCT ECOSYSTEM SHOWCASE SECTION (Directly after Hero) */}
+      <EnergySectionDivider spacing="home" isStatic={isStatic} />
       <ProductEcosystemSection
         theme={theme}
         isStatic={isStatic}
@@ -190,12 +192,14 @@ export function HomePage({
       />
 
       {/* SOLUTIONS TRANSFORMATION SECTION (Directly after Products Showcase) */}
+      <EnergySectionDivider spacing="home" isStatic={isStatic} />
       <SolutionsTransformationSection
         theme={theme}
         isStatic={isStatic}
         initialSplitPct={initialSplitPct}
       />
 
+      <EnergySectionDivider spacing="home" isStatic={isStatic} />
       <CharacterTeamSection
         theme={theme}
         isStatic={isStatic}
@@ -204,6 +208,7 @@ export function HomePage({
       />
 
       {/* INTERACTIVE FAQ SECTION (Directly after the character scene) */}
+      <EnergySectionDivider spacing="home" isStatic={isStatic} />
       <FAQSection
         theme={theme}
         isStatic={isStatic}
