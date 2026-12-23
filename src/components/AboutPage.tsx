@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { EnergySectionDivider } from './EnergySectionDivider';
 import { ArrowLeft, ArrowUpLeft, Check, FlaskConical, MessagesSquare, ShieldCheck } from 'lucide-react';
 import type { ThemeMode } from '../config/heroConfig';
 import dishHero1800 from '../assets/about/lab-from-above/dish-hero-1800.webp';
@@ -17,6 +18,7 @@ import './AboutPage.css';
 
 interface AboutPageProps {
   theme: ThemeMode;
+  isStatic?: boolean;
   onRequestDemo: () => void;
 }
 
@@ -103,7 +105,7 @@ function useRevealOnScroll(rootRef: React.RefObject<HTMLElement | null>) {
   }, [rootRef]);
 }
 
-export const AboutPage: React.FC<AboutPageProps> = ({ theme, onRequestDemo }) => {
+export const AboutPage: React.FC<AboutPageProps> = ({ theme, isStatic = false, onRequestDemo }) => {
   const rootRef = useRef<HTMLElement | null>(null);
   useRevealOnScroll(rootRef);
 
@@ -163,6 +165,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, onRequestDemo }) =>
       </section>
 
       {/* 2 · Two viewpoints */}
+      <EnergySectionDivider isStatic={isStatic} />
       <section className="about-lab__views" aria-labelledby="about-views-title">
         <header className="about-lab__heading about-reveal" data-about-reveal>
           <p className="about-lab__kicker about-lab__kicker--center">دو زاویه دید</p>
@@ -216,6 +219,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, onRequestDemo }) =>
       </section>
 
       {/* 3 · Vision: three glass research stations */}
+      <EnergySectionDivider isStatic={isStatic} />
       <section className="about-lab__vision" aria-labelledby="about-vision-title">
         <header className="about-lab__heading about-reveal" data-about-reveal>
           <p className="about-lab__kicker about-lab__kicker--center">چشم‌انداز ما</p>

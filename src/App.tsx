@@ -5,6 +5,7 @@ import { DemoModal } from './components/DemoModal';
 import { HomePage } from './pages/HomePage';
 import { Navbar } from './components/Navbar';
 import { LivingAurora } from './components/LivingAurora';
+import { EnergySectionDivider } from './components/EnergySectionDivider';
 import { ProductDetailModal } from './components/ecosystem/ProductDetailModal';
 import { SiteFooter } from './components/footer/SiteFooter';
 import {
@@ -304,7 +305,7 @@ export default function App() {
           {sitePage === 'solutions' && (
             <SolutionsPage theme={theme} isStatic={isStatic} onRequestDemo={() => setIsDemoOpen(true)} />
           )}
-          {sitePage === 'about' && <AboutPage theme={theme} onRequestDemo={() => setIsDemoOpen(true)} />}
+          {sitePage === 'about' && <AboutPage theme={theme} isStatic={isStatic} onRequestDemo={() => setIsDemoOpen(true)} />}
           {sitePage === 'contact' && <ContactPage theme={theme} initialSubject={contactSubject} />}
           {(sitePage === 'privacy' || sitePage === 'terms' || sitePage === 'cookies') && (
             <LegalPage page={sitePage} theme={theme} onNavigatePage={navigateToPage} />
@@ -314,6 +315,7 @@ export default function App() {
         </>
       )}
 
+      <EnergySectionDivider spacing="footer" isStatic={isStatic} />
       <SiteFooter theme={theme} onNavigatePage={navigateToPage} />
 
       {/* Modals */}

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { EnergySectionDivider } from './EnergySectionDivider';
 import { ArrowLeft, ArrowUpLeft, Check, Send, X } from 'lucide-react';
 import type { ThemeMode } from '../config/heroConfig';
 import {
@@ -237,6 +238,7 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
       </section>
 
       {/* 2 · Explorer — the selected island in detail */}
+      <EnergySectionDivider isStatic={isStatic} />
       <section ref={explorerRef} className="sol-explorer" aria-labelledby="explorer-title">
         <header className="sol-section-head sol-reveal" data-sol-reveal>
           <p className="sol-kicker"><span aria-hidden="true" />{SOLUTIONS_EXPLORER_COPY.kicker}</p>
@@ -344,6 +346,7 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
       </section>
 
       {/* 3 · Three steps joined by a light bridge */}
+      <EnergySectionDivider isStatic={isStatic} />
       <section className="sol-steps" aria-labelledby="steps-title">
         <header className="sol-section-head sol-reveal" data-sol-reveal>
           <p className="sol-kicker"><span aria-hidden="true" />{SOLUTIONS_STEPS.kicker}</p>
@@ -386,6 +389,7 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
       </section>
 
       {/* 4 · Benefits for the selected center */}
+      <EnergySectionDivider isStatic={isStatic} />
       <section className="sol-benefits" aria-labelledby="benefits-title">
         <header className="sol-section-head sol-reveal" data-sol-reveal>
           <p className="sol-kicker"><span aria-hidden="true" />{SOLUTIONS_BENEFITS_COPY.kicker}</p>
@@ -408,6 +412,7 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
       </section>
 
       {/* 5 · Cloud bank call to action */}
+      <EnergySectionDivider isStatic={isStatic} />
       <section className="sol-cta sol-reveal" data-sol-reveal aria-labelledby="sol-cta-title">
         <div className="sol-cta__clouds" aria-hidden="true">
           <img src={cloudWide} alt="" width={983} height={449} decoding="async" loading="lazy" />

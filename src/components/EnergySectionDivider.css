@@ -1,0 +1,60 @@
+/* Divider in the section gap, not a new background band. */
+.energy-section-divider {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(22px,2.4vw,36px);
+  pointer-events:none;
+  --energy-track:linear-gradient(90deg, transparent 0%, #a493e34d 15%, #9877de96 36%, #9a92e4b5 49%, #6cc5d0a6 66%, #78bdcd55 85%, transparent 100%);
+  --energy-pulse:linear-gradient(90deg,transparent 0%,#a58af045 20%,#8c66dfb8 45%,#69cbd9 65%,#faffffef 77%,transparent 100%);
+  --energy-glow:#a893f15e;
+}
+.energy-section-divider--home {height:clamp(3rem,5vw,5rem)}
+.energy-section-divider--footer {height:clamp(18px,2.2vw,30px)}
+.dark .energy-section-divider {
+  --energy-track:linear-gradient(90deg, transparent 0%, #ac8af34d 15%, #a580f2a0 36%, #ab96f7b8 49%, #76d9ddb0 66%, #86cbd561 85%, transparent 100%);
+  --energy-pulse:linear-gradient(90deg,transparent 0%,#b7a0fd40 20%,#b99bffc9 42%,#95f2ef 66%,#f5fcff 78%,transparent 100%);
+  --energy-glow:#9977fa86;
+}
+.energy-track {
+  position:relative;
+  width:min(73%,1000px);
+  height:2px;
+  border-radius:999px;
+  background:var(--energy-track);
+  isolation:isolate;
+}
+.energy-track::before {
+  content:"";
+  position:absolute; inset:-3px 0;
+  background:var(--energy-track);
+  filter:blur(4px);
+  opacity:.46;
+  border-radius:999px;
+}
+.energy-flow {
+  position:absolute;inset:-4px 0;overflow:hidden;border-radius:20px;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 12%,#000 88%,transparent 100%);
+}
+.energy-pulse {
+  position:absolute;left:0;top:3.5px;
+  width:22%;height:3px;border-radius:999px;
+  background:var(--energy-pulse);
+  box-shadow:0 0 8px var(--energy-glow);
+  opacity:0;
+  animation:energy-divider-flow 6.4s linear infinite;
+  animation-play-state:paused;
+}
+@keyframes energy-divider-flow {
+  0% {transform:translateX(-105%);opacity:0}
+  18% {opacity:.95}
+  82% {opacity:1}
+  100% {transform:translateX(465%);opacity:0}
+}
+.energy-section-divider[data-motion="running"] .energy-pulse {animation-play-state:running;}
+@media (max-width:767px){
+ .energy-track {width:min(82%,540px);height:1.5px;}
+ .energy-pulse {height:2.5px;top:3.5px;}
+}
+@media (prefers-reduced-motion:reduce){.energy-section-divider .energy-pulse{animation:none!important}}
