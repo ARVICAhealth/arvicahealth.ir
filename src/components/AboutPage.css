@@ -439,35 +439,16 @@
   animation: about-connector-flow 26s linear infinite;
 }
 
-/* ---------- 3 · vision bench ---------- */
+/* ---------- 3 · vision research journey ---------- */
 
 .about-lab__vision {
   padding-block: clamp(40px, 7vw, 96px) 0;
 }
 
 .about-lab__bench {
-  --station: 76px;
   position: relative;
-  margin-top: clamp(40px, 6vw, 64px);
-  padding: clamp(28px, 4vw, 44px) clamp(18px, 3vw, 40px) clamp(30px, 4vw, 44px);
-  border: 1px solid var(--about-line);
-  border-radius: 36px;
-  background: linear-gradient(180deg, var(--about-glass-strong), var(--about-glass));
-  box-shadow: var(--about-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(14px);
-}
-
-.about-lab__bench::after {
-  /* bench legs */
-  content: '';
-  position: absolute;
-  inset-inline: 8%;
-  bottom: -16px;
-  height: 16px;
-  background:
-    linear-gradient(var(--about-line), var(--about-line)) right / 10px 100% no-repeat,
-    linear-gradient(var(--about-line), var(--about-line)) left / 10px 100% no-repeat;
-  border-radius: 0 0 6px 6px;
+  isolation: isolate;
+  margin-top: clamp(28px, 3.8vw, 48px);
 }
 
 .about-lab__milestones {
@@ -475,116 +456,115 @@
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  align-items: start;
+  gap: clamp(12px, 3vw, 34px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .about-lab__milestone {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
 }
 
-.about-lab__milestone-copy {
-  min-height: 112px;
+.about-lab__milestone:nth-child(2) { margin-top: 42px; }
+
+.about-vision-module {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(155px, 20vw, 260px);
+  margin: 0;
 }
+
+.about-vision-module::before {
+  content: '';
+  position: absolute;
+  inset: 10% 5% 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, var(--about-glow) 0%, transparent 68%);
+}
+
+.about-vision-module img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 15px 20px rgba(79, 50, 154, 0.12));
+}
+
+.about-vision-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 9px 0 12px;
+  padding: 5px 12px;
+  border: 1px solid var(--about-line);
+  border-radius: 999px;
+  background: var(--about-glass);
+  color: var(--about-violet);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.about-vision-step::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.about-lab__milestone:nth-child(1) .about-vision-step { color: var(--about-mint); }
+.about-lab__milestone:nth-child(3) .about-vision-step { color: #2563b6; }
+.about-lab--dark .about-lab__milestone:nth-child(3) .about-vision-step { color: #9bcaff; }
+
+.about-lab__milestone-copy { min-width: 0; }
 
 .about-lab__milestone-copy h3 {
   margin: 0;
   color: var(--about-ink);
-  font-size: clamp(17px, 1.6vw, 20px);
+  font-size: clamp(18px, 2vw, 22px);
   font-weight: 850;
 }
 
 .about-lab__milestone-copy p {
-  max-width: 290px;
+  max-width: 295px;
   margin: 8px auto 0;
   color: var(--about-muted);
   font-size: 15px;
-  line-height: 1.95;
+  line-height: 1.9;
 }
 
-.about-lab__station {
-  position: relative;
-  width: var(--station);
-  height: var(--station);
-  margin-top: 22px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--about-glass-strong);
-  box-shadow:
-    0 0 0 6px rgba(139, 108, 246, 0.14),
-    0 12px 26px -10px rgba(80, 50, 200, 0.55),
-    inset 0 0 0 2px rgba(139, 108, 246, 0.55);
-}
-
-.about-lab__station b {
-  color: var(--about-ink);
-  font-size: 24px;
-  font-weight: 850;
-}
-
-.about-lab__station::after {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 2px solid rgba(139, 108, 246, 0.5);
-  opacity: 0;
-}
-
-.about-lab__bench.is-visible .about-lab__station::after {
-  animation: about-station-ping 3.6s ease-out infinite;
-}
-
-.about-lab__milestone:nth-child(2) .about-lab__station::after { animation-delay: 1.2s; }
-.about-lab__milestone:nth-child(3) .about-lab__station::after { animation-delay: 2.4s; }
-
-/* Track runs between the first and last station centres. */
-.about-lab__track {
+.about-vision-flow {
   position: absolute;
   z-index: 0;
-  inset-inline: calc(clamp(18px, 3vw, 40px) + (100% - 2 * clamp(18px, 3vw, 40px) - 40px) / 6);
-  bottom: calc(clamp(30px, 4vw, 44px) + var(--station) / 2 - 3px);
-  height: 6px;
-  border-radius: 6px;
-  background: var(--about-line);
+  direction: ltr;
+  top: clamp(75px, 11vw, 155px);
+  left: 13%;
+  width: 74%;
+  height: 120px;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.about-lab__track-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(270deg, #8f6cff, #5b33db 60%, #3ec2a6);
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1) 300ms;
+.about-vision-flow path {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
-.about-lab__bench.is-visible .about-lab__track-fill {
-  transform: scaleX(1);
-}
-
-.about-lab__rover {
-  position: absolute;
-  z-index: 2;
-  bottom: 10px;
-  inset-inline-start: 72%;
-  width: 72px;
-  height: auto;
-  transform: translateX(50%);
-  filter: drop-shadow(0 10px 12px rgba(60, 40, 170, 0.35));
-  animation: about-rover-bob 3.2s ease-in-out infinite;
-}
-
-.about-lab__bench.is-visible .about-lab__rover {
-  animation:
-    about-rover-travel 2.4s cubic-bezier(0.22, 1, 0.36, 1) 300ms both,
-    about-rover-bob 3.2s ease-in-out 2.7s infinite;
+/* One gentle pass, not a continuously running decorative animation. */
+.about-lab__bench.is-visible .about-vision-flow path {
+  animation: about-vision-flow 1.8s ease-out both;
 }
 
 .about-lab__closing {
@@ -644,19 +624,9 @@
   to { stroke-dashoffset: -1; }
 }
 
-@keyframes about-station-ping {
-  0% { opacity: 0.85; transform: scale(1); }
-  70%, 100% { opacity: 0; transform: scale(1.45); }
-}
-
-@keyframes about-rover-travel {
-  from { inset-inline-start: 0%; }
-  to { inset-inline-start: 72%; }
-}
-
-@keyframes about-rover-bob {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -5px; }
+@keyframes about-vision-flow {
+  from { stroke-dashoffset: 40; }
+  to { stroke-dashoffset: 0; }
 }
 
 /* ---------- responsive ---------- */
@@ -701,55 +671,62 @@
   .about-lab__dish--small { width: min(72vw, 300px); }
   .about-lab__connector { display: none; }
 
-  /* Vision bench becomes a vertical rail */
-  .about-lab__bench {
-    --station: 58px;
-    padding: 26px 20px;
-    border-radius: 28px;
-  }
-
-  .about-lab__bench::after { display: none; }
-
+  /* The journey becomes a compact, right-to-left vertical sequence. */
   .about-lab__milestones {
     grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
+    gap: 30px;
   }
 
-  .about-lab__milestone {
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-    align-items: flex-start;
-    gap: 16px;
+  .about-lab__milestone,
+  .about-lab__milestone:nth-child(2) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto;
+    column-gap: 12px;
+    align-items: center;
+    margin-top: 0;
     text-align: start;
   }
 
-  .about-lab__milestone-copy { min-height: 0; flex: 1; }
-  .about-lab__milestone-copy p { margin-inline: 0; max-width: none; }
-
-  .about-lab__station {
-    flex: none;
-    margin-top: 0;
+  .about-vision-module {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    height: clamp(120px, 43vw, 200px);
   }
 
-  .about-lab__station b { font-size: 19px; }
-
-  .about-lab__track {
-    inset-inline: auto;
-    inset-inline-start: calc(20px + var(--station) / 2 - 3px);
-    top: calc(26px + var(--station) / 2);
-    bottom: calc(26px + var(--station) / 2 + 24px);
-    width: 6px;
-    height: auto;
+  .about-vision-step {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    align-self: end;
+    margin: 0 0 8px;
   }
 
-  .about-lab__track-fill {
-    background: linear-gradient(180deg, #8f6cff, #5b33db 60%, #3ec2a6);
-    transform: scaleY(0);
-    transform-origin: center top;
+  .about-lab__milestone-copy {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
   }
 
-  .about-lab__bench.is-visible .about-lab__track-fill { transform: scaleY(1); }
-  .about-lab__rover { display: none; }
+  .about-lab__milestone-copy h3 { font-size: 16px; }
+  .about-lab__milestone-copy p {
+    margin-inline: 0;
+    max-width: none;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .about-vision-flow { display: none; }
+
+  .about-lab__milestones::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 12%;
+    bottom: 12%;
+    right: 23%;
+    border-right: 2px dashed var(--about-orbit);
+  }
 
   .about-lab__closing {
     flex-direction: column;
@@ -778,8 +755,7 @@
   }
 
   .about-reveal { opacity: 1; transform: none; }
-  .about-lab__track-fill { transform: none; }
 }
 
 .is-static .about-reveal { opacity: 1; transform: none; }
-.is-static .about-lab__track-fill { transform: none; }
+.is-static .about-vision-flow path { animation: none; }

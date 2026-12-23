@@ -7,7 +7,12 @@ import dishBiology720 from '../assets/about/lab-from-above/dish-biology-720.webp
 import dishBiology440 from '../assets/about/lab-from-above/dish-biology-440.webp';
 import dishTechnology720 from '../assets/about/lab-from-above/dish-technology-720.webp';
 import dishTechnology440 from '../assets/about/lab-from-above/dish-technology-440.webp';
-import mascotBlue from '../assets/hero/mascot-blue.webp';
+import visionDiscovery400 from '../assets/about/lab-from-above/vision-discovery-400.webp';
+import visionDiscovery800 from '../assets/about/lab-from-above/vision-discovery-800.webp';
+import visionConnection400 from '../assets/about/lab-from-above/vision-connection-400.webp';
+import visionConnection800 from '../assets/about/lab-from-above/vision-connection-800.webp';
+import visionInfrastructure400 from '../assets/about/lab-from-above/vision-infrastructure-400.webp';
+import visionInfrastructure800 from '../assets/about/lab-from-above/vision-infrastructure-800.webp';
 import './AboutPage.css';
 
 interface AboutPageProps {
@@ -49,16 +54,22 @@ const VIEWPOINTS = [
 const MILESTONES = [
   {
     number: '۰۱',
+    image: visionDiscovery800,
+    srcSet: `${visionDiscovery400} 400w, ${visionDiscovery800} 800w`,
     title: 'فهم نیازهای سلامت',
     body: 'گوش دادن به آزمایشگاه‌ها و کلینیک‌ها و شناخت گره‌های پذیرش و دسترسی.',
   },
   {
     number: '۰۲',
+    image: visionConnection800,
+    srcSet: `${visionConnection400} 400w, ${visionConnection800} 800w`,
     title: 'پیوند دانش و فناوری',
     body: 'کنار هم گذاشتن زیست‌شناسی، داده و هوش مصنوعی در یک مسیر منسجم.',
   },
   {
     number: '۰۳',
+    image: visionInfrastructure800,
+    srcSet: `${visionInfrastructure400} 400w, ${visionInfrastructure800} 800w`,
     title: 'ساخت زیرساخت آینده',
     body: 'پایه‌ای ماژولار که از مجموعه‌های کوچک تا بزرگ‌تر، همراه نیازها رشد کند.',
   },
@@ -204,7 +215,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, onRequestDemo }) =>
         </div>
       </section>
 
-      {/* 3 · Vision along the lab bench */}
+      {/* 3 · Vision: three glass research stations */}
       <section className="about-lab__vision" aria-labelledby="about-vision-title">
         <header className="about-lab__heading about-reveal" data-about-reveal>
           <p className="about-lab__kicker about-lab__kicker--center">چشم‌انداز ما</p>
@@ -216,23 +227,53 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, onRequestDemo }) =>
         </header>
 
         <div className="about-lab__bench about-reveal" data-about-reveal>
+          <svg
+            className="about-vision-flow"
+            viewBox="0 0 1000 120"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <linearGradient id="about-vision-flow-gradient">
+                <stop stopColor="#5695e8" />
+                <stop offset=".5" stopColor="#9e7bfa" />
+                <stop offset="1" stopColor="#55bfa9" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M 0 28 C 175 28, 320 88, 500 88 S 825 28,1000 28"
+              stroke="url(#about-vision-flow-gradient)"
+            />
+          </svg>
           <ol className="about-lab__milestones" aria-label="مراحل چشم‌انداز آرویکا">
-            {MILESTONES.map((milestone) => (
-              <li key={milestone.number} className="about-lab__milestone">
+            {MILESTONES.map((milestone, i) => (
+              <li
+                key={milestone.number}
+                className="about-lab__milestone about-reveal"
+                data-about-reveal
+                style={{ '--about-delay': `${i * 110}ms` } as React.CSSProperties}
+              >
+                <figure className="about-vision-module" aria-hidden="true">
+                  <img
+                    src={milestone.image}
+                    srcSet={milestone.srcSet}
+                    sizes="(max-width: 767px) 43vw, (max-width: 1279px) 30vw, 380px"
+                    width={800}
+                    height={533}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
+                <span className="about-vision-step">مرحله {milestone.number}</span>
                 <div className="about-lab__milestone-copy">
                   <h3>{milestone.title}</h3>
                   <p>{milestone.body}</p>
                 </div>
-                <span className="about-lab__station" aria-hidden="true">
-                  <b>{milestone.number}</b>
-                </span>
               </li>
             ))}
           </ol>
-          <div className="about-lab__track" aria-hidden="true">
-            <span className="about-lab__track-fill" />
-            <img className="about-lab__rover" src={mascotBlue} alt="" width={232} height={192} loading="lazy" />
-          </div>
         </div>
 
         <div className="about-lab__closing about-reveal" data-about-reveal>
