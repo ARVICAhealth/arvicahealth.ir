@@ -70,6 +70,24 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
     return () => obs.disconnect();
   }, [isStatic]);
 
+  // Cards are visible by default. Animate once as each card enters rather
+  // than concealing artwork while the observer or assets load.
+  useEffect(() => {
+    if (effectiveStatic || typeof IntersectionObserver === 'undefined') return;
+    const root = sectionRef.current;
+    if (!root) return;
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.setAttribute('data-arrived', '');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    root.querySelectorAll('.ecosystem-product-card').forEach(card => observer.observe(card));
+    return () => observer.disconnect();
+  }, [effectiveStatic, viewportW >= RESPONSIVE_LAYOUT_BREAKPOINTS.desktop]);
+
   const isDesktopTwoCol = viewportW >= RESPONSIVE_LAYOUT_BREAKPOINTS.desktop;
   const pauseCardMotion = hoveredCard !== null;
 

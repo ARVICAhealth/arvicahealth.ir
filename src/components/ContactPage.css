@@ -1,0 +1,58 @@
+/* Contact-only feedback. Keep layout stable and avoid animating geometry. */
+.contact-form {
+  --contact-focus: #7950d7;
+  --contact-focus-glow: rgb(121 80 215 / 16%);
+  --contact-error: #be3457;
+  --contact-error-glow: rgb(190 52 87 / 15%);
+}
+.contact-form[data-contact-theme='dark'] {
+  --contact-focus: #bda4ff;
+  --contact-focus-glow: rgb(189 164 255 / 17%);
+  --contact-error: #fda4af;
+  --contact-error-glow: rgb(253 164 175 / 16%);
+}
+
+.contact-form .contact-field > label {
+  transition: color 150ms ease-out;
+}
+.contact-form .contact-field:focus-within > label {
+  color: var(--contact-focus);
+}
+.contact-form .contact-field :is(input:not([type='hidden']), textarea, [role='combobox']) {
+  transition: border-color 160ms ease-out, box-shadow 160ms ease-out, background-color 160ms ease-out;
+}
+.contact-form .contact-field :is(input:not([type='hidden']), textarea, [role='combobox']):focus {
+  border-color: var(--contact-focus);
+  box-shadow: 0 0 0 3px var(--contact-focus-glow);
+}
+.contact-form .contact-field :is(input:not([type='hidden']), textarea, [role='combobox'])[aria-invalid='true'] {
+  border-color: var(--contact-error);
+}
+.contact-form .contact-field :is(input:not([type='hidden']), textarea, [role='combobox'])[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px var(--contact-error-glow);
+}
+.contact-form .contact-field :is(input:not([type='hidden']), textarea, [role='combobox']):focus-visible {
+  outline: 2px solid var(--contact-focus);
+  outline-offset: 2px;
+}
+.contact-form .contact-field :is(input:not([type='hidden']), textarea, [role='combobox'])[aria-invalid='true']:focus-visible {
+  outline-color: var(--contact-error);
+}
+.contact-form .contact-field__error,
+.contact-form .contact-form__result {
+  animation: contact-feedback-in 150ms ease-out both;
+}
+@keyframes contact-feedback-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-form .contact-field > label,
+  .contact-form .contact-field :is(input:not([type='hidden']), textarea, [role='combobox']) {
+    transition: none;
+  }
+  .contact-form .contact-field__error,
+  .contact-form .contact-form__result {
+    animation: none;
+  }
+}

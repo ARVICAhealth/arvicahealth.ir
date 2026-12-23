@@ -158,16 +158,28 @@
 }
 
 .sol-map__bridges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.sol-map__bridge-glow { fill: none; stroke: rgba(150, 240, 225, 0.55); stroke-width: 14; }
-.sol-map__bridge { fill: none; stroke-width: 4; stroke-linecap: round; }
+/* Keep the entire map connected, but illuminate only the paths touching the
+   selected center. Fade both directions so fast selection changes stay smooth. */
+.sol-map__bridge-glow { fill: none; stroke: rgba(150, 240, 225, 0.65); stroke-width: 14; opacity: .18; }
+.sol-map__bridge { fill: none; stroke-width: 4; stroke-linecap: round; opacity: .52; }
+.sol-map__bridge-glow,
+.sol-map__bridge,
+.sol-map__bridge-flow { transition: opacity 350ms ease; }
+.sol-map__link.is-active .sol-map__bridge-glow,
+.sol-map__link.is-active .sol-map__bridge { opacity: 1; }
+.sol-sky--dark .sol-map__link:not(.is-active) .sol-map__bridge { opacity: .38; }
 .sol-map__bridge-flow {
   fill: none;
   stroke: #fff;
   stroke-width: 3;
   stroke-linecap: round;
   stroke-dasharray: 6 60;
+  opacity: 0;
   animation: sol-flow 3.2s linear infinite;
+  animation-play-state: paused;
 }
+
+.sol-map__link.is-active .sol-map__bridge-flow { opacity: .9; animation-play-state: running; }
 
 .sol-island {
   position: absolute;
@@ -294,7 +306,28 @@
   gap: clamp(24px, 4vw, 56px);
 }
 
-.sol-explorer__art { order: 2; margin: 0; animation: sol-art-in 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+/* All content variants occupy the same grid cell so a center or mode change
+   cannot collapse the card, move focused controls, or jump the scroll position. */
+.sol-crossfade-stack { display: grid; grid-template: 1fr / minmax(0, 1fr); }
+.sol-crossfade-layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(4px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 320ms ease, transform 360ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 360ms;
+}
+.sol-crossfade-layer.is-active {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.sol-explorer__art { order: 2; margin: 0; align-items: center; }
+.sol-explorer__art .sol-crossfade-layer { transform: scale(.98); transition-duration: 400ms, 400ms, 0s; transition-delay: 0s, 0s, 400ms; }
+.sol-explorer__art .sol-crossfade-layer.is-active { transform: none; transition-delay: 0s; }
 
 .sol-explorer__art img {
   display: block;
@@ -302,7 +335,6 @@
   height: auto;
   margin-inline: auto;
   filter: drop-shadow(0 34px 30px rgba(73, 48, 170, 0.25));
-  animation: sol-bob 7s ease-in-out infinite;
 }
 
 .sol-panel {
@@ -312,7 +344,6 @@
   background: var(--sol-glass);
   box-shadow: var(--sol-shadow);
   backdrop-filter: blur(16px);
-  animation: sol-art-in 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sol-panel h3 { font-size: clamp(20px, 2vw, 26px); line-height: 1.5; }
@@ -375,8 +406,6 @@
   font-size: 14.5px;
   font-weight: 650;
   line-height: 1.85;
-  animation: sol-item-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--sol-i, 0) * 60ms);
 }
 
 .sol-list__mark {
@@ -508,8 +537,6 @@
   background: var(--sol-glass);
   box-shadow: 0 14px 30px -26px rgba(63, 41, 160, 0.4);
   backdrop-filter: blur(12px);
-  animation: sol-item-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--sol-i, 0) * 80ms);
 }
 
 .sol-benefit img { flex: none; width: 60px; height: auto; }
@@ -556,14 +583,14 @@
 
 .sol-reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(12px);
   transition:
-    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1) var(--sol-reveal-delay, 0ms),
-    transform 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--sol-reveal-delay, 0ms);
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1) min(var(--sol-reveal-delay, 0ms), 90ms),
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1) min(var(--sol-reveal-delay, 0ms), 90ms);
 }
 
-.sol-reveal--zoom { transform: scale(0.94); }
-.sol-reveal.is-visible { opacity: 1; transform: none; }
+.sol-reveal--zoom { transform: scale(0.98); }
+.sol-reveal.is-visible, .sol-reveal:focus-within { opacity: 1; transform: none; }
 
 /* ---------- keyframes ---------- */
 
@@ -579,16 +606,6 @@
 
 @keyframes sol-flow {
   to { stroke-dashoffset: -66; }
-}
-
-@keyframes sol-art-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.98); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes sol-item-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
 }
 
 /* ---------- responsive ---------- */

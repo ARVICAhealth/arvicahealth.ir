@@ -59,7 +59,7 @@ export const FAQItem: React.FC<FAQItemProps> = ({
       data-testid={`faq-item-${item.id}`}
       data-open={isOpen ? 'true' : 'false'}
       className={`relative w-full rounded-[18px] ${
-        isStatic ? '' : 'transition-all duration-300 ease-out'
+        isStatic ? '' : 'transition-[border-color,box-shadow,background-color] duration-200 ease-out'
       } ${isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'} ${
         ''
       }`}
@@ -71,7 +71,7 @@ export const FAQItem: React.FC<FAQItemProps> = ({
       {/* Card Glass Surface (NO overflow-hidden on outer wrapper so exterior robotic hand emerges cleanly) */}
       <div
         className={`relative rounded-[18px] border ${
-          isStatic ? '' : 'transition-all duration-300 ease-out'
+          isStatic ? '' : 'transition-[border-color,box-shadow,background-color] duration-200 ease-out'
         } ${
           isOpen
             ? isDark
@@ -139,7 +139,7 @@ export const FAQItem: React.FC<FAQItemProps> = ({
             <span
               aria-hidden="true"
               className={`flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full ${
-                isStatic ? '' : 'transition-all duration-300'
+                isStatic ? '' : 'transition-[background-color,color] duration-200'
               } ${
                 isOpen
                   ? isDark
@@ -168,7 +168,7 @@ export const FAQItem: React.FC<FAQItemProps> = ({
           aria-hidden={!isOpen}
           inert={!isOpen}
           className={`grid overflow-hidden ${
-            isStatic ? '' : 'transition-[grid-template-rows,opacity] ease-out'
+            isStatic ? '' : 'transition-[grid-template-rows,opacity] ease-[cubic-bezier(.2,.8,.2,1)]'
           } ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
           style={{
             transitionDuration: isStatic ? '0ms' : `${FAQ_ANIMATION_CONFIG.accordionDurationMs}ms`,

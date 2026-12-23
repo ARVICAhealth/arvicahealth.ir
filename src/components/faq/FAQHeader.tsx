@@ -19,7 +19,7 @@ export const FAQHeader: React.FC<FAQHeaderProps> = ({
     <div
       dir="rtl"
       className={`relative z-20 flex flex-col items-center text-center ${
-        isStatic ? '' : 'transition-all duration-700 ease-out'
+        isStatic ? '' : 'transition-[opacity,transform] duration-[380ms] ease-out'
       } ${isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
     >
       {/* Heading: پاسخ به سوالات شما */}
