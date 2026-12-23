@@ -9,25 +9,17 @@ import type { ThemeMode } from '../config/heroConfig';
 import type { EcosystemProductId } from '../config/ecosystemConfig';
 import './ProductsPage.css';
 import { ProductsThinkingOrb } from './ProductsThinkingOrb';
+import { ProductOptionsComparison } from './ProductOptionsComparison';
+import { PlatformDetailPreview } from './PlatformDetailPreview';
 import heroArt800 from '../assets/products/lab-orbit/orbit-hero-800.webp';
 import heroArt1300 from '../assets/products/lab-orbit/orbit-hero-1300.webp';
 import heroArt1676 from '../assets/products/lab-orbit/orbit-hero-1676.webp';
-import platformArt800 from '../assets/products/lab-orbit/lab-platform-800.webp';
-import platformArt1300 from '../assets/products/lab-orbit/lab-platform-1300.webp';
-import platformArt1800 from '../assets/products/lab-orbit/lab-platform-1800.webp';
 import crewArt800 from '../assets/products/lab-orbit/assistant-crew-800.webp';
 import crewArt1300 from '../assets/products/lab-orbit/assistant-crew-1300.webp';
 import crewArt1670 from '../assets/products/lab-orbit/assistant-crew-1670.webp';
-import soloArt480 from '../assets/products/lab-orbit/orbit-solo-480.webp';
-import soloArt900 from '../assets/products/lab-orbit/orbit-solo-900.webp';
-import soloArt1200 from '../assets/products/lab-orbit/orbit-solo-1200.webp';
-import bundleArt480 from '../assets/products/lab-orbit/orbit-bundle-480.webp';
-import bundleArt900 from '../assets/products/lab-orbit/orbit-bundle-900.webp';
-import bundleArt1200 from '../assets/products/lab-orbit/orbit-bundle-1200.webp';
 import nightBand1200 from '../assets/products/lab-orbit/night-band-1200.webp';
 import nightBand2400 from '../assets/products/lab-orbit/night-band-2400.webp';
 import nightBand3600 from '../assets/products/lab-orbit/night-band-3600.webp';
-import plusArrow from '../assets/products/lab-orbit/plus-arrow-520.webp';
 
 interface ProductsPageProps {
   theme: ThemeMode;
@@ -199,11 +191,10 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
         </figure>
       </section>
 
-      {/* 2 · Product 01 — the lab on a glass disc */}
-      <section id="product-platform" className="prod-orbit__product prod-orbit__product--platform" aria-labelledby="platform-title">
-        <div className="prod-orbit__product-copy prod-reveal" data-prod-reveal>
-          <span className="prod-orbit__index">محصول ۰۱</span>
-          <h2 id="platform-title">پلتفرم دیجیتال آزمایشگاه</h2>
+      {/* 2 · Product 01 — interactive fictional workspace preview */}
+      <section id="product-platform" className="prod-orbit__product prod-orbit__product--platform platform-detail" aria-labelledby="platform-title">
+        <PlatformDetailPreview />
+        <div className="detail-bottom">
           <InfoCards items={PLATFORM_CARDS} />
           <Pills items={PLATFORM_FEATURES} label="ویژگی‌های کلیدی پلتفرم" />
           <div className="prod-orbit__product-actions">
@@ -215,18 +206,6 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
             </a>
           </div>
         </div>
-
-        <figure className="prod-orbit__art prod-orbit__art--platform prod-reveal" data-prod-reveal>
-          <img
-            src={platformArt1300}
-            srcSet={`${platformArt800} 800w, ${platformArt1300} 1300w, ${platformArt1800} 1800w`}
-            sizes="(max-width: 1023px) 92vw, 60vw"
-            width={1800}
-            height={1328}
-            alt="سکوی شیشه‌ای پلتفرم با کلینیک، ساختمان‌ها، میکروسکوپ، داشبورد مدیریت، کیوسک پذیرش و دو شخصیت دستیار"
-            loading="lazy"
-          />
-        </figure>
       </section>
 
       {/* 3 · Product 02 — agents with their own rings around the task platform */}
@@ -263,42 +242,11 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
         </div>
       </section>
 
-      {/* 4 · Together or separately — open white band, two orbit diagrams */}
-      <section className="prod-orbit__pair" aria-labelledby="pair-title">
+      {/* 4 · Together or separately — connected bundle vs independent product options */}
+      <section className="prod-orbit__pair bundle-choice-band" aria-labelledby="pair-title">
         <WaveDivider edge="top" />
         <WaveDivider edge="bottom" />
-        <h2 id="pair-title" className="prod-orbit__sr">کنار هم یا جداگانه</h2>
-        <div className="prod-orbit__pair-inner">
-          <article className="prod-orbit__diagram prod-orbit__diagram--bundle prod-reveal" data-prod-reveal>
-            <img className="prod-orbit__mini" src={bundleArt900} srcSet={`${bundleArt480} 480w, ${bundleArt900} 900w, ${bundleArt1200} 1200w`} sizes="(max-width: 1023px) 80vw, 400px" width={1200} height={810} alt="" loading="lazy" />
-            <h3>بسته کامل</h3>
-            <p>دستیارها روی پلتفرم به گردش‌کارها متصل‌اند و بیشترین امکان اقدام را دارند.</p>
-            <ul className="prod-orbit__tags">
-              <li>پیشنهاد ما</li>
-              <li>اتصال به گردش‌کار</li>
-              <li>بیشترین امکان اقدام</li>
-            </ul>
-          </article>
-
-          <div className="prod-orbit__joiner" aria-hidden="true">
-            <img src={plusArrow} alt="" width={520} height={233} loading="lazy" />
-            <img className="is-small" src={plusArrow} alt="" width={520} height={233} loading="lazy" />
-          </div>
-
-          <article
-            className="prod-orbit__diagram prod-orbit__diagram--solo prod-reveal"
-            data-prod-reveal
-            style={{ '--prod-reveal-delay': '140ms' } as React.CSSProperties}
-          >
-            <img className="prod-orbit__mini" src={soloArt900} srcSet={`${soloArt480} 480w, ${soloArt900} 900w, ${soloArt1200} 1200w`} sizes="(max-width: 1023px) 80vw, 400px" width={1200} height={835} alt="" loading="lazy" />
-            <h3>هر کدام به‌تنهایی</h3>
-            <p>پلتفرم به‌تنهایی پایه‌ای کامل است؛ دستیارها هم پس از بررسی تناسب، کنار وب‌سایت فعلی با امکانات محدودتر.</p>
-            <ul className="prod-orbit__tags">
-              <li>پلتفرم مستقل</li>
-              <li>دستیار کنار سایت فعلی</li>
-            </ul>
-          </article>
-        </div>
+        <ProductOptionsComparison />
       </section>
 
       {/* 5 · On the horizon — intentionally abstract */}

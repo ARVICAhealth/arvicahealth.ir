@@ -558,6 +558,20 @@
 
 /* ---------- responsive ---------- */
 
+/* Prevent the illustrated orbit from extending beyond the content gutter at
+   medium laptop widths; the orb and its overlay retain their shared bounds. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .prod-orbit__hero {
+    gap: clamp(24px, 3.2vw, 42px);
+    grid-template-columns: minmax(0, .78fr) minmax(0, 1fr);
+  }
+  .prod-orbit__art--hero {
+    width: 100%;
+    margin-inline-end: 0;
+    justify-self: center;
+  }
+}
+
 @media (max-width: 1023px) {
   .prod-orbit__hero,
   .prod-orbit__product--platform,

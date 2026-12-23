@@ -593,6 +593,19 @@
 
 /* ---------- responsive ---------- */
 
+/* Leave the clickable 3D islands inside the viewport at medium laptop widths.
+   Decorative background clouds may extend past the content gutter. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .sol-hero {
+    gap: clamp(24px, 3.2vw, 42px);
+    grid-template-columns: minmax(0, .7fr) minmax(0, 1fr);
+  }
+  .sol-hero .sol-map {
+    width: 100%;
+    justify-self: center;
+  }
+}
+
 @media (max-width: 1023px) {
   .sol-hero { grid-template-columns: minmax(0, 1fr); text-align: center; min-height: 0; }
   .sol-hero__copy { max-width: 640px; margin-inline: auto; }

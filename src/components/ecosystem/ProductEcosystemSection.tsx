@@ -134,7 +134,7 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
         </div>
       ) : (
         /* MOBILE & PORTRAIT TABLET: Vertical Stack (Lab Platform first -> Vertical Connector -> AI Agents) */
-        <div className="relative z-10 mx-auto flex w-full max-w-[680px] flex-col items-center px-4 py-10 sm:px-6">
+        <div className="ecosystem-stacked-layout relative z-10 mx-auto flex w-full max-w-[680px] flex-col items-center px-4 py-10 sm:px-6">
           <SectionHeader theme={theme} />
 
           <div className="mt-7 flex w-full flex-col items-center">

@@ -26,7 +26,7 @@ export const EcosystemConnector: React.FC<EcosystemConnectorProps> = ({
     <div
       data-testid="ecosystem-connector"
       aria-hidden="true"
-      className={`relative flex items-center justify-center select-none ${
+      className={`ecosystem-connector relative flex items-center justify-center select-none ${
         isVertical ? 'h-[100px] w-[180px] my-1' : 'h-[112px] w-[136px]'
       } ${
         isStatic

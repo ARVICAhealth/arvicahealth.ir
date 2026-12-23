@@ -43,3 +43,31 @@
     padding: 12px 6px 12px 12px;
   }
 }
+
+/* Medium laptop widths retain the vertical connector, while allowing both
+   the artwork and the copy a stable, readable width. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ecosystem-stacked-layout {
+    max-width: min(960px, calc(100% - 48px));
+    padding-inline: 16px;
+  }
+  .ecosystem-stacked-layout .ecosystem-card-layout {
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+  }
+  .ecosystem-stacked-layout .ecosystem-card-media {
+    padding: 15px 8px 15px 22px;
+  }
+  .ecosystem-stacked-layout .ecosystem-card-artwork {
+    max-width: 355px;
+  }
+  .ecosystem-stacked-layout .ecosystem-card-copy {
+    padding: 26px 26px 26px 10px;
+    justify-content: center;
+  }
+  .ecosystem-stacked-layout .ecosystem-card-copy > div:last-child {
+    margin-top: 22px;
+  }
+  .ecosystem-stacked-layout .ecosystem-connector {
+    height: 78px;
+  }
+}
