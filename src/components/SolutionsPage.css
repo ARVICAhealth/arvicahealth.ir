@@ -250,14 +250,30 @@
   height: 7px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--sol-violet) 45%, transparent);
+  position: relative;
+  z-index: 1;
+}
+/* Equivalent expanding dot halo; transform/opacity avoid repainting a
+   continuously-changing box-shadow spread radius. */
+.sol-map__hint::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%) scale(1);
   animation: sol-hint-pulse 2.2s ease-out infinite;
 }
 @keyframes sol-hint-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sol-violet) 45%, transparent); }
-  100% { box-shadow: 0 0 0 9px transparent; }
+  0% { transform: translateY(-50%) scale(1); opacity: .45; }
+  100% { transform: translateY(-50%) scale(3.5714); opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .sol-map__hint::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sol-map__hint::after { animation: none; } }
 
 /* ---------- 2 · explorer ---------- */
 
@@ -328,6 +344,17 @@
 .sol-explorer__art { order: 2; margin: 0; align-items: center; }
 .sol-explorer__art .sol-crossfade-layer { transform: scale(.98); transition-duration: 400ms, 400ms, 0s; transition-delay: 0s, 0s, 400ms; }
 .sol-explorer__art .sol-crossfade-layer.is-active { transform: none; transition-delay: 0s; }
+
+/* Reserve exactly the previous tallest hospital image footprint before
+   inactive images are fetched. This prevents switching/layout shifts. */
+.sol-explorer__art-reserve {
+  grid-area: 1 / 1;
+  display: block;
+  width: min(100%, 500px);
+  aspect-ratio: 1100 / 1164;
+  margin-inline: auto;
+  pointer-events: none;
+}
 
 .sol-explorer__art img {
   display: block;
@@ -633,7 +660,7 @@
   .sol-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sol-explorer__body { grid-template-columns: minmax(0, 1fr); }
   .sol-explorer__art { order: 0; }
-  .sol-explorer__art img { width: min(80%, 420px); }
+  .sol-explorer__art img, .sol-explorer__art-reserve { width: min(80%, 420px); }
 
   .sol-steps__bridge { display: none; }
   .sol-steps__list { grid-template-columns: minmax(0, 1fr); }

@@ -72,6 +72,23 @@
 .living-aurora[data-motion="running"] [data-aurora-visible="true"] {
   animation-play-state: running;
 }
+/* Keep the same full-page coordinates without changing layout boxes when
+   a lazy route replaces its shorter loading shell. Drift uses transform;
+   individual translate is a separate, composited positioning layer. */
+.living-aurora [data-aurora-part] {
+  left: calc(var(--aurora-x) * 1%);
+  top: calc(var(--aurora-y) * 1%);
+}
+@supports (width: 1cqw) and (translate: 0 1px) {
+  .living-aurora { container-type: size; }
+  .living-aurora [data-aurora-part] {
+    left: 0;
+    top: 0;
+    translate: calc(var(--aurora-x) * 1cqw) calc(var(--aurora-y) * 1cqh);
+    transition: translate 320ms ease-out;
+  }
+  .is-static .living-aurora [data-aurora-part] { transition: none; }
+}
 @media (max-width: 767px) {
   .aurora-volume { width: clamp(330px, 125vw, 570px); height: clamp(330px, 110vw, 560px); opacity: .62; }
   .aurora-volume.is-small { width: 330px; height: 340px; }
@@ -79,5 +96,5 @@
   .aurora-specimen { width: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .living-aurora [data-aurora-part] { animation: none !important; }
+  .living-aurora [data-aurora-part] { animation: none !important; transition: none; }
 }

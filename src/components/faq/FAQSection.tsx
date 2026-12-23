@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useArtboardContentHeight } from '../../hooks/useArtboardContentHeight';
+import { useViewportWidth } from '../../hooks/useViewportSize';
 import type { ThemeMode } from '../../config/heroConfig';
 import {
   computeFaqSectionScale,
@@ -32,9 +33,7 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
   const [isInView, setIsInView] = useState(isStatic);
   const [hasEntered, setHasEntered] = useState(isStatic);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [viewportW, setViewportW] = useState<number>(
-    typeof window !== 'undefined' ? window.innerWidth : FAQ_REF_WIDTH
-  );
+  const viewportW = useViewportWidth();
 
   // Respect prefers-reduced-motion
   useEffect(() => {
@@ -44,13 +43,6 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
     sync();
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
-  }, []);
-
-  // Track viewport width for proportional artboard scaling & responsive layout
-  useEffect(() => {
-    const onResize = () => setViewportW(window.innerWidth);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
   }, []);
 
   // IntersectionObserver gates entrance & pauses idle animations offscreen

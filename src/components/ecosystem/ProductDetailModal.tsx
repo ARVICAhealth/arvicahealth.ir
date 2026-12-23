@@ -125,7 +125,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             )}
           </div>
           <div className="min-w-0">
-            <h2 id="product-detail-title" className="break-words font-latin text-xl font-extrabold sm:text-2xl">
+            <h2 id="product-detail-title" className="break-words text-xl font-extrabold sm:text-2xl">
               {product.title}
             </h2>
             <p className={`text-xs font-medium ${isDark ? 'text-indigo-200/80' : 'text-slate-500'}`}>

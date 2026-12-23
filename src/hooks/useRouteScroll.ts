@@ -21,7 +21,11 @@ function anchorFromUrl(path: string) {
 export function useRouteScroll() {
   const currentEntry = useRef('');
   const positions = useRef(new Map<string, number>());
-  const pending = useRef<{ y: number; anchor?: string } | null>(null);
+  const pending = useRef<{ y: number; anchor?: string } | null>(
+    typeof window !== 'undefined' && anchorFromUrl(window.location.href)
+      ? { y: window.scrollY, anchor: anchorFromUrl(window.location.href) }
+      : null,
+  );
   const positionFrame = useRef<number | null>(null);
 
   useLayoutEffect(() => {

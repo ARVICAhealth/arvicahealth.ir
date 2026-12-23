@@ -1,5 +1,7 @@
+import { PRODUCT_HERO_IMAGE_SIZES } from "../config/routeHeroImages";
 import React, { useEffect, useRef } from 'react';
 import { EnergySectionDivider } from './EnergySectionDivider';
+import { createRafBatch } from '../hooks/rafBatch';
 import {
   ArrowLeft,
   ArrowUpLeft,
@@ -67,9 +69,8 @@ const PRODUCT_NAV_ITEMS = [
 
 type ProductSectionId = typeof PRODUCT_NAV_ITEMS[number]['id'];
 
-/** A single passive scroll listener, throttled to one update per 32ms. Geometry rather than
- * intersection percentages keeps the highlight accurate even when a tall tab
- * panel changes height or an illustration finishes loading. */
+/** Keep section coordinates cached until layout changes. During scrolling only
+ * the sticky bar's live edge is needed, which also handles its containing block. */
 function ProductSectionNav({ rootRef }: { rootRef: React.RefObject<HTMLElement | null> }) {
   const navRef = useRef<HTMLElement>(null);
   const [active, setActive] = React.useState<ProductSectionId>(PRODUCT_NAV_ITEMS[0].id);
@@ -78,38 +79,48 @@ function ProductSectionNav({ rootRef }: { rootRef: React.RefObject<HTMLElement |
     const nav = navRef.current;
     if (!root || !nav) return;
     const sections = PRODUCT_NAV_ITEMS.map(item => root.querySelector<HTMLElement>(`#${item.id}`));
-    let pending: ReturnType<typeof setTimeout> | undefined;
+    let sectionTops = sections.map(() => Number.POSITIVE_INFINITY);
+    let dirty = true;
     let current: ProductSectionId = PRODUCT_NAV_ITEMS[0].id;
     const update = () => {
-      pending = undefined;
+      const scrollY = window.scrollY;
+      if (dirty) {
+        sectionTops = sections.map(section => section ? section.getBoundingClientRect().top + scrollY : Number.POSITIVE_INFINITY);
+        dirty = false;
+      }
       const line = Math.min(window.innerHeight * .35, Math.max(64, nav.getBoundingClientRect().bottom) + 24);
       let next: ProductSectionId = PRODUCT_NAV_ITEMS[0].id;
-      sections.forEach((section, index) => {
-        if (section && section.getBoundingClientRect().top <= line) next = PRODUCT_NAV_ITEMS[index].id;
+      sectionTops.forEach((top, index) => {
+        if (top <= scrollY + line) next = PRODUCT_NAV_ITEMS[index].id;
       });
       if (next !== current) {
         current = next;
         setActive(next);
       }
     };
-    const schedule = () => {
-      if (pending === undefined) pending = setTimeout(update, 32);
+    const batch = createRafBatch(update);
+    const invalidate = () => { dirty = true; batch.schedule(); };
+    const resize = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(invalidate) : null;
+    // The height of the hero/dividers can move every later section even if
+    // its own size remains unchanged; observe the complete set of siblings.
+    resize?.observe(root);
+    Array.from(root.children).forEach(child => resize?.observe(child));
+    const onScroll = () => {
+      if (!resize) dirty = true;
+      batch.schedule();
     };
-    const resize = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
-    sections.forEach(section => { if (section) resize?.observe(section); });
-    resize?.observe(nav);
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
-    window.addEventListener('hashchange', schedule);
-    window.addEventListener('scrollend', schedule, { passive: true });
-    schedule();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', invalidate, { passive: true });
+    window.addEventListener('hashchange', invalidate);
+    window.addEventListener('scrollend', invalidate, { passive: true });
+    batch.schedule();
     return () => {
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      window.removeEventListener('hashchange', schedule);
-      window.removeEventListener('scrollend', schedule);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', invalidate);
+      window.removeEventListener('hashchange', invalidate);
+      window.removeEventListener('scrollend', invalidate);
       resize?.disconnect();
-      if (pending !== undefined) clearTimeout(pending);
+      batch.cancel();
     };
   }, [rootRef]);
 
@@ -229,7 +240,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
             <img
               src={heroArt1300}
               srcSet={`${heroArt800} 800w, ${heroArt1300} 1300w, ${heroArt1676} 1676w`}
-              sizes="(max-width: 1023px) 92vw, 62vw"
+              sizes={PRODUCT_HERO_IMAGE_SIZES}
               width={1676}
               height={979}
               alt="کره‌ای شیشه‌ای به‌عنوان پلتفرم آرویکا با حلقه‌های مداری و سه شخصیت دستیار روی آن‌ها"
@@ -268,7 +279,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
             <img
               src={crewArt1300}
               srcSet={`${crewArt800} 800w, ${crewArt1300} 1300w, ${crewArt1670} 1670w`}
-              sizes="(max-width: 1023px) 92vw, 58vw"
+              sizes="(min-width: 7680px) and (min-height: 2160px) 1368px, (min-width: 5120px) and (min-height: 1800px) 1197px, (min-width: 3840px) and (min-height: 1400px) 1026px, (min-width: 3200px) and (min-height: 1200px) 890px, (min-width: 2560px) and (min-height: 900px) 787px, (max-width: 1023px) min(92vw, 720px), min(58vw, 684px)"
               width={1670}
               height={941}
               alt="چهار دستیار سبز، آبی، بنفش و قرمز آرویکا با حلقه‌های نورانی دور سکوی شیشه‌ای و کارت‌های وظیفه؛ تأیید، بررسی، پیگیری و آزمایش"

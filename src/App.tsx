@@ -1,23 +1,15 @@
 import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { useRouteScroll, prefersNoMotion } from './hooks/useRouteScroll';
 import { useOffscreenMotion } from './hooks/useOffscreenMotion';
 import { useSignaturePointer } from './hooks/useSignaturePointer';
-import { DemoModal } from './components/DemoModal';
-// Keep HomePage here: its sections' CSS must load in this order (before footer/about CSS).
-import { HomePage } from './pages/HomePage';
 import { Navbar } from './components/Navbar';
 import { LivingAurora } from './components/LivingAurora';
 import { EnergySectionDivider } from './components/EnergySectionDivider';
-import { ProductDetailModal } from './components/ecosystem/ProductDetailModal';
 import { SiteFooter } from './components/footer/SiteFooter';
+
 import {
-  resolveProductByHash,
-  type EcosystemProductId,
-} from './config/ecosystemConfig';
-import {
-  REFERENCE_HEIGHT,
-  REFERENCE_WIDTH,
   type ThemeMode,
   type ThemePreference,
 } from './config/heroConfig';
@@ -33,30 +25,139 @@ import {
 import {
   clampSliderPercent,
   SOLUTIONS_DEFAULT_SPLIT_PCT,
-} from './config/solutionsConfig';
-import {
   resolveFaqParam,
   type FaqItemId,
-} from './config/faqConfig';
+  resolveProductByHash,
+  type EcosystemProductId,
+  PRODUCT_ROUTE_HASHES,
+} from './config/routeParams';
+import { cachedChunk, networkAllowsIntentPrefetch } from './config/routeLoading';
+import { useViewportSize } from './hooks/useViewportSize';
 import {
   getSitePagePath,
   resolveSitePage,
   SITE_PAGE_IDS,
-  SITE_PAGE_TITLES,
 } from './config/sitePages';
 import type { SitePageId } from './config/sitePages';
+import { getSiteMetadata } from './config/siteMetadata';
 
 import './components/SignatureTypography.css';
 import './components/SignatureButtons.css';
 
-// Inner pages load on demand so the home page ships less JavaScript.
-const SolutionsPage = lazy(() => import('./components/SolutionsPage').then((m) => ({ default: m.SolutionsPage })));
-const AboutPage = lazy(() => import('./components/AboutPage').then((m) => ({ default: m.AboutPage })));
-const ProductsPage = lazy(() => import('./components/ProductsPage').then((m) => ({ default: m.ProductsPage })));
-const ContactPage = lazy(() => import('./components/ContactPage').then((m) => ({ default: m.ContactPage })));
-const NotFoundPage = lazy(() => import('./components/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
-const LegalPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.LegalPage })));
+// The shell stays small on every route. Starting exactly the requested chunk
+// at module evaluation avoids another render/effect delay on a cold visit.
+const loadHomePage = cachedChunk(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
+const loadSolutionsPage = cachedChunk(() => import('./components/SolutionsPage').then(m => ({ default: m.SolutionsPage })));
+const loadAboutPage = cachedChunk(() => import('./components/AboutPage').then(m => ({ default: m.AboutPage })));
+const loadProductsPage = cachedChunk(() => import('./components/ProductsPage').then(m => ({ default: m.ProductsPage })));
+const loadContactPage = cachedChunk(() => import('./components/ContactPage').then(m => ({ default: m.ContactPage })));
+const loadNotFoundPage = cachedChunk(() => import('./components/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
+const loadLegalPage = cachedChunk(() => import('./components/LegalPage').then(m => ({ default: m.LegalPage })));
+const loadDemoModal = cachedChunk(() => import('./components/DemoModal').then(m => ({ default: m.DemoModal })));
+const loadProductDetailModal = cachedChunk(() => import('./components/ecosystem/ProductDetailModal').then(m => ({ default: m.ProductDetailModal })));
+const pageLoaders: Record<SitePageId, () => Promise<unknown>> = {
+  home: loadHomePage, solutions: loadSolutionsPage, about: loadAboutPage,
+  products: loadProductsPage, contact: loadContactPage,
+  privacy: loadLegalPage, terms: loadLegalPage, cookies: loadLegalPage,
+  notfound: loadNotFoundPage,
+};
+function preloadPage(page: SitePageId) {
+  // A speculative request failing must not turn into an unhandled rejection.
+  // React.lazy will try again when a user explicitly navigates.
+  void pageLoaders[page]().catch(() => {});
+}
+if (typeof window !== 'undefined') {
+  preloadPage(resolveSitePage(window.location.pathname));
+  if (resolveProductByHash(window.location.hash)) void loadProductDetailModal().catch(() => {});
+}
 
+const HomePage = lazy(loadHomePage);
+const SolutionsPage = lazy(loadSolutionsPage);
+const AboutPage = lazy(loadAboutPage);
+const ProductsPage = lazy(loadProductsPage);
+const ContactPage = lazy(loadContactPage);
+const NotFoundPage = lazy(loadNotFoundPage);
+const LegalPage = lazy(loadLegalPage);
+const DemoModal = lazy(loadDemoModal);
+const ProductDetailModal = lazy(loadProductDetailModal);
+
+class ChunkBoundary extends React.Component<{ children: React.ReactNode; fallback: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+function RouteLoading({ failed = false }: { failed?: boolean }) {
+  // The permanent footer must stay outside the viewport even on a short
+  // landscape screen while a route chunk is being fetched.
+  return (
+    <main id="main-content" className="flex min-h-screen min-h-[100svh] flex-col items-center justify-center gap-4 px-4 text-center" aria-busy={!failed}>
+      {failed ? (
+        <>
+          <p role="alert" className="text-sm font-semibold">بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.</p>
+          <button type="button" className="min-h-11 rounded-full bg-violet-700 px-6 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-violet-400" onClick={() => window.location.reload()}>تلاش دوباره</button>
+        </>
+      ) : (
+        <div role="status" className="flex items-center gap-3">
+          <span aria-hidden="true" className="relative flex h-4 w-4">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-60 motion-safe:animate-ping" />
+            <span className="relative inline-flex h-4 w-4 rounded-full bg-violet-600 dark:bg-violet-300" />
+          </span>
+          <span className="text-sm">در حال بارگذاری…</span>
+        </div>
+      )}
+    </main>
+  );
+}
+
+function PendingDialog({ onClose, theme, failed = false }: { onClose: () => void; theme: ThemeMode; failed?: boolean }) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const replaceFocusRef = useRef(onClose);
+  replaceFocusRef.current = onClose;
+  useLayoutEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    const background = document.getElementById('root');
+    const previousInert = background?.inert ?? false;
+    document.body.style.overflow = 'hidden';
+    if (background) background.inert = true;
+    cancelRef.current?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        replaceFocusRef.current();
+      } else if (event.key === 'Tab') {
+        const controls = [...(cancelRef.current?.parentElement?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+        if (!controls.length) return;
+        if (!controls.includes(document.activeElement as HTMLButtonElement) || controls.length === 1 || (event.shiftKey && document.activeElement === controls[0]) || (!event.shiftKey && document.activeElement === controls.at(-1))) {
+          event.preventDefault();
+          (event.shiftKey ? controls.at(-1) : controls[0])?.focus({ preventScroll: true });
+        }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+      if (background) background.inert = previousInert;
+      // Restore the original trigger before the real dialog takes focus.
+      if (previousFocus?.isConnected && previousFocus.getClientRects().length && !previousFocus.closest('[inert]')) previousFocus.focus({ preventScroll: true });
+      else Array.from(document.querySelectorAll<HTMLElement>('header [data-signature-button=primary], header button[aria-controls=mobile-navigation-overlay]')).find(node => node.getClientRects().length && !node.closest('[inert]'))?.focus({ preventScroll: true });
+    };
+  }, []);
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="pending-dialog-title" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className={`w-full max-w-sm rounded-3xl border p-6 text-center shadow-xl ${theme === 'dark' ? 'border-violet-300/20 bg-[#151238] text-white' : 'border-indigo-100 bg-white text-[#110D3C]'}`}>
+        <p id="pending-dialog-title" role={failed ? 'alert' : 'status'} className="text-sm font-semibold">{failed ? 'بارگذاری پنجره کامل نشد.' : 'در حال بارگذاری…'}</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {failed && <button type="button" className="min-h-11 rounded-full bg-violet-700 px-4 text-sm text-white" onClick={() => window.location.reload()}>بارگذاری دوباره صفحه</button>}
+          <button ref={cancelRef} type="button" className="min-h-11 rounded-full border border-violet-400/40 px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-violet-500" onClick={onClose}>بستن</button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
 
 function PageReady({ page, ready, isStatic }: { page: SitePageId; ready: () => void; isStatic: boolean }) {
   useLayoutEffect(() => {
@@ -113,10 +214,7 @@ export default function App() {
   const { push: pushRoute, pop: popRoute, ready: routeReady, top: scrollTop } = useRouteScroll();
   useOffscreenMotion(rootRef, isStatic);
   useSignaturePointer(rootRef, isStatic, '[data-aurora-text], [data-signature-button=primary], .character-team__demo, .prod-orbit__button, .sol-button, .about-lab__button:not(.about-lab__button--light), .site-footer__cta, .contact-form button[type=submit]');
-  const [viewport, setViewport] = useState<{ w: number; h: number }>({
-    w: typeof window !== 'undefined' ? window.innerWidth : REFERENCE_WIDTH,
-    h: typeof window !== 'undefined' ? window.innerHeight : REFERENCE_HEIGHT,
-  });
+  const viewport = useViewportSize();
   const [sitePage, setSitePage] = useState<SitePageId>(() =>
     typeof window === 'undefined' ? 'home' : resolveSitePage(window.location.pathname),
   );
@@ -126,6 +224,11 @@ export default function App() {
   );
   const [activeNavId, setActiveNavId] = useState<string>(sitePage);
   const [isDemoOpen, setIsDemoOpen] = useState(false);
+  const openDemo = useCallback(() => {
+    void loadDemoModal().catch(() => {});
+    setIsDemoOpen(true);
+  }, []);
+  const closeDemo = useCallback(() => setIsDemoOpen(false), []);
   const [selectedProductId, setSelectedProductId] = useState<EcosystemProductId | null>(() => {
     if (typeof window === 'undefined') return null;
     return resolveProductByHash(window.location.hash);
@@ -148,6 +251,7 @@ export default function App() {
   const navigateToPage = useCallback((pageId: string) => {
     const knownPage = SITE_PAGE_IDS.find((page) => page === pageId);
     if (!knownPage) return;
+    preloadPage(knownPage);
     const nextPath = getSitePagePath(knownPage);
     if (window.location.pathname !== nextPath || window.location.hash || window.location.search) {
       pushRoute(nextPath, knownPage !== currentPageRef.current);
@@ -161,6 +265,7 @@ export default function App() {
   }, [pushRoute, scrollTop]);
 
   const openFreeConsultation = useCallback(() => {
+    preloadPage('contact');
     const nextPath = `${getSitePagePath('contact')}?subject=consultation`;
     if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextPath) {
       pushRoute(nextPath, currentPageRef.current !== 'contact');
@@ -186,6 +291,7 @@ export default function App() {
     const page = resolveSitePage(url.pathname);
     if (page === 'notfound' || (page === currentPageRef.current && url.hash)) return;
     event.preventDefault();
+    preloadPage(page);
     if (page === currentPageRef.current && !url.search) {
       navigateToPage(page);
       return;
@@ -199,6 +305,23 @@ export default function App() {
     setContactSubject(url.searchParams.get('subject') ?? '');
     setSelectedProductId(resolveProductByHash(url.hash));
   }, [navigateToPage, pushRoute, scrollTop]);
+
+  const prefetchIntent = useCallback((event: React.SyntheticEvent<HTMLDivElement>) => {
+    if (isStatic || !networkAllowsIntentPrefetch() || !(event.target instanceof Element)) return;
+    const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
+    if (anchor && !anchor.hasAttribute('download') && (!anchor.target || anchor.target === '_self')) {
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      const nextPage = resolveSitePage(url.pathname);
+      if (nextPage !== 'notfound' && nextPage !== currentPageRef.current) preloadPage(nextPage);
+      if (resolveProductByHash(url.hash)) void loadProductDetailModal().catch(() => {});
+    } else {
+      const button = event.target.closest<HTMLButtonElement>('button');
+      if (button?.textContent?.includes('درخواست دمو')) void loadDemoModal().catch(() => {});
+      if (button?.classList.contains('prod-orbit__ghost')) void loadProductDetailModal().catch(() => {});
+    }
+  }, [isStatic]);
+
 
   useEffect(() => {
     const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -233,6 +356,7 @@ export default function App() {
   useEffect(() => {
     const onLocationChange = () => {
       const nextPage = resolveSitePage(window.location.pathname);
+      preloadPage(nextPage);
       popRoute(nextPage !== currentPageRef.current);
       currentPageRef.current = nextPage;
       setSitePage(nextPage);
@@ -250,11 +374,10 @@ export default function App() {
   }, [popRoute]);
 
   useEffect(() => {
-    document.title = SITE_PAGE_TITLES[sitePage];
-    // Keep the canonical and share URL in step with the current page.
-    // A missing page is never indexed and points its canonical at the home page.
+    const meta = getSiteMetadata(sitePage);
+    document.title = meta.title;
     let robots = document.querySelector('meta[name="robots"]');
-    if (sitePage === 'notfound') {
+    if (meta.noIndex) {
       if (!robots) {
         robots = document.createElement('meta');
         robots.setAttribute('name', 'robots');
@@ -264,15 +387,31 @@ export default function App() {
     } else {
       robots?.remove();
     }
-    const url = `https://arvicahealth.ir${sitePage === 'notfound' ? '/' : getSitePagePath(sitePage)}`;
-    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
-    document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
-    document.querySelector('meta[property="og:title"]')?.setAttribute('content', SITE_PAGE_TITLES[sitePage]);
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (meta.noIndex) {
+      canonical?.remove();
+    } else {
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute('href', meta.url);
+    }
+    for (const [selector, value] of [
+      ['meta[name="description"]', meta.description],
+      ['meta[property="og:url"]', meta.url],
+      ['meta[property="og:title"]', meta.title],
+      ['meta[property="og:description"]', meta.description],
+      ['meta[name="twitter:title"]', meta.title],
+      ['meta[name="twitter:description"]', meta.description],
+    ]) document.querySelector(selector)?.setAttribute('content', value);
   }, [sitePage]);
 
   const handleExploreProduct = useCallback((productId: EcosystemProductId) => {
+    void loadProductDetailModal().catch(() => {});
     setSelectedProductId(productId);
-    const nextHash = `#products/${productId}`;
+    const nextHash = PRODUCT_ROUTE_HASHES[productId];
     if (typeof window !== 'undefined' && window.location.hash !== nextHash) {
       pushRoute(`${window.location.pathname}${window.location.search}${nextHash}`, false);
     }
@@ -283,15 +422,6 @@ export default function App() {
     if (typeof window !== 'undefined' && resolveProductByHash(window.location.hash)) {
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`);
     }
-  }, []);
-
-  // Track viewport size for responsive artboard scaling & layout switching
-  useEffect(() => {
-    const onResize = () => {
-      setViewport({ w: window.innerWidth, h: window.innerHeight });
-    };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
   }, []);
 
   const { scale, mode } = useMemo(
@@ -305,7 +435,7 @@ export default function App() {
       themePreference={themePreference}
       onSelectThemePreference={selectThemePreference}
       onToggleTheme={toggleTheme}
-      onOpenDemo={() => setIsDemoOpen(true)}
+      onOpenDemo={openDemo}
       onSelectNavLink={navigateToPage}
       activeNavId={activeNavId}
       isStatic={isStatic}
@@ -318,6 +448,8 @@ export default function App() {
     <div
       ref={rootRef}
       onClick={onInternalLink}
+      onPointerOver={event => { if (event.pointerType !== 'touch') prefetchIntent(event); }}
+      onFocus={prefetchIntent}
       id="top"
       data-layout-width={viewport.w}
       data-layout-height={viewport.h}
@@ -342,52 +474,45 @@ export default function App() {
       <LivingAurora isStatic={isStatic} />
 
       {sitePage === 'home' ? (
-        <>
-        <main id="main-content" className="home-route-content">
-        <HomePage
-          theme={theme}
-          isStatic={isStatic}
-          mode={mode}
-          scale={scale}
-          viewport={viewport}
-          navbar={sharedNavbar}
-          initialSplitPct={initialParams.splitPct}
-          initialFaqId={initialParams.faqId}
-          onOpenDemo={() => setIsDemoOpen(true)}
-          onOpenConsultation={openFreeConsultation}
-          onExploreProduct={handleExploreProduct}
-        />
-        </main>
-        <PageReady page={sitePage} ready={routeReady} isStatic={isStatic} />
-        </>
+        <ChunkBoundary key="home" fallback={<><div className="site-inner-header relative z-50 mx-auto w-full max-w-[1540px] px-4 pt-4 sm:px-6 sm:pt-6"><div className="h-[62px] sm:h-[72px]">{sharedNavbar}</div></div><RouteLoading failed /></>}>
+          <Suspense fallback={<><div className="site-inner-header relative z-50 mx-auto w-full max-w-[1540px] px-4 pt-4 sm:px-6 sm:pt-6"><div className="h-[62px] sm:h-[72px]">{sharedNavbar}</div></div><RouteLoading /></>}>
+            <main id="main-content" className="home-route-content">
+              <HomePage
+                theme={theme}
+                isStatic={isStatic}
+                mode={mode}
+                scale={scale}
+                viewport={viewport}
+                navbar={sharedNavbar}
+                initialSplitPct={initialParams.splitPct}
+                initialFaqId={initialParams.faqId}
+                onOpenDemo={openDemo}
+                onOpenConsultation={openFreeConsultation}
+                onExploreProduct={handleExploreProduct}
+              />
+            </main>
+            <PageReady page={sitePage} ready={routeReady} isStatic={isStatic} />
+          </Suspense>
+        </ChunkBoundary>
       ) : (
         <>
           <div className="site-inner-header relative z-50 mx-auto w-full max-w-[1540px] px-4 pt-4 sm:px-6 sm:pt-6">
             <div className="h-[62px] sm:h-[72px]">{sharedNavbar}</div>
           </div>
-          <Suspense
-            fallback={
-              <div className="flex min-h-[70vh] items-center justify-center" role="status" aria-busy="true">
-                <span className="relative flex h-4 w-4">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-60 motion-safe:animate-ping" />
-                  <span className="relative inline-flex h-4 w-4 rounded-full bg-violet-600 dark:bg-violet-300" />
-                </span>
-                <span className="sr-only">در حال بارگذاری…</span>
-              </div>
-            }
-          >
+          <ChunkBoundary key={sitePage} fallback={<RouteLoading failed />}>
+          <Suspense fallback={<RouteLoading />}>
           {sitePage === 'products' && (
             <ProductsPage
               theme={theme}
               isStatic={isStatic}
               onExploreProduct={handleExploreProduct}
-              onRequestDemo={() => setIsDemoOpen(true)}
+              onRequestDemo={openDemo}
             />
           )}
           {sitePage === 'solutions' && (
-            <SolutionsPage theme={theme} isStatic={isStatic} onRequestDemo={() => setIsDemoOpen(true)} />
+            <SolutionsPage theme={theme} isStatic={isStatic} onRequestDemo={openDemo} />
           )}
-          {sitePage === 'about' && <AboutPage theme={theme} isStatic={isStatic} onRequestDemo={() => setIsDemoOpen(true)} />}
+          {sitePage === 'about' && <AboutPage theme={theme} isStatic={isStatic} onRequestDemo={openDemo} />}
           {sitePage === 'contact' && <ContactPage theme={theme} initialSubject={contactSubject} />}
           {(sitePage === 'privacy' || sitePage === 'terms' || sitePage === 'cookies') && (
             <LegalPage page={sitePage} theme={theme} onNavigatePage={navigateToPage} />
@@ -395,20 +520,34 @@ export default function App() {
           {sitePage === 'notfound' && <NotFoundPage theme={theme} />}
           <PageReady page={sitePage} ready={routeReady} isStatic={isStatic} />
           </Suspense>
+          </ChunkBoundary>
         </>
       )}
 
       <EnergySectionDivider spacing="footer" isStatic={isStatic} />
       <SiteFooter theme={theme} onNavigatePage={navigateToPage} />
 
-      {/* Modals */}
-      <DemoModal isOpen={isDemoOpen} onClose={() => setIsDemoOpen(false)} theme={theme} />
-      <ProductDetailModal
-        productId={selectedProductId}
-        theme={theme}
-        onClose={handleCloseProductModal}
-        onRequestDemo={() => setIsDemoOpen(true)}
-      />
+      {/* Closed dialogs don't participate in the first-screen JS/CSS payload. */}
+      {isDemoOpen && (
+        <ChunkBoundary fallback={<PendingDialog onClose={closeDemo} theme={theme} failed />}>
+          <Suspense fallback={<PendingDialog onClose={closeDemo} theme={theme} />}>
+            <DemoModal isOpen onClose={closeDemo} theme={theme} />
+          </Suspense>
+        </ChunkBoundary>
+      )}
+      {selectedProductId && (
+        <ChunkBoundary key={selectedProductId} fallback={<PendingDialog onClose={handleCloseProductModal} theme={theme} failed />}>
+          <Suspense fallback={<PendingDialog onClose={handleCloseProductModal} theme={theme} />}>
+            <ProductDetailModal
+              productId={selectedProductId}
+              theme={theme}
+              onClose={handleCloseProductModal}
+              onRequestDemo={openDemo}
+            />
+          </Suspense>
+        </ChunkBoundary>
+      )}
+
     </div>
   );
 }

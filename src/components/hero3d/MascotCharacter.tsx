@@ -7,6 +7,7 @@ interface MascotCharacterProps {
   theme: ThemeMode;
   parallax: { nx: number; ny: number };
   isStatic: boolean;
+  renderScale?: number;
 }
 
 export const MascotCharacter: React.FC<MascotCharacterProps> = ({
@@ -14,6 +15,7 @@ export const MascotCharacter: React.FC<MascotCharacterProps> = ({
   theme,
   parallax,
   isStatic,
+  renderScale = 1,
 }) => {
   const [isBlinking, setIsBlinking] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -97,6 +99,9 @@ export const MascotCharacter: React.FC<MascotCharacterProps> = ({
       >
         <img
           src={config.src}
+          srcSet={`${config.smallSrc} 320w, ${config.src} 560w`}
+          sizes={`${Math.ceil(config.rect.width * renderScale)}px`}
+          decoding="async"
           alt={config.label}
           draggable={false}
           className="pointer-events-none h-full w-full object-contain"

@@ -2,6 +2,9 @@ import React from 'react';
 import { PLATFORM_RECT, type ThemeMode } from '../../config/heroConfig';
 import { rectToPercent } from '../../config/heroLayout';
 import assetHeroPlatform from '../../assets/hero/hero-platform.webp';
+import heroPlatform600 from '../../assets/hero/hero-platform-600w.webp';
+import heroPlatform900 from '../../assets/hero/hero-platform-900w.webp';
+import { HERO_PLATFORM_IMAGE_SIZES } from '../../config/heroPlatformImage';
 
 interface CircularPlatformProps {
   theme: ThemeMode;
@@ -114,6 +117,9 @@ export const CircularPlatform: React.FC<CircularPlatformProps> = ({
       >
         <img
           src={assetHeroPlatform}
+          srcSet={`${heroPlatform600} 600w, ${heroPlatform900} 900w, ${assetHeroPlatform} 1500w`}
+          sizes={HERO_PLATFORM_IMAGE_SIZES}
+          fetchPriority="high"
           alt=""
           draggable={false}
           className="h-full w-full object-contain"

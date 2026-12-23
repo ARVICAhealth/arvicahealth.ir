@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cachedChunk, allowsIntentPrefetch } from './routeLoading';
+import { FAQ_IDS, PRODUCT_ROUTE_HASHES, resolveFaqParam, resolveProductByHash } from './routeParams';
+import { FAQ_ITEMS } from './faqConfig';
+import { LAB_PLATFORM_CONTENT, AI_AGENTS_CONTENT } from './ecosystemConfig';
+
+test('prefetch and route render share a single pending and resolved import', async () => {
+  let calls = 0;
+  const importRoute = cachedChunk(async () => { calls++; return 'page'; });
+  assert.equal(importRoute(), importRoute());
+  assert.equal(await importRoute(), 'page');
+  assert.equal(calls, 1);
+});
+
+test('failed speculative import does not poison explicit navigation', async () => {
+  let calls = 0;
+  const importRoute = cachedChunk(async () => {
+    if (++calls === 1) throw new Error('offline');
+    return 'page';
+  });
+  await assert.rejects(importRoute(), /offline/);
+  assert.equal(await importRoute(), 'page');
+  assert.equal(calls, 2);
+});
+
+test('intent prefetch respects slow networks and data-saving preferences', () => {
+  assert.equal(allowsIntentPrefetch({ saveData: true }), false);
+  assert.equal(allowsIntentPrefetch({ effectiveType: '2g' }), false);
+  assert.equal(allowsIntentPrefetch({ effectiveType: 'slow-2g' }), false);
+  assert.equal(allowsIntentPrefetch({ effectiveType: '4g' }), true);
+  assert.equal(allowsIntentPrefetch(), true);
+});
+
+test('lightweight route identifiers remain synchronized with complete page data', () => {
+  assert.deepEqual(FAQ_IDS, FAQ_ITEMS.map(item => item.id));
+  for (const id of FAQ_IDS) assert.equal(resolveFaqParam(id), id);
+  assert.equal(resolveFaqParam('none'), null);
+  assert.equal(LAB_PLATFORM_CONTENT.routeHash, PRODUCT_ROUTE_HASHES['arvica-lab']);
+  assert.equal(AI_AGENTS_CONTENT.routeHash, PRODUCT_ROUTE_HASHES['ai-agents']);
+  for (const [id, hash] of Object.entries(PRODUCT_ROUTE_HASHES)) assert.equal(resolveProductByHash(hash), id);
+});

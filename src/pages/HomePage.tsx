@@ -102,6 +102,7 @@ export function HomePage({
                 <HeroCluster3D
                   theme={theme}
                   parallax={STATIC_HERO_PARALLAX}
+                  renderScale={scale}
                   isStatic={true}
                 />
               </div>
@@ -168,6 +169,7 @@ export function HomePage({
                   <HeroCluster3D
                     theme={theme}
                     parallax={STATIC_HERO_PARALLAX}
+                    renderScale={mobileClusterScale}
                     isStatic={true}
                   />
                 </div>

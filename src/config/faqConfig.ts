@@ -1,13 +1,7 @@
 import { RESPONSIVE_LAYOUT_BREAKPOINTS } from './layout';
 
-export type FaqItemId =
-  | 'what-is-arvica'
-  | 'ai-workflow'
-  | 'pricing'
-  | 'demo-request'
-  | 'lab-product'
-  | 'ai-agents'
-  | 'demo-meeting';
+import { type FaqItemId } from './routeParams';
+export { FAQ_DEFAULT_ACTIVE_ID, resolveFaqParam, type FaqItemId } from './routeParams';
 
 export type FaqIconKey = 'layers' | 'cpu' | 'coins' | 'calendar';
 
@@ -49,7 +43,6 @@ export interface FaqItemConfig {
 
 export const FAQ_REF_WIDTH = 1774;
 export const FAQ_REF_HEIGHT = 440;
-export const FAQ_DEFAULT_ACTIVE_ID: FaqItemId | null = null;
 
 export const FAQ_ANIMATION_CONFIG = {
   accordionDurationMs: 300,
@@ -266,13 +259,6 @@ export function stepFaqItemByKey(
     return FAQ_ITEMS[FAQ_ITEMS.length - 1].id;
   }
   return null;
-}
-
-export function resolveFaqParam(faqParam: string | null): FaqItemId | null {
-  if (faqParam === null) return FAQ_DEFAULT_ACTIVE_ID;
-  if (faqParam === 'none') return null;
-  const match = FAQ_ITEMS.find((item) => item.id === faqParam);
-  return match ? match.id : FAQ_DEFAULT_ACTIVE_ID;
 }
 
 export function computeHandHorizontalScale(

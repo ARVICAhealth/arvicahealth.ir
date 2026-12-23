@@ -1,8 +1,10 @@
+import { ABOUT_HERO_IMAGE_SIZES } from "../config/routeHeroImages";
 import React, { useLayoutEffect, useRef } from 'react';
 import { EnergySectionDivider } from './EnergySectionDivider';
 import { ArrowLeft, ArrowUpLeft, Check, FlaskConical, MessagesSquare, ShieldCheck } from 'lucide-react';
 import type { ThemeMode } from '../config/heroConfig';
 import dishHero1800 from '../assets/about/lab-from-above/dish-hero-1800.webp';
+import dishHero1152 from '../assets/about/lab-from-above/dish-hero-1152.webp';
 import dishHero640 from '../assets/about/lab-from-above/dish-hero-640.webp';
 import dishBiology720 from '../assets/about/lab-from-above/dish-biology-720.webp';
 import dishBiology440 from '../assets/about/lab-from-above/dish-biology-440.webp';
@@ -160,8 +162,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, isStatic = false, o
           <span className="about-lab__bubble about-lab__bubble--c" aria-hidden="true" />
           <img
             src={dishHero1800}
-            srcSet={`${dishHero640} 640w, ${dishHero1800} 1800w`}
-            sizes="(max-height: 480px) and (orientation: landscape) and (max-width: 559px) 56vh, (max-height: 480px) and (orientation: landscape) and (max-width: 1023px) 74vh, (max-width: 604px) 86vw, (max-width: 1023px) 520px, (max-width: 1279px) 46vw, 560px"
+            srcSet={`${dishHero640} 639w, ${dishHero1152} 1152w, ${dishHero1800} 1800w`}
+            sizes={ABOUT_HERO_IMAGE_SIZES}
             width={1000}
             height={1000}
             alt="نمای بالا از یک ظرف آزمایشگاهی بزرگ؛ سه شخصیت آرویکا کنار پنل شیشه‌ای، لوله‌های آزمایش و میکروسکوپ"
@@ -217,7 +219,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, isStatic = false, o
                 <img
                   src={view.src}
                   srcSet={view.srcSet}
-                  sizes="(max-width: 767px) 72vw, 340px"
+                  sizes="(min-width: 7680px) and (min-height: 2160px) 680px, (min-width: 5120px) and (min-height: 1800px) 595px, (min-width: 3840px) and (min-height: 1400px) 510px, (min-width: 3200px) and (min-height: 1200px) 442px, (min-width: 2560px) and (min-height: 900px) 391px, (max-width: 767px) min(72vw, 300px), 340px"
                   width={720}
                   height={720}
                   alt={view.alt}
@@ -286,7 +288,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, isStatic = false, o
                   <img
                     src={milestone.image}
                     srcSet={milestone.srcSet}
-                    sizes="(max-width: 767px) 43vw, (max-width: 1279px) 30vw, 380px"
+                    sizes="(min-width: 7680px) and (min-height: 2160px) 760px, (min-width: 5120px) and (min-height: 1800px) 665px, (min-width: 3840px) and (min-height: 1400px) 570px, (min-width: 3200px) and (min-height: 1200px) 494px, (min-width: 2560px) and (min-height: 900px) 437px, (max-width: 767px) 43vw, (max-width: 1279px) 30vw, 380px"
                     width={800}
                     height={533}
                     alt=""

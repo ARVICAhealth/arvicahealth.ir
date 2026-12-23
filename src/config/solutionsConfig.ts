@@ -1,3 +1,5 @@
+import { clampSliderPercent, SOLUTIONS_DEFAULT_SPLIT_PCT } from './routeParams';
+export { clampSliderPercent, SOLUTIONS_DEFAULT_SPLIT_PCT } from './routeParams';
 import { RESPONSIVE_LAYOUT_BREAKPOINTS } from './layout';
 
 export type IndustryId =
@@ -60,9 +62,30 @@ export interface IndustrySolutionConfig {
   benefits: SolutionBenefitCard[];
 }
 
+/** Source size matches the actual object-cover stage, including the native
+ * TV zoom tiers. At narrow widths the cover fit is driven by height. */
+export const COMPARISON_IMAGE_SIZES = [
+  '(min-width: 7680px) and (min-height: 2160px) 2684px',
+  '(min-width: 5120px) and (min-height: 1800px) 2349px',
+  '(min-width: 3840px) and (min-height: 1400px) 2013px',
+  '(min-width: 3200px) and (min-height: 1200px) 1745px',
+  '(min-width: 2560px) and (min-height: 900px) 1544px',
+  '(min-width: 1280px) min(1342px, 80.2632vw)',
+  '(min-width: 768px) max(641px, calc(min(100vw, 980px) - 168px))',
+  '(min-width: 640px) max(392px, calc(111.1111vw - 53.3333px))',
+  'max(392px, calc(111.1111vw - 35.5556px))',
+].join(', ');
+
+/** Keep every original as the final high-DPR candidate. */
+export function comparisonImageSrcSet(source: string): string {
+  const stem = source.replace(/\.webp$/, '');
+  const originalWidth = source.includes('lab-') && source.includes('-v3.webp') ? 3000 : 1672;
+  return [640, 960, 1280].map(width => `${stem}-${width}w.webp ${width}w`)
+    .concat(`${source} ${originalWidth}w`).join(', ');
+}
+
 export const SOLUTIONS_REF_WIDTH = 1672;
 export const SOLUTIONS_REF_HEIGHT = 846;
-export const SOLUTIONS_DEFAULT_SPLIT_PCT = 42;
 export const SOLUTIONS_DISCOVERY_TARGET_PCT = 65;
 
 export const SOLUTIONS_ANIMATION_CONFIG = {
@@ -332,11 +355,6 @@ export const INDUSTRY_SOLUTIONS: Record<IndustryId, IndustrySolutionConfig> = {
     ],
   },
 };
-
-export function clampSliderPercent(value: number): number {
-  if (!Number.isFinite(value)) return SOLUTIONS_DEFAULT_SPLIT_PCT;
-  return Math.max(0, Math.min(100, Math.round(value * 100) / 100));
-}
 
 export function stepSliderByKey(currentPct: number, key: string, stepPct = 2): number | null {
   switch (key) {
