@@ -38,6 +38,9 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
   const discoveryFrameRef = useRef<number | null>(null);
   const discoveryTimeoutRef = useRef<number | null>(null);
 
+  const pointerRef = useRef<{ id: number; left: number; width: number } | null>(null);
+  const pendingSplitRef = useRef<number | null>(null);
+  const dragFrameRef = useRef<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isHandleHighlighted, setIsHandleHighlighted] = useState(false);
   const [ariaValue, setAriaValue] = useState<number>(clampSliderPercent(initialSplitPct));
@@ -93,7 +96,7 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
       return;
     }
 
-    const prefersStart = SOLUTIONS_DEFAULT_SPLIT_PCT;
+    const prefersStart = splitRef.current;
     const targetPct = SOLUTIONS_DISCOVERY_TARGET_PCT;
 
     const easeInOutCubic = (t: number) =>
@@ -102,7 +105,11 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
     const animatePhase = (from: number, to: number, durationMs: number, onDone?: () => void) => {
       const startTime = performance.now();
       const tick = (now: number) => {
-        if (userInteractedRef.current) return;
+        if (userInteractedRef.current || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          cancelDiscovery();
+          applySplitPercent(prefersStart, true);
+          return;
+        }
         const elapsed = Math.min(1, (now - startTime) / durationMs);
         const eased = easeInOutCubic(elapsed);
         applySplitPercent(from + (to - from) * eased, elapsed >= 1);
@@ -144,46 +151,61 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
         window.cancelAnimationFrame(discoveryFrameRef.current);
       }
     };
-  }, [isInView, isStatic, applySplitPercent]);
+  }, [isInView, isStatic, applySplitPercent, cancelDiscovery]);
 
-  const computePercentFromPointer = useCallback((clientX: number) => {
-    const el = stageRef.current;
-    if (!el) return splitRef.current;
-    const rect = el.getBoundingClientRect();
-    if (rect.width <= 0) return splitRef.current;
-    return clampSliderPercent(((clientX - rect.left) / rect.width) * 100);
-  }, []);
+  // Cache the stage bounds when the gesture starts, then coalesce pointer
+  // events into one visual update per refresh frame. Vertical touch scrolling
+  // is native and a pointer cancellation never snaps the divider elsewhere.
+  const percentAt = (clientX: number) => {
+    const rect = pointerRef.current;
+    return rect && rect.width > 0
+      ? clampSliderPercent(((clientX - rect.left) / rect.width) * 100)
+      : splitRef.current;
+  };
 
-  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('[data-info-panel]')) {
-      return;
-    }
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
+  const startDrag = (e: React.PointerEvent<HTMLDivElement>, moveImmediately: boolean) => {
+    if (!e.isPrimary || (e.button !== 0 && e.pointerType === 'mouse') || pointerRef.current) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    pointerRef.current = { id: e.pointerId, left: rect.left, width: rect.width };
     cancelDiscovery();
     setIsDragging(true);
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // Ignore synthetic events without active pointerId
-    }
-    applySplitPercent(computePercentFromPointer(e.clientX), false);
+    try { stage.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
+    if (moveImmediately) applySplitPercent(percentAt(e.clientX));
+  };
+
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('[data-info-panel]')) return;
+    startDrag(e, e.pointerType !== 'touch');
   };
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    applySplitPercent(computePercentFromPointer(e.clientX), false);
+    if (pointerRef.current?.id !== e.pointerId) return;
+    pendingSplitRef.current = percentAt(e.clientX);
+    if (dragFrameRef.current !== null) return;
+    dragFrameRef.current = requestAnimationFrame(() => {
+      dragFrameRef.current = null;
+      if (pendingSplitRef.current !== null) applySplitPercent(pendingSplitRef.current);
+      pendingSplitRef.current = null;
+    });
   };
 
-  const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
+  const finishDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+    if (pointerRef.current?.id !== e.pointerId) return;
+    const final = cancelled ? splitRef.current : percentAt(e.clientX);
+    pointerRef.current = null;
+    pendingSplitRef.current = null;
+    if (dragFrameRef.current !== null) cancelAnimationFrame(dragFrameRef.current);
+    dragFrameRef.current = null;
     setIsDragging(false);
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {
-      // Ignore
-    }
-    applySplitPercent(computePercentFromPointer(e.clientX), true);
+    try { stageRef.current?.releasePointerCapture(e.pointerId); } catch { /* already released */ }
+    applySplitPercent(final, true);
   };
+
+  useEffect(() => () => {
+    if (dragFrameRef.current !== null) cancelAnimationFrame(dragFrameRef.current);
+  }, []);
 
   const handleSliderKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const next = stepSliderByKey(splitRef.current, e.key);
@@ -203,7 +225,7 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
       role="tabpanel"
       aria-labelledby={`industry-tab-${solution.id}`}
       className={`relative z-20 w-full ${
-        isStatic ? '' : 'transition-all duration-700 ease-out'
+        isStatic ? '' : 'transition-[opacity,transform] duration-[380ms] ease-out'
       } ${isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
     >
       {/* Wrapper holding the Comparison Stage + Overlapping Desktop/Tablet Info Panels */}
@@ -215,8 +237,9 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
           data-testid="solutions-comparison-stage"
           onPointerDown={handleStagePointerDown}
           onPointerMove={handleStagePointerMove}
-          onPointerUp={handleStagePointerUp}
-          onPointerCancel={handleStagePointerUp}
+          onPointerUp={(e) => finishDrag(e)}
+          onPointerCancel={(e) => finishDrag(e, true)}
+          onLostPointerCapture={(e) => finishDrag(e, true)}
           className={`relative mx-auto overflow-hidden border select-none cursor-ew-resize ${
             isDesktop
               ? 'h-[424px] w-[1342px] rounded-[28px]'
@@ -247,7 +270,7 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
           {/* Top Full-Width Clipped Layer: BEFORE ARVICA (Left Side) */}
           <div
             data-testid="solutions-before-layer"
-            className={`absolute inset-0 will-change-[clip-path] ${
+            className={`absolute inset-0 ${isDragging ? 'will-change-[clip-path]' : ''} ${
               isStatic ? '' : 'transition-opacity duration-300'
             } ${isCrossfading ? 'opacity-90' : 'opacity-100'}`}
             style={{
@@ -298,15 +321,13 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
             onKeyDown={handleSliderKeyDown}
             onPointerDown={(e) => {
               e.stopPropagation();
-              cancelDiscovery();
-              setIsDragging(true);
-              stageRef.current?.setPointerCapture?.(e.pointerId);
+              startDrag(e, false);
             }}
             style={{
               left: 'var(--split-pct, 42%)',
               top: '50%',
               zIndex: 30,
-              touchAction: 'none',
+              touchAction: 'pan-y',
             }}
             className="group/handle absolute -translate-x-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-500 focus-visible:ring-4 focus-visible:ring-violet-500/75"
           >

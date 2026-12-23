@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Check, Mail } from 'lucide-react';
+import { AlertCircle, Check, Mail } from 'lucide-react';
 import { ThemedSelect } from './ThemedSelect';
 import type { ThemeMode } from '../config/heroConfig';
 import {
@@ -7,10 +7,11 @@ import {
   DEMO_ORGANIZATION_TYPES,
   DEMO_TOPIC_OPTIONS,
   validateDemoRequest,
-  type DemoRequestErrors,
   type DemoRequestField,
   type DemoRequestValues,
 } from '../config/demoRequest';
+import { getVisibleContactErrors, type ContactTouchedFields } from '../config/contactFieldValidation';
+import './ContactPage.css';
 
 interface ContactPageProps {
   theme: ThemeMode;
@@ -40,14 +41,14 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="flex items-center gap-1 text-sm font-bold text-inherit">
+    <div className="contact-field space-y-1.5">
+      <label id={`${id}-label`} htmlFor={id} className="flex items-center gap-1 text-sm font-bold text-inherit">
         {label}
         {required && <span aria-hidden="true" className="text-violet-600">*</span>}
       </label>
       {children}
       {hint && <p id={`${id}-hint`} className="text-xs leading-5 text-slate-500 dark:text-indigo-200/65">{hint}</p>}
-      {error && <p id={`${id}-error`} className="text-xs font-semibold text-rose-600 dark:text-rose-300" role="alert">{error}</p>}
+      {error && <p id={`${id}-error`} className="contact-field__error flex items-start gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300" role="alert"><AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>{error}</span></p>}
     </div>
   );
 }
@@ -59,13 +60,16 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
     ...createEmptyDemoRequest(),
     topic: DEMO_TOPIC_OPTIONS.some((option) => option.value === initialSubject) ? initialSubject : '',
   }));
-  const [errors, setErrors] = useState<DemoRequestErrors>({});
+  const [touched, setTouched] = useState<ContactTouchedFields>({});
+  const [submissionAttempted, setSubmissionAttempted] = useState(false);
+  const errors = getVisibleContactErrors(form, touched, submissionAttempted);
   const [formValidated, setFormValidated] = useState(false);
 
   useEffect(() => {
     const topic = DEMO_TOPIC_OPTIONS.some((option) => option.value === initialSubject) ? initialSubject : '';
     setForm((current) => ({ ...current, topic }));
-    setErrors({});
+    setTouched({});
+    setSubmissionAttempted(false);
     setFormValidated(false);
   }, [initialSubject]);
 
@@ -77,9 +81,13 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
 
   const updateField = <K extends DemoRequestField>(field: K, value: DemoRequestValues[K]) => {
     setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: undefined }));
+    if (field === 'preferredContact' && value === 'email') {
+      setTouched((current) => ({ ...current, phone: undefined }));
+    }
     setFormValidated(false);
   };
+
+  const markTouched = (field: DemoRequestField) => setTouched((current) => current[field] ? current : { ...current, [field]: true });
 
   const errorProps = (field: DemoRequestField, inputId: string, hintId?: string) => ({
     'aria-invalid': Boolean(errors[field]),
@@ -89,7 +97,7 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors = validateDemoRequest(form);
-    setErrors(nextErrors);
+    setSubmissionAttempted(true);
     if (Object.keys(nextErrors).length > 0) {
       const formElement = event.currentTarget;
       window.requestAnimationFrame(() => {
@@ -132,7 +140,15 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
             <span className="shrink-0 text-xs text-slate-500 dark:text-indigo-200/60"><span className="text-violet-600">*</span> موارد ضروری</span>
           </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="contact-form space-y-5" data-contact-theme={theme}
+          onBlur={(event) => {
+            const target = event.target;
+            if (!(target instanceof HTMLElement) || !target.id.startsWith('contact-')) return;
+            // When choosing from a portalled dropdown, do not validate during its open-menu blur.
+            if (target.getAttribute('aria-expanded') === 'true') return;
+            const field = target.id.slice('contact-'.length) as DemoRequestField;
+            if (Object.hasOwn(form, field)) markTouched(field);
+          }}>
           <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
             <Field id="contact-fullName" label="نام و نام خانوادگی" required error={errors.fullName}>
               <input id="contact-fullName" autoComplete="name" required value={form.fullName} onChange={(event) => updateField('fullName', event.target.value)} className={controlClass} placeholder="نام و نام خانوادگی" {...errorProps('fullName', 'contact-fullName')} />
@@ -153,6 +169,7 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
                 isDark={isDark}
                 portalRoot={selectPortalRoot}
                 onChange={(value) => updateField('preferredContact', value as DemoRequestValues['preferredContact'])}
+                aria-labelledby="contact-preferredContact-label"
               />
             </Field>
             <Field id="contact-organizationName" label="نام آزمایشگاه یا سازمان" required error={errors.organizationName}>
@@ -168,7 +185,8 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
                 placeholder="انتخاب موضوع"
                 isDark={isDark}
                 portalRoot={selectPortalRoot}
-                onChange={(value) => updateField('topic', value)}
+                onChange={(value) => { updateField('topic', value); markTouched('topic'); }}
+                aria-labelledby="contact-topic-label"
                 {...errorProps('topic', 'contact-topic')}
               />
             </Field>
@@ -186,7 +204,8 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
                 placeholder="انتخاب نوع مجموعه (اختیاری)"
                 isDark={isDark}
                 portalRoot={selectPortalRoot}
-                onChange={(value) => updateField('organizationType', value)}
+                onChange={(value) => { updateField('organizationType', value); markTouched('organizationType'); }}
+                aria-labelledby="contact-organizationType-label"
                 {...errorProps('organizationType', 'contact-organizationType')}
               />
             </Field>
@@ -206,8 +225,9 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
             </button>
           </div>
           {formValidated && (
-            <p className={`rounded-xl border px-4 py-3 text-sm font-semibold leading-6 ${isDark ? 'border-emerald-300/20 bg-emerald-300/[0.07] text-emerald-100' : 'border-emerald-300/60 bg-emerald-50 text-emerald-950'}`} role="status">
-              اطلاعات فرم بررسی شد. در این نسخه اطلاعات ارسال یا ذخیره نمی‌شود.
+            <p className={`contact-form__result flex items-start gap-2 rounded-xl border px-4 py-3 text-sm font-semibold leading-6 ${isDark ? 'border-emerald-300/20 bg-emerald-300/[0.07] text-emerald-100' : 'border-emerald-300/60 bg-emerald-50 text-emerald-950'}`} role="status">
+              <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />
+              <span>اطلاعات فرم بررسی شد. در این نسخه اطلاعات ارسال یا ذخیره نمی‌شود.</span>
             </p>
           )}
         </form>

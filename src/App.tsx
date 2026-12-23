@@ -1,5 +1,7 @@
-import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { useRouteScroll, prefersNoMotion } from './hooks/useRouteScroll';
+import { useOffscreenMotion } from './hooks/useOffscreenMotion';
 import { DemoModal } from './components/DemoModal';
 // Keep HomePage here: its sections' CSS must load in this order (before footer/about CSS).
 import { HomePage } from './pages/HomePage';
@@ -52,6 +54,23 @@ const NotFoundPage = lazy(() => import('./components/NotFoundPage').then((m) => 
 const LegalPage = lazy(() => import('./components/LegalPage').then((m) => ({ default: m.LegalPage })));
 
 
+function PageReady({ page, ready, isStatic }: { page: SitePageId; ready: () => void; isStatic: boolean }) {
+  useLayoutEffect(() => {
+    ready();
+    // Only the incoming page softly fades; the shared aurora, navigation and
+    // footer stay put. No old-screen screenshot or delayed interaction.
+    if (!prefersNoMotion(isStatic)) {
+      const firstSection = document.querySelector<HTMLElement>('#top > section, #top > main > section')
+        ?? document.querySelector<HTMLElement>('#top > main');
+      const animation = firstSection?.animate?.([{ opacity: 0.88 }, { opacity: 1 }], {
+        duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)',
+      });
+      return () => animation?.cancel();
+    }
+  }, [page, ready, isStatic]);
+  return null;
+}
+
 export default function App() {
   const initialParams = useMemo(() => {
     if (typeof window === 'undefined') {
@@ -84,6 +103,9 @@ export default function App() {
   });
   const theme = resolveThemeMode(themePreference, systemTheme === 'dark');
   const [isStatic] = useState<boolean>(initialParams.isStatic);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const { push: pushRoute, pop: popRoute, ready: routeReady, top: scrollTop } = useRouteScroll();
+  useOffscreenMotion(rootRef, isStatic);
   const [viewport, setViewport] = useState<{ w: number; h: number }>({
     w: typeof window !== 'undefined' ? window.innerWidth : REFERENCE_WIDTH,
     h: typeof window !== 'undefined' ? window.innerHeight : REFERENCE_HEIGHT,
@@ -91,6 +113,7 @@ export default function App() {
   const [sitePage, setSitePage] = useState<SitePageId>(() =>
     typeof window === 'undefined' ? 'home' : resolveSitePage(window.location.pathname),
   );
+  const currentPageRef = useRef(sitePage);
   const [contactSubject, setContactSubject] = useState(() =>
     typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('subject') ?? '',
   );
@@ -120,27 +143,55 @@ export default function App() {
     if (!knownPage) return;
     const nextPath = getSitePagePath(knownPage);
     if (window.location.pathname !== nextPath || window.location.hash || window.location.search) {
-      window.history.pushState(null, '', nextPath);
+      pushRoute(nextPath, knownPage !== currentPageRef.current);
     }
+    if (knownPage === currentPageRef.current) scrollTop();
+    currentPageRef.current = knownPage;
     setContactSubject('');
     setSitePage(knownPage);
     setActiveNavId(knownPage);
     setSelectedProductId(null);
-    window.scrollTo({ top: 0, behavior: isStatic ? 'instant' : 'smooth' });
-  }, [isStatic]);
+  }, [pushRoute, scrollTop]);
 
   const openFreeConsultation = useCallback(() => {
     const nextPath = `${getSitePagePath('contact')}?subject=consultation`;
     if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextPath) {
-      window.history.pushState(null, '', nextPath);
+      pushRoute(nextPath, currentPageRef.current !== 'contact');
     }
+    if (currentPageRef.current === 'contact') scrollTop();
+    currentPageRef.current = 'contact';
     setSitePage('contact');
     setActiveNavId('contact');
     setContactSubject('consultation');
     setSelectedProductId(null);
     setIsDemoOpen(false);
-    window.scrollTo({ top: 0, behavior: isStatic ? 'instant' : 'smooth' });
-  }, [isStatic]);
+  }, [pushRoute, scrollTop]);
+
+  // Footer and other plain internal page links share the SPA transition.
+  // Leave native in-page anchors, modified clicks and external links alone.
+  const onInternalLink = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!(event.target instanceof Element)) return;
+    const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
+    if (!anchor || anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) return;
+    const url = new URL(anchor.href, window.location.href);
+    if (url.origin !== window.location.origin) return;
+    const page = resolveSitePage(url.pathname);
+    if (page === 'notfound' || (page === currentPageRef.current && url.hash)) return;
+    event.preventDefault();
+    if (page === currentPageRef.current && !url.search) {
+      navigateToPage(page);
+      return;
+    }
+    const routeChanged = page !== currentPageRef.current;
+    pushRoute(url.pathname + url.search + url.hash, routeChanged);
+    if (!routeChanged) scrollTop();
+    currentPageRef.current = page;
+    setSitePage(page);
+    setActiveNavId(page);
+    setContactSubject(url.searchParams.get('subject') ?? '');
+    setSelectedProductId(resolveProductByHash(url.hash));
+  }, [navigateToPage, pushRoute, scrollTop]);
 
   useEffect(() => {
     const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -175,11 +226,12 @@ export default function App() {
   useEffect(() => {
     const onLocationChange = () => {
       const nextPage = resolveSitePage(window.location.pathname);
+      popRoute(nextPage !== currentPageRef.current);
+      currentPageRef.current = nextPage;
       setSitePage(nextPage);
       setActiveNavId(nextPage);
       setContactSubject(new URLSearchParams(window.location.search).get('subject') ?? '');
       setSelectedProductId(resolveProductByHash(window.location.hash));
-      window.scrollTo({ top: 0, behavior: 'instant' });
     };
     const onHashChange = () => setSelectedProductId(resolveProductByHash(window.location.hash));
     window.addEventListener('popstate', onLocationChange);
@@ -188,7 +240,7 @@ export default function App() {
       window.removeEventListener('popstate', onLocationChange);
       window.removeEventListener('hashchange', onHashChange);
     };
-  }, []);
+  }, [popRoute]);
 
   useEffect(() => {
     document.title = SITE_PAGE_TITLES[sitePage];
@@ -215,14 +267,14 @@ export default function App() {
     setSelectedProductId(productId);
     const nextHash = `#products/${productId}`;
     if (typeof window !== 'undefined' && window.location.hash !== nextHash) {
-      window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${nextHash}`);
+      pushRoute(`${window.location.pathname}${window.location.search}${nextHash}`, false);
     }
-  }, []);
+  }, [pushRoute]);
 
   const handleCloseProductModal = useCallback(() => {
     setSelectedProductId(null);
     if (typeof window !== 'undefined' && resolveProductByHash(window.location.hash)) {
-      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`);
     }
   }, []);
 
@@ -257,6 +309,8 @@ export default function App() {
 
   return (
     <div
+      ref={rootRef}
+      onClick={onInternalLink}
       id="top"
       className={`relative isolate min-h-screen w-full transition-colors duration-500 ${
         isStatic ? 'is-static' : ''
@@ -265,6 +319,7 @@ export default function App() {
       <LivingAurora isStatic={isStatic} />
 
       {sitePage === 'home' ? (
+        <>
         <HomePage
           theme={theme}
           isStatic={isStatic}
@@ -278,6 +333,8 @@ export default function App() {
           onOpenConsultation={openFreeConsultation}
           onExploreProduct={handleExploreProduct}
         />
+        <PageReady page={sitePage} ready={routeReady} isStatic={isStatic} />
+        </>
       ) : (
         <>
           <header className="relative z-50 mx-auto w-full max-w-[1540px] px-4 pt-4 sm:px-6 sm:pt-6">
@@ -311,6 +368,7 @@ export default function App() {
             <LegalPage page={sitePage} theme={theme} onNavigatePage={navigateToPage} />
           )}
           {sitePage === 'notfound' && <NotFoundPage theme={theme} />}
+          <PageReady page={sitePage} ready={routeReady} isStatic={isStatic} />
           </Suspense>
         </>
       )}

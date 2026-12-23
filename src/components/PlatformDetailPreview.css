@@ -54,3 +54,18 @@
 .detail-patient-paths svg{color:var(--d-accent);margin-bottom:6px}.detail-patient-paths span,.detail-patient-result>span{color:var(--d-muted);font-size:11px;line-height:1.65}
 .detail-patient-result{padding:17px}.detail-patient-result p{line-height:2}
 @media(max-width:650px){.detail-brand img{width:24px;height:24px}.detail-table table{font-size:9px}.detail-table th,.detail-table td{padding:7px 2px}.detail-legend>span{display:flex}.detail-patient{min-height:0;gap:13px}.detail-patient-intro{padding:13px}.detail-patient-paths{grid-template-columns:1fr;gap:8px}.detail-patient-paths>div{padding:13px;display:grid;grid-template-columns:26px 1fr;gap:3px 8px}.detail-patient-paths svg{grid-row:span 2}.detail-patient-paths span{grid-column:2}.detail-caption span:last-child{display:flex}}
+
+/* Keep tabs immediately interactive. Only the new workspace's content enters;
+   no measured height, filter, paint-heavy blur or delayed tab selection. */
+.detail-tabs button {
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prod-orbit:not(.prod-orbit--static) .detail-shell [role="tabpanel"]:not([hidden]) .detail-main {
+    animation: detail-workspace-enter 220ms cubic-bezier(.2, .75, .25, 1) both;
+  }
+}
+@keyframes detail-workspace-enter {
+  from { opacity: .68; transform: translate3d(0, 5px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}

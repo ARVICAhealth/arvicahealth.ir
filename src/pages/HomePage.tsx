@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import { prefersNoMotion } from '../hooks/useRouteScroll';
 import { EnergySectionDivider } from '../components/EnergySectionDivider';
 
 import { HeroContent, ScrollIndicator } from '../components/HeroContent';
@@ -48,7 +49,7 @@ export function HomePage({
 
   const scrollToSection = (sectionId: string) => {
     const elementId = sectionId === 'products' ? 'ecosystem' : sectionId;
-    document.getElementById(elementId)?.scrollIntoView({ behavior: isStatic ? 'auto' : 'smooth' });
+    document.getElementById(elementId)?.scrollIntoView({ behavior: prefersNoMotion(isStatic) ? 'instant' : 'smooth' });
   };
 
   // Mobile/Tablet cluster scale (crops cleanly around x:88..892, y:218..738 of the 1672x941 space)
@@ -95,7 +96,7 @@ export function HomePage({
               >
 
               {/* Left 3D Modular Illustration Stage */}
-              <div className="absolute inset-0">
+              <div className="home-hero-depth absolute inset-0">
                 <HeroCluster3D
                   theme={theme}
                   parallax={STATIC_HERO_PARALLAX}
@@ -155,7 +156,7 @@ export function HomePage({
                 }}
               >
                 <div
-                  className="absolute top-0 left-0 origin-top-left"
+                  className="home-hero-depth absolute top-0 left-0 origin-top-left"
                   style={{
                     width: `${REFERENCE_WIDTH}px`,
                     height: `${REFERENCE_HEIGHT}px`,

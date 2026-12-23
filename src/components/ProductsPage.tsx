@@ -57,6 +57,73 @@ function useRevealOnScroll(rootRef: React.RefObject<HTMLElement | null>, isStati
   }, [rootRef, isStatic]);
 }
 
+const PRODUCT_NAV_ITEMS = [
+  { id: 'product-platform', label: 'پلتفرم دیجیتال', short: 'پلتفرم' },
+  { id: 'product-assistants', label: 'دستیارهای هوشمند', short: 'دستیارها' },
+  { id: 'product-options', label: 'ترکیب محصولات', short: 'ترکیب' },
+  { id: 'product-horizon', label: 'در افق آرویکا', short: 'افق آرویکا' },
+] as const;
+
+type ProductSectionId = typeof PRODUCT_NAV_ITEMS[number]['id'];
+
+/** A single passive scroll listener, throttled to one update per 32ms. Geometry rather than
+ * intersection percentages keeps the highlight accurate even when a tall tab
+ * panel changes height or an illustration finishes loading. */
+function ProductSectionNav({ rootRef }: { rootRef: React.RefObject<HTMLElement | null> }) {
+  const navRef = useRef<HTMLElement>(null);
+  const [active, setActive] = React.useState<ProductSectionId>(PRODUCT_NAV_ITEMS[0].id);
+  useEffect(() => {
+    const root = rootRef.current;
+    const nav = navRef.current;
+    if (!root || !nav) return;
+    const sections = PRODUCT_NAV_ITEMS.map(item => root.querySelector<HTMLElement>(`#${item.id}`));
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    let current: ProductSectionId = PRODUCT_NAV_ITEMS[0].id;
+    const update = () => {
+      pending = undefined;
+      const line = Math.min(window.innerHeight * .35, Math.max(64, nav.getBoundingClientRect().bottom) + 24);
+      let next: ProductSectionId = PRODUCT_NAV_ITEMS[0].id;
+      sections.forEach((section, index) => {
+        if (section && section.getBoundingClientRect().top <= line) next = PRODUCT_NAV_ITEMS[index].id;
+      });
+      if (next !== current) {
+        current = next;
+        setActive(next);
+      }
+    };
+    const schedule = () => {
+      if (pending === undefined) pending = setTimeout(update, 32);
+    };
+    const resize = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    sections.forEach(section => { if (section) resize?.observe(section); });
+    resize?.observe(nav);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('hashchange', schedule);
+    window.addEventListener('scrollend', schedule, { passive: true });
+    schedule();
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('hashchange', schedule);
+      window.removeEventListener('scrollend', schedule);
+      resize?.disconnect();
+      if (pending !== undefined) clearTimeout(pending);
+    };
+  }, [rootRef]);
+
+  return (
+    <nav ref={navRef} className="prod-orbit__section-nav" aria-label="بخش‌های محصولات">
+      {PRODUCT_NAV_ITEMS.map(item => (
+        <a key={item.id} href={`#${item.id}`} aria-label={item.label} aria-current={active === item.id ? 'location' : undefined}>
+          <span className="prod-orbit__section-nav-full">{item.label}</span>
+          <span className="prod-orbit__section-nav-short" aria-hidden="true">{item.short}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 /* ---------- copy ---------- */
 
 const PLATFORM_CARDS = [
@@ -168,6 +235,8 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
         </figure>
       </section>
 
+      <ProductSectionNav rootRef={rootRef} />
+
       {/* 2 · Product 01 — interactive fictional workspace preview */}
       <EnergySectionDivider isStatic={isStatic} />
       <section id="product-platform" className="prod-orbit__product prod-orbit__product--platform platform-detail" aria-labelledby="platform-title">
@@ -188,7 +257,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
 
       {/* 3 · Product 02 — agents with their own rings around the task platform */}
       <EnergySectionDivider isStatic={isStatic} />
-      <section className="prod-orbit__product prod-orbit__product--agents" aria-labelledby="agents-title">
+      <section id="product-assistants" className="prod-orbit__product prod-orbit__product--agents" aria-labelledby="agents-title">
         <figure className="prod-orbit__art prod-orbit__art--crew prod-reveal" data-prod-reveal>
           <div className="crew-ring-composite">
             {crewReady && <PurpleAssistantOrbit />}
@@ -228,13 +297,13 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
 
       {/* 4 · Together or separately — connected bundle vs independent product options */}
       <EnergySectionDivider isStatic={isStatic} />
-      <section className="prod-orbit__pair bundle-choice-band" aria-labelledby="pair-title">
+      <section id="product-options" className="prod-orbit__pair bundle-choice-band" aria-labelledby="pair-title">
         <ProductOptionsComparison />
       </section>
 
       {/* 5 · On the horizon — intentionally abstract */}
       <EnergySectionDivider isStatic={isStatic} />
-      <section className="prod-orbit__horizon" aria-labelledby="horizon-title">
+      <section id="product-horizon" className="prod-orbit__horizon" aria-labelledby="horizon-title">
         <img
           className="prod-orbit__night"
           src={nightBand2400}

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { EnergySectionDivider } from './EnergySectionDivider';
+import { isSolutionBridgeActive, SOLUTION_MAP_BRIDGES } from './solutions/solutionMapBridges';
 import { ArrowLeft, ArrowUpLeft, Check, Send, X } from 'lucide-react';
 import type { ThemeMode } from '../config/heroConfig';
 import {
@@ -66,14 +67,6 @@ const MAP_SLOTS: Record<IndustryId, { left: number; top: number; width: number }
   'lab-networks': { left: 55, top: 50, width: 38 },
 };
 
-const BRIDGES = [
-  'M 250 250 Q 470 300 700 220',
-  'M 200 320 Q 170 450 230 560',
-  'M 730 300 Q 790 420 740 560',
-  'M 330 620 Q 500 680 640 610',
-  'M 660 250 Q 470 420 300 560',
-];
-
 const BENEFIT_ICONS: Record<BenefitIconKey, string> = {
   layers: iconLayers,
   users: iconCare,
@@ -119,16 +112,14 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
   const [view, setView] = useState<'today' | 'arvica'>('arvica');
   useRevealOnScroll(rootRef, isStatic);
 
-  const solution = INDUSTRY_SOLUTIONS[active];
   const extra = SOLUTIONS_INDUSTRY_EXTRA[active];
-  const art = ISLAND_ART[active];
 
   const openIndustry = useCallback((id: IndustryId, scroll: boolean) => {
     setActive(id);
     if (scroll && explorerRef.current) {
-      explorerRef.current.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      explorerRef.current.scrollIntoView({ behavior: isStatic || prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     }
-  }, []);
+  }, [isStatic]);
 
   const onTabKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const ids = INDUSTRY_TABS.map((tab) => tab.id);
@@ -142,8 +133,6 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
       document.getElementById(`sol-tab-${next}`)?.focus();
     }
   };
-
-  const listItems = view === 'today' ? solution.beforeItems : solution.afterItems;
 
   return (
     <main
@@ -191,11 +180,15 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
                 <feGaussianBlur stdDeviation="5" />
               </filter>
             </defs>
-            {BRIDGES.map((d) => (
-              <g key={d}>
-                <path d={d} className="sol-map__bridge-glow" filter="url(#sol-bridge-glow)" />
-                <path d={d} className="sol-map__bridge" stroke="url(#sol-bridge)" />
-                <path d={d} className="sol-map__bridge-flow" />
+            {SOLUTION_MAP_BRIDGES.map((bridge) => (
+              <g
+                key={bridge.id}
+                data-bridge={bridge.id}
+                className={`sol-map__link ${isSolutionBridgeActive(bridge, active) ? 'is-active' : ''}`}
+              >
+                <path d={bridge.path} className="sol-map__bridge-glow" filter="url(#sol-bridge-glow)" />
+                <path d={bridge.path} className="sol-map__bridge" stroke="url(#sol-bridge)" />
+                <path d={bridge.path} className="sol-map__bridge-flow" />
               </g>
             ))}
           </svg>
@@ -274,21 +267,43 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
           className="sol-explorer__body sol-reveal"
           data-sol-reveal
         >
-          <figure className="sol-explorer__art" key={`art-${active}`}>
-            <img
-              src={art.large}
-              srcSet={`${art.small} 420w, ${art.large} ${art.largeWidth}w`}
-              sizes="(max-width: 1023px) 80vw, 460px"
-              width={art.width}
-              height={art.height}
-              alt={`جزیره ${extra.islandLabel}`}
-              loading="lazy"
-            />
+          {/* Keep all layers in the same grid cell: the tall hospital artwork no longer
+              shifts the information panel or the mobile layout when a center changes. */}
+          <figure className="sol-explorer__art sol-crossfade-stack">
+            {INDUSTRY_TABS.map((tab) => {
+              const art = ISLAND_ART[tab.id];
+              const isActive = tab.id === active;
+              return (
+                <img
+                  key={tab.id}
+                  className={`sol-crossfade-layer ${isActive ? 'is-active' : ''}`}
+                  src={art.large}
+                  srcSet={`${art.small} 420w, ${art.large} ${art.largeWidth}w`}
+                  sizes="(max-width: 1023px) 80vw, 460px"
+                  width={art.width}
+                  height={art.height}
+                  alt={isActive ? `جزیره ${SOLUTIONS_INDUSTRY_EXTRA[tab.id].islandLabel}` : ''}
+                  aria-hidden={!isActive}
+                  loading="lazy"
+                  decoding="async"
+                />
+              );
+            })}
           </figure>
 
-          <div className="sol-panel" key={`panel-${active}`}>
-            <h3>{solution.label}</h3>
-            <p className="sol-panel__intro">{extra.intro}</p>
+          <div className="sol-panel">
+            <div className="sol-crossfade-stack">
+              {INDUSTRY_TABS.map((tab) => (
+                <div
+                  key={tab.id}
+                  className={`sol-crossfade-layer ${tab.id === active ? 'is-active' : ''}`}
+                  aria-hidden={tab.id !== active}
+                >
+                  <h3>{INDUSTRY_SOLUTIONS[tab.id].label}</h3>
+                  <p className="sol-panel__intro">{SOLUTIONS_INDUSTRY_EXTRA[tab.id].intro}</p>
+                </div>
+              ))}
+            </div>
 
             <div className="sol-switch" role="group" aria-label="مقایسه وضعیت">
               <button
@@ -310,35 +325,61 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
               <span className={`sol-switch__thumb ${view === 'today' ? 'is-today' : ''}`} aria-hidden="true" />
             </div>
 
-            <p className="sol-panel__list-title">{view === 'today' ? solution.beforeTitle : solution.afterTitle}</p>
-            <ul className={`sol-list ${view === 'today' ? 'sol-list--today' : ''}`} key={`${active}-${view}`}>
-              {listItems.map((item, i) => (
-                <li key={item} style={{ '--sol-i': i } as React.CSSProperties}>
-                  <span className="sol-list__mark" aria-hidden="true">
-                    {view === 'today' ? <X size={13} strokeWidth={3} /> : <Check size={13} strokeWidth={3} />}
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
+            <div className="sol-crossfade-stack">
+              {INDUSTRY_TABS.flatMap((tab) =>
+                (['today', 'arvica'] as const).map((mode) => {
+                  const solution = INDUSTRY_SOLUTIONS[tab.id];
+                  const isToday = mode === 'today';
+                  const isActive = tab.id === active && mode === view;
+                  const items = isToday ? solution.beforeItems : solution.afterItems;
+                  return (
+                    <div
+                      key={`${tab.id}-${mode}`}
+                      className={`sol-crossfade-layer ${isActive ? 'is-active' : ''}`}
+                      aria-hidden={!isActive}
+                    >
+                      <p className="sol-panel__list-title">{isToday ? solution.beforeTitle : solution.afterTitle}</p>
+                      <ul className={`sol-list ${isToday ? 'sol-list--today' : ''}`}>
+                        {items.map((item) => (
+                          <li key={item}>
+                            <span className="sol-list__mark" aria-hidden="true">
+                              {isToday ? <X size={13} strokeWidth={3} /> : <Check size={13} strokeWidth={3} />}
+                            </span>
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })
+              )}
+            </div>
 
-            <div className="sol-panel__meta">
-              <div>
-                <p>{SOLUTIONS_EXPLORER_COPY.modulesLabel}</p>
-                <ul className="sol-chips">
-                  {solution.dashboardModules.map((m) => (
-                    <li key={m}>{m}</li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <p>{SOLUTIONS_EXPLORER_COPY.agentsLabel}</p>
-                <ul className="sol-chips sol-chips--agents">
-                  {extra.agentRoles.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </ul>
-              </div>
+            <div className="sol-crossfade-stack">
+              {INDUSTRY_TABS.map((tab) => (
+                <div
+                  key={tab.id}
+                  className={`sol-panel__meta sol-crossfade-layer ${tab.id === active ? 'is-active' : ''}`}
+                  aria-hidden={tab.id !== active}
+                >
+                  <div>
+                    <p>{SOLUTIONS_EXPLORER_COPY.modulesLabel}</p>
+                    <ul className="sol-chips">
+                      {INDUSTRY_SOLUTIONS[tab.id].dashboardModules.map((module) => (
+                        <li key={module}>{module}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <p>{SOLUTIONS_EXPLORER_COPY.agentsLabel}</p>
+                    <ul className="sol-chips sol-chips--agents">
+                      {SOLUTIONS_INDUSTRY_EXTRA[tab.id].agentRoles.map((role) => (
+                        <li key={role}>{role}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ))}
             </div>
             <p className="sol-panel__note">{SOLUTIONS_EXPLORER_COPY.note}</p>
           </div>
@@ -397,17 +438,25 @@ export const SolutionsPage: React.FC<SolutionsPageProps> = ({ theme, isStatic, o
             {SOLUTIONS_BENEFITS_COPY.titlePrefix} <span>{extra.islandLabel}</span>
           </h2>
         </header>
-        <ul className="sol-benefits__grid" key={`benefits-${active}`}>
-          {solution.benefits.map((b, i) => (
-            <li key={b.id} className="sol-benefit" style={{ '--sol-i': i } as React.CSSProperties}>
-              <img src={BENEFIT_ICONS[b.icon]} alt="" width={160} height={160} loading="lazy" />
-              <div>
-                <span>{b.kicker}</span>
-                <b>{b.title}</b>
-              </div>
-            </li>
+        <div className="sol-crossfade-stack">
+          {INDUSTRY_TABS.map((tab) => (
+            <ul
+              key={tab.id}
+              className={`sol-benefits__grid sol-crossfade-layer ${tab.id === active ? 'is-active' : ''}`}
+              aria-hidden={tab.id !== active}
+            >
+              {INDUSTRY_SOLUTIONS[tab.id].benefits.map((benefit) => (
+                <li key={benefit.id} className="sol-benefit">
+                  <img src={BENEFIT_ICONS[benefit.icon]} alt="" width={160} height={160} loading="lazy" />
+                  <div>
+                    <span>{benefit.kicker}</span>
+                    <b>{benefit.title}</b>
+                  </div>
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
+        </div>
         <p className="sol-benefits__note">{SOLUTIONS_BENEFITS_COPY.note}</p>
       </section>
 

@@ -431,12 +431,27 @@
 
 .about-lab__connector path {
   fill: none;
-  stroke: var(--about-orbit);
-  stroke-width: 2.5;
   stroke-linecap: round;
-  stroke-dasharray: 0.012 0.018;
   vector-effect: non-scaling-stroke;
-  animation: about-connector-flow 26s linear infinite;
+}
+
+.about-lab__connector-base {
+  stroke: url(#about-dish-connection);
+  stroke-width: 2;
+  stroke-dasharray: 0.012 0.018;
+  opacity: .6;
+}
+
+.about-lab__connector-pulse {
+  stroke: url(#about-dish-connection);
+  stroke-width: 3;
+  stroke-dasharray: .12 1;
+  stroke-dashoffset: .12;
+  opacity: 0;
+}
+
+[data-about-reveal-enabled] .about-lab__views-grid.is-visible .about-lab__connector-pulse {
+  animation: about-connector-flow 1.9s ease-in-out 220ms both;
 }
 
 /* ---------- 3 · vision research journey ---------- */
@@ -563,7 +578,7 @@
 }
 
 /* One gentle pass, not a continuously running decorative animation. */
-.about-lab__bench.is-visible .about-vision-flow path {
+[data-about-reveal-enabled] .about-lab__bench.is-visible .about-vision-flow path {
   animation: about-vision-flow 1.8s ease-out both;
 }
 
@@ -589,17 +604,24 @@
 
 /* ---------- reveal ---------- */
 
-.about-reveal {
+[data-about-reveal-enabled] .about-reveal {
   opacity: 0;
-  transform: translateY(26px);
+  transform: translateY(12px);
   transition:
-    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1) var(--about-delay, 0ms),
-    transform 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--about-delay, 0ms);
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1) min(var(--about-delay, 0ms), 160ms),
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1) min(var(--about-delay, 0ms), 160ms);
 }
 
-.about-reveal--zoom { transform: scale(0.92) rotate(-6deg); }
+[data-about-reveal-enabled] .about-reveal--zoom { transform: scale(0.978); }
 
-.about-reveal.is-visible {
+[data-about-reveal-enabled] .about-lab__milestone.about-reveal {
+  transform: translateY(14px);
+  transition-duration: 300ms, 400ms;
+}
+
+[data-about-reveal-enabled] .about-reveal.is-visible,
+[data-about-reveal-enabled] .about-reveal:focus-within,
+[data-about-reveal-enabled] .about-lab__milestone.about-reveal.is-visible {
   opacity: 1;
   transform: none;
 }
@@ -621,7 +643,9 @@
 }
 
 @keyframes about-connector-flow {
-  to { stroke-dashoffset: -1; }
+  0% { stroke-dashoffset: .12; opacity: 0; }
+  20%, 80% { opacity: .95; }
+  100% { stroke-dashoffset: -1; opacity: 0; }
 }
 
 @keyframes about-vision-flow {
@@ -718,6 +742,10 @@
 
   .about-vision-flow { display: none; }
 
+  [data-about-reveal-enabled] .about-lab__milestone.about-reveal {
+    --about-delay: 0ms !important;
+  }
+
   .about-lab__milestones::before {
     content: '';
     position: absolute;
@@ -754,8 +782,11 @@
     transition: none !important;
   }
 
-  .about-reveal { opacity: 1; transform: none; }
+  [data-about-reveal-enabled] .about-reveal,
+  [data-about-reveal-enabled] .about-lab__milestone.about-reveal { opacity: 1; transform: none; }
 }
 
-.is-static .about-reveal { opacity: 1; transform: none; }
+.is-static [data-about-reveal-enabled] .about-reveal,
+.is-static [data-about-reveal-enabled] .about-lab__milestone.about-reveal { opacity: 1; transform: none; }
+.is-static .about-lab__connector-pulse,
 .is-static .about-vision-flow path { animation: none; }

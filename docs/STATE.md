@@ -8,9 +8,10 @@ _Rewrite this file (don't append) whenever the project's state changes. Last upd
 - **Deployment:** not deployed. No hosting or DNS work has happened from this repo.
 - **Forms:** demo request and contact forms are local previews; nothing is sent or stored. Business email destination is still pending from the founder.
 - **Data:** all dashboards, chats and KPIs in the UI are synthetic.
-- **Checks:** `npm run check` (lint + 40 unit tests + build) passes as of 2026-12-23.
+- **Checks:** `npm run check` (lint + 44 unit tests + build) passes as of 2026-12-23.
 
 ## Recent changes
+- 2026-12-23 — Owner-approved site-wide motion and UX refinements: native scrolling and route history restoration, shorter reveals, offscreen decorative loop suspension, Product sticky section navigation, selected Solutions map paths and crossfades, About energy connection and progressive milestones, accessible contact validation. Form delivery remains unconnected.
 - 2026-12-23 — Owner-approved Living Aurora: one adaptive light/dark optical field across all routes, CSS-only ambient motion paused offscreen/when hidden, reduced-motion fallback, transparent comparison and Solutions backgrounds.
 - 2026-12-23 — PR #28: product comparison, interactive illustrative workspace and medium-screen spacing approved and merged.
 - 2026-12-21 — Products page redesigned ("Lab Orbit") with a fourth technician assistant mascot; subsequently approved and refined.

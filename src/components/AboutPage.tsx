@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { EnergySectionDivider } from './EnergySectionDivider';
 import { ArrowLeft, ArrowUpLeft, Check, FlaskConical, MessagesSquare, ShieldCheck } from 'lucide-react';
 import type { ThemeMode } from '../config/heroConfig';
@@ -78,17 +78,18 @@ const MILESTONES = [
 ];
 
 /** Adds `is-visible` to every `[data-about-reveal]` element once it scrolls into view. */
-function useRevealOnScroll(rootRef: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
+function useRevealOnScroll(rootRef: React.RefObject<HTMLElement | null>, isStatic: boolean) {
+  useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const targets = Array.from(root.querySelectorAll<HTMLElement>('[data-about-reveal]'));
     const reduceMotion =
       typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion || typeof IntersectionObserver === 'undefined') {
+    if (isStatic || reduceMotion || typeof IntersectionObserver === 'undefined') {
       targets.forEach((el) => el.classList.add('is-visible'));
       return;
     }
+    root.dataset.aboutRevealEnabled = 'true';
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -101,13 +102,16 @@ function useRevealOnScroll(rootRef: React.RefObject<HTMLElement | null>) {
       { threshold: 0.18, rootMargin: '0px 0px -6% 0px' },
     );
     targets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [rootRef]);
+    return () => {
+      observer.disconnect();
+      delete root.dataset.aboutRevealEnabled;
+    };
+  }, [rootRef, isStatic]);
 }
 
 export const AboutPage: React.FC<AboutPageProps> = ({ theme, isStatic = false, onRequestDemo }) => {
   const rootRef = useRef<HTMLElement | null>(null);
-  useRevealOnScroll(rootRef);
+  useRevealOnScroll(rootRef, isStatic);
 
   return (
     <main ref={rootRef} className={`about-lab ${theme === 'dark' ? 'about-lab--dark' : ''}`} dir="rtl">
@@ -177,9 +181,27 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, isStatic = false, o
           </p>
         </header>
 
-        <div className="about-lab__views-grid">
-          <svg className="about-lab__connector" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M 8 26 C 140 26, 160 116, 392 116" pathLength={1} />
+        <div className="about-lab__views-grid" data-about-reveal>
+          <svg
+            className="about-lab__connector"
+            viewBox="0 0 400 140"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <linearGradient id="about-dish-connection">
+                <stop stopColor="#55bfa9" />
+                <stop offset=".5" stopColor="#849ae9" />
+                <stop offset="1" stopColor="#9e7bfa" />
+              </linearGradient>
+            </defs>
+            <path className="about-lab__connector-base" d="M 8 26 C 140 26, 160 116, 392 116" pathLength={1} />
+            <path
+              className="about-lab__connector-pulse"
+              d="M 8 26 C 140 26, 160 116, 392 116"
+              pathLength={1}
+            />
           </svg>
           {VIEWPOINTS.map((view, i) => (
             <article
@@ -230,7 +252,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, isStatic = false, o
           </p>
         </header>
 
-        <div className="about-lab__bench about-reveal" data-about-reveal>
+        <div className="about-lab__bench" data-about-reveal>
           <svg
             className="about-vision-flow"
             viewBox="0 0 1000 120"
@@ -256,7 +278,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, isStatic = false, o
                 key={milestone.number}
                 className="about-lab__milestone about-reveal"
                 data-about-reveal
-                style={{ '--about-delay': `${i * 110}ms` } as React.CSSProperties}
+                style={{ '--about-delay': `${i * 80}ms` } as React.CSSProperties}
               >
                 <figure className="about-vision-module" aria-hidden="true">
                   <img
