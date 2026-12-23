@@ -1,12 +1,13 @@
-import React, { useId, useLayoutEffect, useRef, useState } from 'react';
+import React from 'react';
 import { MessageCircle, ShieldCheck, SlidersHorizontal, Zap } from 'lucide-react';
-import { AGENT_ARTWORK_WIDTH, AGENT_ARTWORK_HEIGHT, computeAgentArtworkScale } from '../../config/ecosystemConfig';
-import { AGENT_WORKFLOW_ROLES, cycleAgentRoleIndex, resolveAgentSwipe, type AgentWorkflowRole } from '../../config/agentWorkflowConfig';
+import { AGENT_ARTWORK_WIDTH, AGENT_ARTWORK_HEIGHT } from '../../config/ecosystemConfig';
+import { AGENT_WORKFLOW_ROLES, type AgentWorkflowRole } from '../../config/agentWorkflowConfig';
 import type { ThemeMode } from '../../config/heroConfig';
 import blue from '../../assets/hero/assistant-workflow/blue-450.webp';
 import green from '../../assets/hero/assistant-workflow/green-450.webp';
 import purple from '../../assets/hero/assistant-workflow/purple-450.webp';
 import red from '../../assets/hero/assistant-workflow/red-450.webp';
+import { useArtworkCarousel } from './useArtworkCarousel';
 import './AgentWorkflowCarousel.css';
 
 const ARTWORK: Record<AgentWorkflowRole, string> = { blue, green, purple, red };
@@ -25,57 +26,12 @@ interface AgentIllustrationSceneProps {
 }
 
 export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({ theme, isStatic, isInView, isPaused }) => {
-  const [selected, setSelected] = useState(0);
-  const [sceneScale, setSceneScale] = useState(1);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const id = useId();
+  const {
+    selected, setSelected, sceneScale, frameRef, tabRefs, id, panelId,
+    onTabKeyDown, onTouchStart, onTouchEnd, onTouchCancel,
+  } = useArtworkCarousel(AGENT_WORKFLOW_ROLES.length);
   const role = AGENT_WORKFLOW_ROLES[selected];
   const animate = !isStatic && isInView && !isPaused;
-  const panelId = `${id}-panel`;
-
-  // Keep the approved composition proportional to the actual card, not the viewport.
-  useLayoutEffect(() => {
-    const frame = frameRef.current;
-    if (!frame) return;
-    const sync = () => setSceneScale(computeAgentArtworkScale(frame.getBoundingClientRect().width));
-    sync();
-    if (typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver(sync);
-      observer.observe(frame);
-      return () => observer.disconnect();
-    }
-    window.addEventListener('resize', sync);
-    return () => window.removeEventListener('resize', sync);
-  }, []);
-
-  const onTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    let next: number;
-    if (event.key === 'ArrowLeft') next = cycleAgentRoleIndex(selected, 1); // RTL order
-    else if (event.key === 'ArrowRight') next = cycleAgentRoleIndex(selected, -1);
-    else if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = AGENT_WORKFLOW_ROLES.length - 1;
-    else return;
-    event.preventDefault();
-    setSelected(next);
-    tabRefs.current[next]?.focus();
-  };
-
-  const onTouchStart = (event: React.TouchEvent) => {
-    touchStart.current = event.touches.length === 1
-      ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
-      : null;
-  };
-
-  const onTouchEnd = (event: React.TouchEvent) => {
-    const start = touchStart.current;
-    touchStart.current = null;
-    const end = event.changedTouches[0];
-    if (!start || !end || event.touches.length) return;
-    const direction = resolveAgentSwipe(end.clientX - start.x, end.clientY - start.y);
-    if (direction) setSelected(index => cycleAgentRoleIndex(index, direction));
-  };
 
   return (
     <div
@@ -103,7 +59,7 @@ export const AgentIllustrationScene: React.FC<AgentIllustrationSceneProps> = ({ 
             className="agent-workflow__panel"
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
-            onTouchCancel={() => { touchStart.current = null; }}
+            onTouchCancel={onTouchCancel}
           >
             <div className="agent-workflow__state" key={role.id}>
               <svg className="agent-workflow__connections" viewBox="0 0 400 420" aria-hidden="true" focusable="false">

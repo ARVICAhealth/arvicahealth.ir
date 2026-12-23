@@ -121,7 +121,13 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
                 isStatic={effectiveStatic}
                 onExplore={onExploreProduct}
                 onHoverChange={(h) => setHoveredCard(h ? 'arvica-lab' : null)}
-                renderScene={() => <DashboardIllustrationScene theme={theme} />}
+                renderScene={() => (
+                  <DashboardIllustrationScene
+                    theme={theme}
+                    isStatic={effectiveStatic}
+                    isInView={isInView}
+                  />
+                )}
               />
             </div>
           </div>
@@ -139,7 +145,13 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
                 isStatic={effectiveStatic}
                 onExplore={onExploreProduct}
                 onHoverChange={(h) => setHoveredCard(h ? 'arvica-lab' : null)}
-                renderScene={() => <DashboardIllustrationScene theme={theme} />}
+                renderScene={() => (
+                  <DashboardIllustrationScene
+                    theme={theme}
+                    isStatic={effectiveStatic}
+                    isInView={isInView}
+                  />
+                )}
               />
             </div>
 
