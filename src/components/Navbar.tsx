@@ -6,6 +6,7 @@ import { RESPONSIVE_LAYOUT_BREAKPOINTS } from '../config/layout';
 import arvicaMark from '../assets/brand/arvica-mark-256.webp';
 import { getMenuRevealGeometry } from '../config/menuReveal';
 import './Navbar.css';
+import { SlidingHighlight } from './SlidingHighlight';
 
 interface NavbarProps {
   theme: ThemeMode;
@@ -187,6 +188,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   const menuRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const pendingNavLinkRef = useRef<string | null>(null);
+  const desktopNavRef = useRef<HTMLElement>(null);
+  const mobileNavRef = useRef<HTMLElement>(null);
+  const [mobileSelection, setMobileSelection] = useState<string | null>(null);
+  const mobileActiveId = mobileSelection ?? activeNavId;
 
   useEffect(() => {
     onCloseMenu();
@@ -291,6 +296,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleHamburgerToggle = () => {
     if (!isMenuOpen && hamburgerButtonRef.current && menuRef.current) {
+      setMobileSelection(null);
       syncMenuRevealOrigin(hamburgerButtonRef.current, menuRef.current);
     }
     setIsMenuOpen((open) => !open);
@@ -338,14 +344,18 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Center Zone: Persian Navigation Links (exact screenshot left-to-right visual order) */}
         <nav
           aria-label="منوی اصلی"
-          className="hidden min-[1280px]:flex items-center gap-3 xl:gap-6 2xl:gap-8"
+          className="desktop-nav-links hidden min-[1280px]:flex items-center gap-3 xl:gap-6 2xl:gap-8"
+          ref={desktopNavRef}
         >
+          <SlidingHighlight containerRef={desktopNavRef} activeKey={activeNavId} motion={!isStatic} />
           {[...NAV_LINKS].reverse().map((link) => {
             const isActive = activeNavId === link.id;
             return (
               <a
                 key={link.id}
                 href={link.href}
+                aria-current={isActive ? 'page' : undefined}
+                data-highlight-current={isActive}
                 onClick={(e) => {
                   e.preventDefault();
                   onSelectNavLink(link.id);
@@ -364,7 +374,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-1 -bottom-0.5 h-[2px] rounded-full ${
+                    className={`desktop-nav-fallback absolute inset-x-1 -bottom-0.5 h-[2px] rounded-full ${
                       isDark ? 'bg-violet-400' : 'bg-[#6328DF]'
                     }`}
                   />
@@ -384,6 +394,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Primary Demo CTA Button */}
           <button
             type="button"
+            data-signature-button="primary"
             onClick={onOpenDemo}
             className="hidden sm:inline-flex h-[48px] min-w-[172px] min-[1280px]:min-w-[186px] shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-full px-6 text-[15px] font-semibold text-white whitespace-nowrap shadow-[0_10px_24px_-8px_rgba(52,32,148,0.55)] transition-shadow duration-200 hover:shadow-[0_14px_28px_-6px_rgba(72,40,178,0.65)] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2"
             style={{
@@ -494,18 +505,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </h2>
               </div>
 
-              <nav aria-label="منوی اصلی" className="my-auto flex flex-col gap-2 py-10 sm:gap-3">
+              <nav aria-label="منوی اصلی" ref={mobileNavRef} className="mobile-nav-links my-auto flex flex-col gap-2 py-10 sm:gap-3">
+                <SlidingHighlight containerRef={mobileNavRef} activeKey={mobileActiveId} motion={!isStatic} />
                 {NAV_LINKS.map((link) => (
                   <a
                     key={link.id}
                     href={link.href}
+                    aria-current={activeNavId === link.id ? 'page' : undefined}
+                    data-highlight-current={mobileActiveId === link.id}
                     onClick={(event) => {
                       event.preventDefault();
                       pendingNavLinkRef.current = link.id;
+                      setMobileSelection(link.id);
                       onCloseMenu();
                     }}
                     className={`group flex min-h-[60px] items-center justify-between gap-4 rounded-2xl border px-4 py-3.5 text-base font-semibold transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none sm:min-h-[68px] sm:px-6 sm:text-lg ${
-                      activeNavId === link.id
+                      mobileActiveId === link.id
                         ? isDark
                           ? 'border-violet-400/35 bg-gradient-to-l from-violet-500/20 via-violet-500/10 to-indigo-500/10 text-violet-100 shadow-[0_14px_30px_-22px_rgba(167,139,250,0.9)]'
                           : 'border-violet-300/75 bg-gradient-to-l from-violet-100/90 via-white/80 to-violet-50/70 text-[#5928DF] shadow-[0_14px_30px_-22px_rgba(99,40,223,0.8)]'
@@ -522,6 +537,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex flex-col gap-3 border-t border-violet-300/25 pt-5">
                 <button
                   type="button"
+                  data-signature-button="primary"
                   onClick={() => {
                     onCloseMenu();
                     onOpenDemo();

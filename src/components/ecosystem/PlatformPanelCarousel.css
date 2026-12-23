@@ -734,3 +734,13 @@
     transition: none !important;
   }
 }
+
+.lab-carousel__tabs > .sliding-highlight {
+  width: 13px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--highlight-accent, #9164e8);
+  transform: translate3d(calc(var(--highlight-x) + var(--highlight-width) / 2 - 6.5px), calc(var(--highlight-y) + var(--highlight-height) - 7px), 0);
+  z-index: 2;
+}
+.lab-carousel__tabs[data-highlight-ready="true"] .lab-carousel__tab[aria-selected=true]::after { display: none; }

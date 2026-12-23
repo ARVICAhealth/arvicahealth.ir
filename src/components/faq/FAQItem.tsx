@@ -101,6 +101,7 @@ export const FAQItem: React.FC<FAQItemProps> = ({
             type="button"
             aria-expanded={isOpen}
             aria-controls={`faq-panel-${item.id}`}
+            data-signature-button="toggle"
             data-testid={`faq-trigger-${item.id}`}
             onClick={() => onToggle(item.id)}
             onKeyDown={(e) => onKeyDown(e, item.id)}
@@ -188,6 +189,7 @@ export const FAQItem: React.FC<FAQItemProps> = ({
                 <div className="mt-2.5 flex justify-start">
                   <button
                     type="button"
+                    data-signature-button="secondary"
                     onClick={item.id === 'pricing' ? (onFreeAdvice ?? onRequestDemo) : onRequestDemo}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
                       isDark

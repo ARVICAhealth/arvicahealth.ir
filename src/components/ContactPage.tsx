@@ -115,7 +115,12 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
           <span>ارتباط با آرویکا</span>
         </div>
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(260px,0.8fr)] lg:items-end lg:gap-12">
-          <h1 id="contact-page-title" className="max-w-[760px] text-3xl font-black leading-[1.45] sm:text-4xl lg:text-[2.8rem]">تماس با ما</h1>
+          <h1 id="contact-page-title" className="signature-heading signature-heading--inline max-w-[760px] text-3xl font-extrabold leading-[1.45] sm:text-4xl lg:text-[2.8rem]">
+            <span className="signature-phrase">تماس</span>{' '}
+            <span className="signature-accent-line signature-phrase">
+              <span className="signature-underline"><span className="signature-aurora" data-aurora-text>با ما</span></span>
+            </span>
+          </h1>
           <p className={`max-w-[560px] text-sm leading-7 sm:text-base sm:leading-8 ${isDark ? 'text-indigo-100/75' : 'text-[#49456c]'}`}>
             برای طرح پرسش، پیشنهاد، گفت‌وگو درباره همکاری یا هر موضوع دیگری، اطلاعات‌تان را در فرم زیر بنویسید.
           </p>

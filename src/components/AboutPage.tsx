@@ -119,9 +119,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, isStatic = false, o
       <section className="about-lab__hero" aria-labelledby="about-title">
         <div className="about-lab__hero-copy about-reveal" data-about-reveal>
           <p className="about-lab__kicker"><span aria-hidden="true" />درباره آرویکا</p>
-          <h1 id="about-title">
-            سلامت هوشمند آرویکا؛
-            <span>از دل آزمایشگاه، برای آینده سلامت</span>
+          <h1 id="about-title" className="signature-heading">
+            <span className="signature-heading-lead signature-phrase">سلامت هوشمند آرویکا؛</span>
+            <span className="signature-accent-line signature-phrase">
+              <span className="signature-underline"><span className="signature-aurora" data-aurora-text>از دل آزمایشگاه، برای آینده سلامت</span></span>
+            </span>
           </h1>
           <p className="about-lab__lede">
             آرویکا گردش‌کارهای دیجیتال برای آزمایشگاه‌های بالینی می‌سازد و دستیارهای هوشمند وظیفه‌محور را در همان

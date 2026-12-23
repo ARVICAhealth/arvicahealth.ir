@@ -12,6 +12,7 @@ import {
   type PlatformDetailTab,
 } from '../config/platformDetailConfig';
 import './PlatformDetailPreview.css';
+import { SlidingHighlight } from './SlidingHighlight';
 
 const number = (n: number) => n.toLocaleString('fa-IR');
 const metrics = [
@@ -116,6 +117,7 @@ function Workspace({ tab }: { tab: PlatformDetailTab }) {
 
 export function PlatformDetailPreview() {
   const [active, setActive] = useState(0);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   function onKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -132,8 +134,9 @@ export function PlatformDetailPreview() {
     </div>
     <div className="detail-shell">
       <div className="detail-top"><div className="detail-brand"><img src={brandMark} width={28} height={28} alt=""/><b dir="ltr">ARVICA <span>Health</span></b><span className="detail-slash">/</span><span className="detail-workspace">فضای کار آزمایشگاه</span></div><div className="detail-top-actions" aria-hidden="true"><Search size={15}/><Bell size={15}/><i>م</i></div></div>
-      <div role="tablist" aria-label="نماهای نمونه پلتفرم دیجیتال" className="detail-tabs">
-        {PLATFORM_DETAIL_TABS.map((tab,index)=><button type="button" role="tab" key={tab.id} id={`${id}-tab-${tab.id}`} aria-controls={`${id}-panel-${tab.id}`} aria-selected={active===index} tabIndex={active===index?0:-1} ref={el=>{refs.current[index]=el}} onClick={()=>setActive(index)} onKeyDown={e=>onKey(e,index)}>{tab.label}</button>)}
+      <div role="tablist" aria-label="نماهای نمونه پلتفرم دیجیتال" className="detail-tabs" ref={tabsRef}>
+        <SlidingHighlight containerRef={tabsRef} activeKey={active} />
+        {PLATFORM_DETAIL_TABS.map((tab,index)=><button type="button" role="tab" key={tab.id} id={`${id}-tab-${tab.id}`} aria-controls={`${id}-panel-${tab.id}`} aria-selected={active===index} data-highlight-current={active===index} tabIndex={active===index?0:-1} ref={el=>{refs.current[index]=el}} onClick={()=>setActive(index)} onKeyDown={e=>onKey(e,index)}>{tab.label}</button>)}
       </div>
       {PLATFORM_DETAIL_TABS.map((tab,index)=><div role="tabpanel" key={tab.id} id={`${id}-panel-${tab.id}`} aria-labelledby={`${id}-tab-${tab.id}`} hidden={index!==active} tabIndex={0}>{index===active && <Workspace tab={tab.id}/>}</div>)}
     </div>

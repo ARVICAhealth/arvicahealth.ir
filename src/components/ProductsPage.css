@@ -680,3 +680,23 @@
 @media (prefers-reduced-motion: no-preference) {
   html:has(.prod-orbit:not(.prod-orbit--static)) { scroll-behavior: smooth; }
 }
+
+/* A light, moving selection surface keeps text legible even mid-travel. */
+.prod-orbit__section-nav > .sliding-highlight {
+  border-radius: 999px;
+  border: 1px solid #d1c1f9;
+  background: #eae3ff;
+}
+.prod-orbit--dark .prod-orbit__section-nav > .sliding-highlight {
+  background: #443471;
+  border-color: #8c71cc;
+}
+.prod-orbit__section-nav > a { position: relative; z-index: 1; }
+.prod-orbit__section-nav[data-highlight-ready="true"] > a[aria-current="location"] {
+  color: #4b2da9;
+  background: transparent;
+}
+.prod-orbit--dark .prod-orbit__section-nav[data-highlight-ready="true"] > a[aria-current="location"] {
+  color: #f2ebff;
+  background: transparent;
+}

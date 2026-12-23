@@ -72,3 +72,36 @@
     transform: none;
   }
 }
+
+/* Desktop: the existing two-pixel underline now travels between links. */
+.desktop-nav-links { position: relative; }
+.desktop-nav-links > .sliding-highlight {
+  height: 2px;
+  width: calc(var(--highlight-width) - 8px);
+  border-radius: 999px;
+  transform: translate3d(calc(var(--highlight-x) + 4px), calc(var(--highlight-y) + var(--highlight-height)), 0);
+  background: #6328df;
+}
+.dark .desktop-nav-links > .sliding-highlight { background: #a78bfa; }
+.desktop-nav-links[data-highlight-ready="true"] .desktop-nav-fallback { display: none; }
+
+/* Mobile retains route semantics while its pending press target can move the
+   gentle highlight during the existing menu exit (no additional delay). */
+.mobile-nav-links { position: relative; }
+.mobile-nav-links > .sliding-highlight {
+  border: 1px solid #c4b5fd;
+  border-radius: 16px;
+  background: linear-gradient(to left, #e9e0ff, #fff, #f5f0ff);
+  box-shadow: 0 14px 30px -22px rgba(99, 40, 223, .8);
+}
+.mobile-navigation-overlay[data-theme="dark"] .mobile-nav-links > .sliding-highlight {
+  border-color: #7563ab;
+  background: linear-gradient(to left, #3a2c65, #30254e, #302750);
+  box-shadow: 0 14px 30px -22px rgba(167, 139, 250, .9);
+}
+.mobile-nav-links > a { position: relative; z-index: 1; }
+.mobile-nav-links[data-highlight-ready="true"] > a[data-highlight-current="true"] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}

@@ -171,6 +171,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button
             type="button"
+            data-signature-button="primary"
             onClick={() => {
               onClose();
               onRequestDemo();
@@ -187,6 +188,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           <button
             type="button"
             onClick={() => closeRef.current()}
+            data-signature-button="secondary"
             className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 sm:px-5 ${
               isDark
                 ? 'border-indigo-400/30 text-indigo-100 hover:bg-white/5'

@@ -1,0 +1,154 @@
+/* Shared Persian editorial typography. Vazirmatn 400, 600 and 800 are bundled in index.css. */
+#top :where(h1, h2, h3) {
+  font-weight: 800;
+  letter-spacing: normal; /* Never squeeze the connected Persian glyphs. */
+}
+
+#top :where(
+  label, .prod-orbit__kicker, .about-lab__kicker, .sol-kicker,
+  .about-lab__index, .about-vision-step, .sol-step__num, .sol-map__hint,
+  .sol-panel__list-title, .sol-panel__meta p
+) {
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+#top :where(
+  .signature-body, .prod-orbit__lede, .prod-orbit__tagline, .about-lab__lede,
+  .about-lab__heading > p:last-child, .about-lab__view-copy > p,
+  .about-lab__milestone-copy p, .sol-lede, .sol-panel__intro,
+  .sol-panel__note, .sol-benefits__note, .character-team__copy > p
+) {
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+/* Keep the original hero line breaks, spacing and responsive size ratios. */
+#top .signature-heading > .signature-heading-lead {
+  display: block;
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+#top .signature-heading--inline > .signature-phrase {
+  display: inline-block;
+}
+
+/* A solid, legible accent is the default: no clipping or hover required to read it. */
+#top [data-aurora-text] {
+  --signature-accent: #6033c6;
+  --signature-aurora-core: #196a65;
+  --signature-aurora-edge: #4233ac;
+  color: var(--signature-accent);
+  letter-spacing: normal;
+}
+
+.dark #top [data-aurora-text] {
+  --signature-accent: #c4aaff;
+  --signature-aurora-core: #9be2d7;
+  --signature-aurora-edge: #b1bbff;
+}
+
+/* Existing per-page accent line styles remain on the outer span. The inline
+   wrapper clones its decoration on wrapped lines rather than drawing one
+   oversized bar across the hero container. */
+#top .signature-accent-line .signature-underline,
+#top .signature-accent-line [data-aurora-text] {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+#top .signature-accent-line .signature-underline {
+  --signature-line: linear-gradient(to left, #7144da, #16868c);
+  background-image: var(--signature-line);
+  background-size: 0% 1.5px;
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.dark #top .signature-accent-line .signature-underline {
+  --signature-line: linear-gradient(to left, #bda3ff, #91e0db);
+}
+
+/* Short, whole-phrase editorial entrance; never split connected Persian letters.
+   Content is readable throughout and its layout/line breaks never animate. */
+@media (prefers-reduced-motion: no-preference) {
+  #top:not(.is-static) .signature-heading > .signature-phrase {
+    animation: signature-phrase-enter 420ms cubic-bezier(.22, .75, .25, 1) both;
+  }
+
+  #top:not(.is-static) .signature-heading > .signature-phrase:nth-child(2) {
+    animation-delay: 95ms;
+  }
+
+  #top:not(.is-static) .signature-heading > .signature-phrase:nth-child(3) {
+    animation-delay: 170ms;
+  }
+
+  @keyframes signature-phrase-enter {
+    from { opacity: .68; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #top:not(.is-static) .signature-underline:hover {
+    background-size: 100% 1.5px;
+  }
+
+  /* The original home brush is the underline; never stack a second one. */
+  #top:not(.is-static) .signature-hero-brush:hover .hero-underline-draw {
+    stroke: #9b69ef;
+  }
+}
+
+/* Pointer coordinates are supplied only while a fine pointer is active.
+   All gradient stops retain contrast against their native page theme. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #top:not(.is-static) .signature-underline {
+    transition: background-size 300ms cubic-bezier(.22, .75, .25, 1);
+  }
+
+  #top:not(.is-static) .signature-hero-brush .hero-underline-draw {
+    transition: stroke 260ms ease;
+  }
+
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    #top:not(.is-static) [data-aurora-text][data-pointer-active] {
+      background-image:
+        radial-gradient(ellipse at var(--pointer-x, 50%) var(--pointer-y, 50%),
+          var(--signature-aurora-core) 0%, var(--signature-aurora-edge) 32%, transparent 72%),
+        linear-gradient(var(--signature-accent), var(--signature-accent));
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #top .signature-heading > .signature-phrase { animation: none; opacity: 1; transform: none; }
+}
+
+@media (forced-colors: active) {
+  #top [data-aurora-text],
+  #top:not(.is-static) [data-aurora-text][data-pointer-active] {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+    forced-color-adjust: auto;
+  }
+  #top .signature-underline { background: none; }
+  #top:not(.is-static) .signature-underline:hover {
+    text-decoration: underline;
+    text-decoration-color: CanvasText;
+    text-underline-offset: .16em;
+  }
+  #top .signature-hero-brush .hero-underline-draw { stroke: CanvasText; }
+}
