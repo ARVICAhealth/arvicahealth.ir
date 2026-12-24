@@ -15,7 +15,7 @@ export function cachedChunk<T>(load: () => Promise<T>): () => Promise<T> {
 
 type NetworkHint = { saveData?: boolean; effectiveType?: string };
 export function allowsIntentPrefetch(connection?: NetworkHint): boolean {
-  return !connection?.saveData && !['slow-2g', '2g'].includes(connection?.effectiveType ?? '');
+  return !connection?.saveData && !['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '');
 }
 
 export function networkAllowsIntentPrefetch() {
@@ -24,11 +24,5 @@ export function networkAllowsIntentPrefetch() {
   return allowsIntentPrefetch(connection);
 }
 
-// A stalled fetch gets a recovery action, while slow successful requests can
-// continue without automatic reloads or forced navigation.
+// A stalled fetch gets a retry action, without automatic reloads or forced navigation.
 export const LOADING_TIMEOUT_MS = 18_000;
-export function getAlternateSiteUrl(location: Pick<Location, 'hostname' | 'pathname' | 'search' | 'hash'>) {
-  const other = location.hostname === 'arvicahealth.ir' ? 'www.arvicahealth.ir'
-    : location.hostname === 'www.arvicahealth.ir' ? 'arvicahealth.ir' : null;
-  return other ? `https://${other}${location.pathname}${location.search}${location.hash}` : null;
-}

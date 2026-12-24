@@ -129,8 +129,6 @@
         font-weight: 600;
       }
       .arvica-loader-failed .arvica-loader-retry { display: inline-flex; }
-      .arvica-loader-backup { display: none; color: inherit; margin-top: 12px; font-size: 14px; text-underline-offset: 4px; }
-      .arvica-loader-failed .arvica-loader-backup[href] { display: inline-block; }
       [data-static-preview] .arvica-loader-mark,
       .is-static .arvica-loader-mark,
       .arvica-loader-failed .arvica-loader-mark {
@@ -162,9 +160,6 @@
           var status = boot.querySelector('.arvica-loader-status');
           status.setAttribute('role', 'alert');
           status.textContent = 'بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.';
-          var host = location.hostname;
-          var other = host === 'arvicahealth.ir' ? 'www.arvicahealth.ir' : host === 'www.arvicahealth.ir' ? 'arvicahealth.ir' : '';
-          if (other) boot.querySelector('.arvica-loader-backup').href = 'https://' + other + location.pathname + location.search + location.hash;
         }
         window.addEventListener('error', function (event) {
           if (event.target instanceof HTMLScriptElement && event.target.type === 'module') failBoot();
@@ -208,7 +203,6 @@
           <div class="arvica-loader-health" lang="en" dir="ltr">Health</div>
           <p class="arvica-loader-status" role="status">در حال بارگذاری...</p>
           <a class="arvica-loader-retry" href="">تلاش دوباره</a>
-          <a class="arvica-loader-backup">نشانی دیگر سایت</a>
         </div>
       </main>
     </div>

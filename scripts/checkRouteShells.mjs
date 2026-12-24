@@ -38,7 +38,7 @@ for (const [page, chunk] of pages) {
   assert.ok(Buffer.from(inlineWebp, 'base64').length + Buffer.from(inlineMark,'base64').length < 50_000, `loader images exceed embedded byte budget: ${shell}`);
   assert.ok(html.includes('در حال بارگذاری...'), `loading status must include three dots: ${shell}`);
   assert.match(html, /setTimeout\(failBoot, 18000\)/, `missing boot recovery deadline: ${shell}`);
-  assert.match(html, /class="arvica-loader-backup"/, `missing alternative address: ${shell}`);
+  assert.doesNotMatch(html, /arvica-loader-backup/, `independent fallback removed: ${shell}`);
   assert.match(html, /(?:arvica-loader-wave\s+3\.4s\s+linear\s+infinite|3\.4s\s+linear\s+infinite\s+arvica-loader-wave)/, `missing loader wave: ${shell}`);
   assert.match(html, /prefers-reduced-motion:\s*reduce/, `missing reduced-motion fallback: ${shell}`);
 
@@ -47,6 +47,8 @@ for (const [page, chunk] of pages) {
   const font = fontPreloads[0].match(/type="font\/woff2" crossorigin href="\/assets\/(vazirmatn-arabic-wght-normal-[^"]+\.woff2)"/)?.[1];
   assert.ok(font, `expected the variable Arabic subset with CORS: ${shell}`);
   const entryCss = html.match(/<link rel="stylesheet"[^>]+href="\/([^"]+)"/)?.[1];
+  assert.match(html, /<link rel="stylesheet"[^>]*media="print" data-arvica-entry-style>/, `entry CSS must not delay boot paint: ${shell}`);
+  assert.ok(html.includes(`rel="preload" as="style" crossorigin href="/${entryCss}"`), `entry CSS preload missing: ${shell}`);
   assert.ok(entryCss && (await read(entryCss)).includes(font), `preload does not match app CSS: ${shell}`);
 
   const preloads = [...html.matchAll(/<link rel="modulepreload"[^>]+href="([^"]+)"/g)].map((match) => match[1]);
@@ -95,12 +97,11 @@ for (const [hostname, mode, alternate] of [
   let onError, timer, failed = false;
   const attributes = {};
   const status = { setAttribute: (name, value) => { attributes[name] = value; } };
-  const backup = {};
   class HTMLScriptElement {}
   const boot = {
     classList: { add: value => { failed = value === 'arvica-loader-failed'; } },
     setAttribute: (name, value) => { attributes[name] = value; },
-    querySelector: selector => selector.includes('status') ? status : backup,
+    querySelector: () => status,
   };
   runInNewContext(bootScript, {
     document: { getElementById: () => mode === 'mounted' ? null : boot },
@@ -114,6 +115,5 @@ for (const [hostname, mode, alternate] of [
   } else timer();
   assert.equal(failed, mode !== 'mounted');
   if (mode !== 'mounted') { assert.equal(attributes['aria-busy'], 'false'); assert.equal(attributes.role, 'alert'); }
-  assert.equal(backup.href, alternate ? `https://${alternate}/products/?theme=dark#product-platform` : undefined);
   console.log(`PASS boot recovery ${hostname} (${mode})`);
 }
