@@ -44,7 +44,7 @@ class ReleaseTest(unittest.TestCase):
     def test_cdn_verification_bypasses_mutable_cache(self):
         files={p+'index.html':b'html' for p in release.ROUTES}
         files.update({'404.html':b'error','release-manifest.json':b'manifest','assets/app-AbCd1234.js':b'js'})
-        def read(url,status=200):
+        def read(url,status=200,*,require_security=False):
             from urllib.parse import urlsplit
             parsed=urlsplit(url)
             path=parsed.path.lstrip('/')
@@ -52,6 +52,7 @@ class ReleaseTest(unittest.TestCase):
                 self.assertTrue(parsed.query.startswith('release='))
             if path=='arvica-release-nonexistent': return files['404.html']
             if path in release.ROUTES: path+='index.html'
+            self.assertEqual(require_security,path=='index.html')
             return files[path]
         with patch.object(release,'https_read',side_effect=read):
             release.verify_host(release.CDN,files)

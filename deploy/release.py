@@ -65,7 +65,7 @@ def current_manifest(files, commit):
     return {'commit':commit, 'assets':{p:digest(b) for p,b in files.items() if HASHED.fullmatch(p)}}
 
 
-def https_read(url, status=200):
+def https_read(url, status=200, *, require_security=False):
     req = urllib.request.Request(url, headers={'Cache-Control':'no-cache','Accept-Encoding':'identity','User-Agent':'ARVICA-release-verifier/1.0'})
     try:
         with urllib.request.urlopen(req, timeout=40, context=TLS) as res:
@@ -73,6 +73,8 @@ def https_read(url, status=200):
                 raise RuntimeError('Unexpected HTTP response')
             if url.startswith(CDN+'/') and res.headers.get('X-ARVICA-Origin') != 'hidata':
                 raise RuntimeError('CDN is not serving the configured HiData origin')
+            if require_security:
+                assert_security_headers(res.headers)
             data=res.read(33*1024*1024+1)
             if len(data)>33*1024*1024:
                 raise RuntimeError('Response exceeds release limit')
@@ -154,14 +156,9 @@ def ftp_stage(ftp, files):
 
 
 def verify_security_headers(origin):
-    req=urllib.request.Request(origin+'/?security-check='+os.environ.get('GITHUB_SHA','local'),
-                                headers={'Cache-Control':'no-cache','Accept-Encoding':'identity'})
-    with urllib.request.urlopen(req,timeout=40,context=TLS) as res:
-        if res.status!=200 or not res.geturl().startswith(origin+'/'):
-            raise RuntimeError('Unable to verify origin security headers')
-        if origin==CDN and res.headers.get('X-ARVICA-Origin')!='hidata':
-            raise RuntimeError('CDN origin marker missing')
-        assert_security_headers(res.headers)
+    # Use the same identified release verifier as all byte-integrity checks.
+    # Do not make a second anonymous request or relax the CDN's WAF.
+    https_read(origin+'/?release='+os.environ.get('GITHUB_SHA','local'),require_security=True)
 
 
 def ftp_security_headers(ftp):
@@ -230,7 +227,7 @@ def verify_host(origin, files):
         request_url=origin+url
         if origin==CDN and (p.endswith('.html') or p=='release-manifest.json'):
             request_url+='?release='+os.environ.get('GITHUB_SHA','local')
-        if not response_matches(origin,p,https_read(request_url,code),files[p]):
+        if not response_matches(origin,p,https_read(request_url,code,require_security=(p=='index.html')),files[p]):
             raise RuntimeError('Live release byte mismatch: '+origin+url)
     for attempt in range(3):
         try:
@@ -289,8 +286,6 @@ def main():
     try:
         verify_host(PRIMARY,files)
         verify_host(CDN,files)
-        verify_security_headers(PRIMARY)
-        verify_security_headers(CDN)
     except Exception:
         print('Live verification failed: restoring prior route shells, manifest and managed header configuration',flush=True)
         with ftp_connect(os.environ['HIDATA_FTPS_PASSWORD']) as ftp:
