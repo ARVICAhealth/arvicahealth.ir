@@ -24,6 +24,23 @@ class SecurityTests(unittest.TestCase):
         with patch.object(release,'ftp_get',return_value=old),patch.object(release,'_ftp_write_verified',side_effect=lambda ftp,path,data:writes.append((path,data))),patch.object(release,'verify_security_headers',side_effect=RuntimeError('header unsupported')):
             with self.assertRaises(RuntimeError):release.ftp_security_headers(None)
         self.assertEqual(writes,[('.htaccess',managed_htaccess(old)),('.htaccess',old)])
+    def test_header_validation_on_identified_release_request(self):
+        from unittest.mock import MagicMock
+        response=MagicMock()
+        response.__enter__.return_value=response
+        response.status=200
+        response.geturl.return_value=release.CDN+'/?release=local'
+        response.read.return_value=b'html'
+        response.headers={'X-ARVICA-Origin':'hidata'}
+        with patch.object(release.urllib.request,'urlopen',return_value=response) as request,patch.object(release,'assert_security_headers') as verified:
+            release.verify_security_headers(release.CDN)
+            self.assertEqual(request.call_args.args[0].get_header('User-agent'),'ARVICA-release-verifier/1.0')
+            self.assertIn('/?release=',request.call_args.args[0].full_url)
+            verified.assert_called_once_with(response.headers)
+        with patch.object(release.urllib.request,'urlopen',return_value=response):
+            with self.assertRaisesRegex(RuntimeError,'Required security header'):
+                release.verify_security_headers(release.CDN)
+
     def test_same_size_mismatch_repaired_by_byte_verification(self):
         writes=[]
         with patch.object(release,'ftp_atomic',side_effect=lambda ftp,path,data:writes.append((path,data))):
