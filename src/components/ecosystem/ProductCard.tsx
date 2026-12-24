@@ -1,13 +1,13 @@
 import React from 'react';
 import { Check, FlaskConical, MessageSquare } from 'lucide-react';
 import type { ProductCardContent } from '../../config/ecosystemConfig';
+import { getProductPath } from '../../config/routeParams';
 import type { ThemeMode } from '../../config/heroConfig';
 
 interface ProductCardProps {
   content: ProductCardContent;
   theme: ThemeMode;
   isStatic: boolean;
-  onExplore: (productId: ProductCardContent['id']) => void;
   onHoverChange: (hovered: boolean) => void;
   renderScene: (parallax: { nx: number; ny: number }) => React.ReactNode;
 }
@@ -16,7 +16,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   content,
   theme,
   isStatic,
-  onExplore,
   onHoverChange,
   renderScene,
 }) => {
@@ -155,11 +154,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <a
                 data-signature-button="secondary"
                 data-annotation-part={`product-link-${content.id}`}
-                href={content.routeHash}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onExplore(content.id);
-                }}
+                href={getProductPath(content.id)}
                 className={`group/btn inline-flex h-[44px] min-w-[174px] cursor-pointer items-center justify-center gap-2.5 rounded-full px-6 text-[14px] font-bold whitespace-nowrap transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
                   isDark
                     ? `text-white shadow-[0_10px_22px_-6px_rgba(124,58,237,0.65)] ${isAiAgentsCard ? '' : 'hover:-translate-y-0.5'}`

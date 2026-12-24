@@ -12,14 +12,25 @@ export function resolveFaqParam(faqParam: string | null): FaqItemId | null {
 }
 
 export const PRODUCT_ROUTE_HASHES = {
-  'arvica-lab': '#products/arvica-lab',
-  'ai-agents': '#products/ai-agents',
+  'arvica-lab': '#product-platform',
+  'ai-agents': '#product-assistants',
 } as const;
 export type EcosystemProductId = keyof typeof PRODUCT_ROUTE_HASHES;
 export function resolveProductByHash(hash: string): EcosystemProductId | null {
-  if (hash === PRODUCT_ROUTE_HASHES['arvica-lab']) return 'arvica-lab';
-  if (hash === PRODUCT_ROUTE_HASHES['ai-agents']) return 'ai-agents';
+  if (hash === PRODUCT_ROUTE_HASHES['arvica-lab'] || hash === '#products/arvica-lab') return 'arvica-lab';
+  if (hash === PRODUCT_ROUTE_HASHES['ai-agents'] || hash === '#products/ai-agents') return 'ai-agents';
   return null;
+}
+
+export function getProductPath(id: EcosystemProductId): string {
+  return `/products/${PRODUCT_ROUTE_HASHES[id]}`;
+}
+
+/** Existing shared modal URLs remain useful, but now point to page sections. */
+export function legacyProductLocation(pathname: string, search: string, hash: string): string | null {
+  if (!['/', '/index.html', '/products', '/products/'].includes(pathname) || !hash.startsWith('#products/')) return null;
+  const id = resolveProductByHash(hash);
+  return id ? `/products/${search}${PRODUCT_ROUTE_HASHES[id]}` : null;
 }
 
 export const SOLUTIONS_DEFAULT_SPLIT_PCT = 42;

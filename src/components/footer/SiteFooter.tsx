@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import type { ThemeMode } from '../../config/heroConfig';
 import type { SitePageId } from '../../config/sitePages';
+import { getProductPath } from '../../config/routeParams';
 import flask from '../../assets/team/flask.webp';
 import { ArvicaLogoMark } from '../Navbar';
 import './SiteFooter.css';
@@ -36,8 +37,8 @@ const groups: { title: string; icon: typeof BookOpen; links: FooterLink[] }[] = 
   {
     title: 'محصولات', icon: Layers3,
     links: [
-      { label: 'پلتفرم آزمایشگاهی', href: '/products/#products/arvica-lab' },
-      { label: 'دستیاران هوشمند', href: '/products/#products/ai-agents' },
+      { label: 'پلتفرم آزمایشگاهی', href: getProductPath('arvica-lab') },
+      { label: 'دستیاران هوشمند', href: getProductPath('ai-agents') },
     ],
   },
 ];

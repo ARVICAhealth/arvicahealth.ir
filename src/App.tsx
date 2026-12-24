@@ -27,9 +27,7 @@ import {
   SOLUTIONS_DEFAULT_SPLIT_PCT,
   resolveFaqParam,
   type FaqItemId,
-  resolveProductByHash,
-  type EcosystemProductId,
-  PRODUCT_ROUTE_HASHES,
+  legacyProductLocation,
 } from './config/routeParams';
 import { cachedChunk, networkAllowsIntentPrefetch } from './config/routeLoading';
 import { useViewportSize } from './hooks/useViewportSize';
@@ -54,7 +52,6 @@ const loadContactPage = cachedChunk(() => import('./components/ContactPage').the
 const loadNotFoundPage = cachedChunk(() => import('./components/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 const loadLegalPage = cachedChunk(() => import('./components/LegalPage').then(m => ({ default: m.LegalPage })));
 const loadDemoModal = cachedChunk(() => import('./components/DemoModal').then(m => ({ default: m.DemoModal })));
-const loadProductDetailModal = cachedChunk(() => import('./components/ecosystem/ProductDetailModal').then(m => ({ default: m.ProductDetailModal })));
 const pageLoaders: Record<SitePageId, () => Promise<unknown>> = {
   home: loadHomePage, solutions: loadSolutionsPage, about: loadAboutPage,
   products: loadProductsPage, contact: loadContactPage,
@@ -67,8 +64,9 @@ function preloadPage(page: SitePageId) {
   void pageLoaders[page]().catch(() => {});
 }
 if (typeof window !== 'undefined') {
+  const legacy = legacyProductLocation(window.location.pathname, window.location.search, window.location.hash);
+  if (legacy) window.history.replaceState(window.history.state, '', legacy);
   preloadPage(resolveSitePage(window.location.pathname));
-  if (resolveProductByHash(window.location.hash)) void loadProductDetailModal().catch(() => {});
 }
 
 const HomePage = lazy(loadHomePage);
@@ -79,7 +77,6 @@ const ContactPage = lazy(loadContactPage);
 const NotFoundPage = lazy(loadNotFoundPage);
 const LegalPage = lazy(loadLegalPage);
 const DemoModal = lazy(loadDemoModal);
-const ProductDetailModal = lazy(loadProductDetailModal);
 
 class ChunkBoundary extends React.Component<{ children: React.ReactNode; fallback: React.ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -229,11 +226,6 @@ export default function App() {
     setIsDemoOpen(true);
   }, []);
   const closeDemo = useCallback(() => setIsDemoOpen(false), []);
-  const [selectedProductId, setSelectedProductId] = useState<EcosystemProductId | null>(() => {
-    if (typeof window === 'undefined') return null;
-    return resolveProductByHash(window.location.hash);
-  });
-
   const selectThemePreference = useCallback((preference: ThemePreference) => {
     setThemePreference(preference);
     saveThemePreference(preference);
@@ -261,7 +253,6 @@ export default function App() {
     setContactSubject('');
     setSitePage(knownPage);
     setActiveNavId(knownPage);
-    setSelectedProductId(null);
   }, [pushRoute, scrollTop]);
 
   const openFreeConsultation = useCallback(() => {
@@ -275,7 +266,6 @@ export default function App() {
     setSitePage('contact');
     setActiveNavId('contact');
     setContactSubject('consultation');
-    setSelectedProductId(null);
     setIsDemoOpen(false);
   }, [pushRoute, scrollTop]);
 
@@ -303,7 +293,6 @@ export default function App() {
     setSitePage(page);
     setActiveNavId(page);
     setContactSubject(url.searchParams.get('subject') ?? '');
-    setSelectedProductId(resolveProductByHash(url.hash));
   }, [navigateToPage, pushRoute, scrollTop]);
 
   const prefetchIntent = useCallback((event: React.SyntheticEvent<HTMLDivElement>) => {
@@ -314,11 +303,9 @@ export default function App() {
       if (url.origin !== window.location.origin) return;
       const nextPage = resolveSitePage(url.pathname);
       if (nextPage !== 'notfound' && nextPage !== currentPageRef.current) preloadPage(nextPage);
-      if (resolveProductByHash(url.hash)) void loadProductDetailModal().catch(() => {});
     } else {
       const button = event.target.closest<HTMLButtonElement>('button');
       if (button?.textContent?.includes('درخواست دمو')) void loadDemoModal().catch(() => {});
-      if (button?.classList.contains('prod-orbit__ghost')) void loadProductDetailModal().catch(() => {});
     }
   }, [isStatic]);
 
@@ -352,9 +339,11 @@ export default function App() {
     root.style.backgroundColor = theme === 'dark' ? '#090818' : '#F4F2FE';
   }, [theme]);
 
-  // Track hash changes for #products/arvica-lab & #products/ai-agents
+  // Restore page and scroll position on history navigation.
   useEffect(() => {
     const onLocationChange = () => {
+      const legacy = legacyProductLocation(location.pathname, location.search, location.hash);
+      if (legacy) window.history.replaceState(window.history.state, '', legacy);
       const nextPage = resolveSitePage(window.location.pathname);
       preloadPage(nextPage);
       popRoute(nextPage !== currentPageRef.current);
@@ -362,9 +351,11 @@ export default function App() {
       setSitePage(nextPage);
       setActiveNavId(nextPage);
       setContactSubject(new URLSearchParams(window.location.search).get('subject') ?? '');
-      setSelectedProductId(resolveProductByHash(window.location.hash));
     };
-    const onHashChange = () => setSelectedProductId(resolveProductByHash(window.location.hash));
+    const onHashChange = () => {
+      const legacy = legacyProductLocation(location.pathname, location.search, location.hash);
+      if (legacy) location.replace(legacy);
+    };
     window.addEventListener('popstate', onLocationChange);
     window.addEventListener('hashchange', onHashChange);
     return () => {
@@ -407,22 +398,6 @@ export default function App() {
       ['meta[name="twitter:description"]', meta.description],
     ]) document.querySelector(selector)?.setAttribute('content', value);
   }, [sitePage]);
-
-  const handleExploreProduct = useCallback((productId: EcosystemProductId) => {
-    void loadProductDetailModal().catch(() => {});
-    setSelectedProductId(productId);
-    const nextHash = PRODUCT_ROUTE_HASHES[productId];
-    if (typeof window !== 'undefined' && window.location.hash !== nextHash) {
-      pushRoute(`${window.location.pathname}${window.location.search}${nextHash}`, false);
-    }
-  }, [pushRoute]);
-
-  const handleCloseProductModal = useCallback(() => {
-    setSelectedProductId(null);
-    if (typeof window !== 'undefined' && resolveProductByHash(window.location.hash)) {
-      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`);
-    }
-  }, []);
 
   const { scale, mode } = useMemo(
     () => computeArtboardScale(viewport.w, viewport.h),
@@ -488,7 +463,6 @@ export default function App() {
                 initialFaqId={initialParams.faqId}
                 onOpenDemo={openDemo}
                 onOpenConsultation={openFreeConsultation}
-                onExploreProduct={handleExploreProduct}
               />
             </main>
             <PageReady page={sitePage} ready={routeReady} isStatic={isStatic} />
@@ -505,7 +479,6 @@ export default function App() {
             <ProductsPage
               theme={theme}
               isStatic={isStatic}
-              onExploreProduct={handleExploreProduct}
               onRequestDemo={openDemo}
             />
           )}
@@ -532,18 +505,6 @@ export default function App() {
         <ChunkBoundary fallback={<PendingDialog onClose={closeDemo} theme={theme} failed />}>
           <Suspense fallback={<PendingDialog onClose={closeDemo} theme={theme} />}>
             <DemoModal isOpen onClose={closeDemo} theme={theme} />
-          </Suspense>
-        </ChunkBoundary>
-      )}
-      {selectedProductId && (
-        <ChunkBoundary key={selectedProductId} fallback={<PendingDialog onClose={handleCloseProductModal} theme={theme} failed />}>
-          <Suspense fallback={<PendingDialog onClose={handleCloseProductModal} theme={theme} />}>
-            <ProductDetailModal
-              productId={selectedProductId}
-              theme={theme}
-              onClose={handleCloseProductModal}
-              onRequestDemo={openDemo}
-            />
           </Suspense>
         </ChunkBoundary>
       )}

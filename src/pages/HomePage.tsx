@@ -9,7 +9,6 @@ import { ProductEcosystemSection } from '../components/ecosystem/ProductEcosyste
 import { SolutionsTransformationSection } from '../components/solutions/SolutionsTransformationSection';
 import { CharacterTeamSection } from '../components/CharacterTeamSection';
 import { FAQSection } from '../components/faq/FAQSection';
-import type { EcosystemProductId } from '../config/ecosystemConfig';
 import type { FaqItemId } from '../config/faqConfig';
 import { REFERENCE_HEIGHT, REFERENCE_WIDTH, type ThemeMode } from '../config/heroConfig';
 import type { computeArtboardScale } from '../config/heroLayout';
@@ -29,7 +28,6 @@ export interface HomePageProps {
   initialFaqId: FaqItemId | null;
   onOpenDemo: () => void;
   onOpenConsultation: () => void;
-  onExploreProduct: (productId: EcosystemProductId) => void;
 }
 
 /** Home route ("/"): hero, product ecosystem, solutions, character team and FAQ. */
@@ -44,7 +42,6 @@ export function HomePage({
   initialFaqId,
   onOpenDemo,
   onOpenConsultation: openFreeConsultation,
-  onExploreProduct: handleExploreProduct,
 }: HomePageProps) {
   const heroRef = useRef<HTMLElement | null>(null);
 
@@ -193,7 +190,6 @@ export function HomePage({
       <ProductEcosystemSection
         theme={theme}
         isStatic={isStatic}
-        onExploreProduct={handleExploreProduct}
       />
 
       {/* SOLUTIONS TRANSFORMATION SECTION (Directly after Products Showcase) */}

@@ -13,7 +13,7 @@ const entryFromHistory = () => {
 
 function anchorFromUrl(path: string) {
   const hash = new URL(path, location.href).hash.slice(1);
-  // Modal links are not document anchors. Keep the existing modal routing.
+  // Only simple document IDs are valid scroll targets.
   return /^[a-z][a-z0-9-]*$/i.test(hash) ? hash : undefined;
 }
 

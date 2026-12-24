@@ -9,7 +9,7 @@ import {
   Send,
 } from 'lucide-react';
 import type { ThemeMode } from '../config/heroConfig';
-import type { EcosystemProductId } from '../config/ecosystemConfig';
+import { LAB_PLATFORM_CONTENT, AI_AGENTS_CONTENT, type ProductCardContent } from '../config/ecosystemConfig';
 import './ProductsPage.css';
 import { ProductsThinkingOrb } from './ProductsThinkingOrb';
 import { PurpleAssistantOrbit } from './PurpleAssistantOrbit';
@@ -29,7 +29,6 @@ import nightBand3600 from '../assets/products/lab-orbit/night-band-3600.webp';
 interface ProductsPageProps {
   theme: ThemeMode;
   isStatic: boolean;
-  onExploreProduct: (productId: EcosystemProductId) => void;
   onRequestDemo: () => void;
 }
 
@@ -199,7 +198,31 @@ function Pills({ items, label }: { items: string[]; label: string }) {
   );
 }
 
-export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onExploreProduct, onRequestDemo }) => {
+/** Keep the previous detailed copy available without a modal or scroll lock. */
+function ProductDetails({ product, onRequestDemo }: { product: ProductCardContent; onRequestDemo: () => void }) {
+  return (
+    <details className="prod-orbit__details">
+      <summary className="prod-orbit__ghost">
+        جزئیات بیشتر <ArrowLeft aria-hidden="true" size={16} />
+      </summary>
+      <div className="prod-orbit__details-panel">
+        <h3>{product.subtitle}</h3>
+        <p>{product.description}</p>
+        <dl className="prod-orbit__details-highlights">
+          {product.highlights.map(item => (
+            <div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>
+          ))}
+        </dl>
+        <Pills items={product.features.map(feature => feature.text)} label="ویژگی‌های محصول" />
+        <button type="button" className="prod-orbit__button" onClick={onRequestDemo}>
+          درخواست دمو <ArrowLeft aria-hidden="true" size={16} />
+        </button>
+      </div>
+    </details>
+  );
+}
+
+export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onRequestDemo }) => {
   const rootRef = useRef<HTMLElement | null>(null);
   const [crewReady, setCrewReady] = React.useState(false);
   useRevealOnScroll(rootRef, isStatic);
@@ -260,9 +283,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
           <InfoCards items={PLATFORM_CARDS} />
           <Pills items={PLATFORM_FEATURES} label="ویژگی‌های کلیدی پلتفرم" />
           <div className="prod-orbit__product-actions">
-            <button type="button" className="prod-orbit__ghost" onClick={() => onExploreProduct('arvica-lab')}>
-              جزئیات بیشتر <ArrowLeft aria-hidden="true" size={16} />
-            </button>
+            <ProductDetails product={LAB_PLATFORM_CONTENT} onRequestDemo={onRequestDemo} />
             <a className="prod-orbit__link prod-orbit__link--small" href="/solutions/">
               ویژگی‌ها در صفحه راهکارها <ArrowUpLeft aria-hidden="true" size={15} />
             </a>
@@ -300,9 +321,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onE
           <InfoCards items={AGENT_CARDS} />
           <Pills items={AGENT_FEATURES} label="ویژگی‌های کلیدی دستیارها" />
           <div className="prod-orbit__product-actions">
-            <button type="button" className="prod-orbit__ghost" onClick={() => onExploreProduct('ai-agents')}>
-              جزئیات بیشتر <ArrowLeft aria-hidden="true" size={16} />
-            </button>
+            <ProductDetails product={AI_AGENTS_CONTENT} onRequestDemo={onRequestDemo} />
             <a className="prod-orbit__link prod-orbit__link--small" href="/solutions/">
               ویژگی‌ها در صفحه راهکارها <ArrowUpLeft aria-hidden="true" size={15} />
             </a>
