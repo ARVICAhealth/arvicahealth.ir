@@ -62,7 +62,7 @@
   border: 1px solid var(--about-line);
   border-radius: 999px;
   background: var(--about-glass);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(var(--arvica-glass-blur, 10px));
 }
 
 .about-lab h1,
@@ -230,7 +230,7 @@
   border: 1px solid var(--about-line);
   border-radius: 999px;
   background: var(--about-glass);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(var(--arvica-glass-blur, 10px));
   color: var(--about-ink);
   font-size: 14px;
   font-weight: 700;
@@ -605,18 +605,19 @@
 /* ---------- reveal ---------- */
 
 [data-about-reveal-enabled] .about-reveal {
-  opacity: 0;
-  transform: translateY(12px);
+  /* Content remains legible even when scroll observation is delayed. */
+  opacity: .96;
+  transform: translateY(4px);
   transition:
     opacity 280ms cubic-bezier(0.22, 1, 0.36, 1) min(var(--about-delay, 0ms), 160ms),
     transform 380ms cubic-bezier(0.22, 1, 0.36, 1) min(var(--about-delay, 0ms), 160ms);
 }
 
-[data-about-reveal-enabled] .about-reveal--zoom { transform: scale(0.978); }
+[data-about-reveal-enabled] .about-reveal--zoom { transform: scale(0.995); }
 
 [data-about-reveal-enabled] .about-lab__milestone.about-reveal {
-  transform: translateY(14px);
-  transition-duration: 300ms, 400ms;
+  transform: translateY(4px);
+  transition-duration: 240ms, 280ms;
 }
 
 [data-about-reveal-enabled] .about-reveal.is-visible,

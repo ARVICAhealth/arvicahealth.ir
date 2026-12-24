@@ -41,7 +41,7 @@ export const SolutionsHeader: React.FC<SolutionsHeaderProps> = ({
       dir="rtl"
       className={`relative z-20 flex flex-col items-center text-center ${
         isStatic ? '' : 'transition-[opacity,transform] duration-[380ms] ease-out'
-      } ${isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
+      } ${isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-95 translate-y-1'}`}
     >
       {/* Main Heading: تفاوت را با آرویکا تجربه کنید */}
       <h2

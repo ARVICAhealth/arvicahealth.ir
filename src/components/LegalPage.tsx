@@ -137,7 +137,7 @@ export const LegalPage: React.FC<{ page: LegalPageId; theme: ThemeMode; onNaviga
 
   return (
     <main dir="rtl" className="relative mx-auto w-full max-w-[1120px] px-4 pb-20 pt-8 sm:px-8 sm:pb-28 sm:pt-12">
-      <article className={`relative isolate overflow-hidden rounded-[30px] border px-5 py-7 shadow-[0_32px_90px_-56px_rgba(72,54,160,0.5)] sm:rounded-[40px] sm:px-10 sm:py-10 lg:px-14 ${colors.panel}`} style={{ backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+      <article className={`relative isolate overflow-hidden rounded-[30px] border px-5 py-7 shadow-[0_32px_90px_-56px_rgba(72,54,160,0.5)] sm:rounded-[40px] sm:px-10 sm:py-10 lg:px-14 ${colors.panel}`} style={{ backdropFilter: 'blur(var(--arvica-glass-blur, 20px))', WebkitBackdropFilter: 'blur(var(--arvica-glass-blur, 20px))' }}>
         <div aria-hidden="true" className={`pointer-events-none absolute -left-20 -top-24 -z-10 h-80 w-80 rounded-full blur-3xl ${isDark ? 'bg-violet-600/16' : 'bg-violet-300/40'}`} />
         <div aria-hidden="true" className={`pointer-events-none absolute -right-28 top-[340px] -z-10 h-72 w-72 rounded-full blur-3xl ${isDark ? 'bg-cyan-600/10' : 'bg-cyan-300/20'}`} />
 

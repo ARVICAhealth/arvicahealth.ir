@@ -136,7 +136,7 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
               ? 'border-white/10 bg-[#14122e]/75 text-indigo-50 shadow-[0_24px_70px_-48px_rgba(128,93,255,0.45)]'
               : 'border-white/90 bg-white/80 text-[#17133f] shadow-[0_24px_70px_-48px_rgba(79,56,160,0.34)]'
           }`}
-          style={{ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}
+          style={{ backdropFilter: 'blur(var(--arvica-glass-blur, 14px))', WebkitBackdropFilter: 'blur(var(--arvica-glass-blur, 14px))' }}
         >
           <div className="mb-6 flex items-end justify-between gap-4 border-b border-current/10 pb-4 sm:mb-8 sm:pb-5">
             <div>

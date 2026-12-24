@@ -45,3 +45,18 @@ export function createViewportStore(source: ViewportSource) {
     },
   };
 }
+
+
+/** Mobile/tablet layout uses CSS small viewport units; its JS consumers need
+ * width, not repeated address-bar height changes. Keep the previous reference
+ * for height-only changes below the desktop artboard breakpoint. */
+export function createLayoutViewportSnapshot(read: () => ViewportSize, desktopWidth: number) {
+  let snapshot = read();
+  return () => {
+    const size = read();
+    if (size.w !== snapshot.w || (size.w >= desktopWidth && size.h !== snapshot.h)) {
+      snapshot = size;
+    }
+    return snapshot;
+  };
+}

@@ -44,7 +44,6 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
   const [isDragging, setIsDragging] = useState(false);
   const [isHandleHighlighted, setIsHandleHighlighted] = useState(false);
   const [ariaValue, setAriaValue] = useState<number>(clampSliderPercent(initialSplitPct));
-  const [isCrossfading, setIsCrossfading] = useState(false);
 
   const applySplitPercent = useCallback((pct: number, commitAria = false) => {
     const clamped = clampSliderPercent(pct);
@@ -74,17 +73,6 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
   useEffect(() => {
     applySplitPercent(initialSplitPct, true);
   }, [initialSplitPct, applySplitPercent]);
-
-  // Brief crossfade cue when switching industries
-  useEffect(() => {
-    if (isStatic) return;
-    setIsCrossfading(true);
-    const t = window.setTimeout(
-      () => setIsCrossfading(false),
-      SOLUTIONS_ANIMATION_CONFIG.sceneCrossfadeMs
-    );
-    return () => window.clearTimeout(t);
-  }, [solution.id, isStatic]);
 
   // One-time Signature Discovery Sweep (42% -> 65% -> 42%) when entering viewport
   useEffect(() => {
@@ -229,7 +217,7 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
       aria-labelledby={`industry-tab-${solution.id}`}
       className={`relative z-20 w-full ${
         isStatic ? '' : 'transition-[opacity,transform] duration-[380ms] ease-out'
-      } ${isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
+      } ${isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-95 translate-y-1'}`}
     >
       {/* Wrapper holding the Comparison Stage + Overlapping Desktop/Tablet Info Panels */}
       <div className="relative mx-auto w-full">
@@ -261,21 +249,22 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
             } as React.CSSProperties
           }
         >
-          {/* Base Full-Width Layer: AFTER ARVICA (Right Side) */}
+          {/* Both images use full-stage geometry and complementary hard clips.
+              Never crossfade one scene over the other: even 90% opacity leaks
+              silhouettes from the future scene into the traditional half. */}
           <div
-            className={`absolute inset-0 ${
-              isStatic ? '' : 'transition-opacity duration-300'
-            } ${isCrossfading ? 'opacity-90' : 'opacity-100'}`}
+            data-testid="solutions-after-layer"
+            className="absolute inset-0 opacity-100"
+            style={{
+              clipPath: 'inset(0 0 0 var(--split-pct, 42%))',
+            }}
           >
             <AfterSceneLayer solution={solution} isStatic={isStatic} isInView={isInView} />
           </div>
 
-          {/* Top Full-Width Clipped Layer: BEFORE ARVICA (Left Side) */}
           <div
             data-testid="solutions-before-layer"
-            className={`absolute inset-0 ${isDragging ? 'will-change-[clip-path]' : ''} ${
-              isStatic ? '' : 'transition-opacity duration-300'
-            } ${isCrossfading ? 'opacity-90' : 'opacity-100'}`}
+            className="absolute inset-0 opacity-100"
             style={{
               clipPath: 'inset(0 calc(100% - var(--split-pct, 42%)) 0 0)',
             }}
@@ -350,8 +339,8 @@ export const TransformationComparison: React.FC<TransformationComparisonProps> =
               style={{
                 width: 'var(--comparison-handle-size)',
                 height: 'var(--comparison-handle-size)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
+                backdropFilter: 'blur(var(--arvica-glass-blur, 12px))',
+                WebkitBackdropFilter: 'blur(var(--arvica-glass-blur, 12px))',
               }}
             >
               <div className="flex items-center justify-center gap-0.5 text-[#5B24DB]">

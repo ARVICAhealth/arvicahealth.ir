@@ -31,8 +31,12 @@ for (const [page, chunk] of pages) {
 
   assert.match(html, /id="arvica-boot-loader"[^>]*aria-busy="true"/, `missing boot loader: ${shell}`);
   const inlineMark = html.match(/class="arvica-loader-mark" src="data:image\/png;base64,([^"]+)"/)?.[1];
-  assert.ok(inlineMark, `loader must not depend on a separate image request: ${shell}`);
-  assert.deepEqual(Buffer.from(inlineMark, 'base64'), await readFile(resolve(dist, 'assets/brand/arvica-mark-180.png')), `loader must match original PNG: ${shell}`);
+  const inlineWebp = html.match(/<source type="image\/webp" srcset="data:image\/webp;base64,([^"]+)"/)?.[1];
+  assert.ok(inlineMark && inlineWebp, `loader must not depend on a separate image request: ${shell}`);
+  assert.deepEqual(Buffer.from(inlineMark, 'base64'), await readFile(resolve(dist, 'assets/brand/arvica-mark-48.png')), `loader fallback must match the original PNG: ${shell}`);
+  assert.deepEqual(Buffer.from(inlineWebp, 'base64'), await readFile(resolve('src/assets/brand/arvica-mark-256.webp')), `loader must match the original high-resolution WebP: ${shell}`);
+  assert.ok(Buffer.from(inlineWebp, 'base64').length + Buffer.from(inlineMark,'base64').length < 50_000, `loader images exceed embedded byte budget: ${shell}`);
+  assert.ok(html.includes('در حال بارگذاری...'), `loading status must include three dots: ${shell}`);
   assert.match(html, /setTimeout\(failBoot, 18000\)/, `missing boot recovery deadline: ${shell}`);
   assert.match(html, /class="arvica-loader-backup"/, `missing alternative address: ${shell}`);
   assert.match(html, /(?:arvica-loader-wave\s+3\.4s\s+linear\s+infinite|3\.4s\s+linear\s+infinite\s+arvica-loader-wave)/, `missing loader wave: ${shell}`);

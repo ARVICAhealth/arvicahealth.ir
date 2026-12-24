@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { retryArtworkImage } from '../../hooks/useImageRecovery';
 import {
   Activity,
   BarChart2,
@@ -20,7 +21,7 @@ interface SceneLayerProps {
   isInView: boolean;
 }
 
-export const BeforeSceneLayer: React.FC<SceneLayerProps> = ({ solution }) => {
+export const BeforeSceneLayer: React.FC<SceneLayerProps> = ({ solution, isStatic, isInView }) => {
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
@@ -33,8 +34,8 @@ export const BeforeSceneLayer: React.FC<SceneLayerProps> = ({ solution }) => {
     <div className="relative h-full w-full overflow-hidden bg-slate-200 select-none">
       {!imgFailed ? (
         <img
-          loading="lazy"
-          fetchPriority="low"
+          loading={isStatic || isInView ? "eager" : "lazy"}
+          fetchPriority={isInView ? "auto" : "low"}
           decoding="async"
           src={solution.beforeImage}
           srcSet={comparisonImageSrcSet(solution.beforeImage)}
@@ -42,7 +43,7 @@ export const BeforeSceneLayer: React.FC<SceneLayerProps> = ({ solution }) => {
           alt={`${solution.label} — نمونه‌ای از چالش‌های رایج امروز`}
           draggable={false}
           referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
+          onError={(event) => { if (!retryArtworkImage(event.currentTarget)) setImgFailed(true); }}
           className="h-full w-full object-cover"
           style={{
             objectPosition: solution.objectPosition,
@@ -136,8 +137,8 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
       <div className="relative h-full w-full overflow-hidden bg-slate-200 select-none">
         {!imgFailed ? (
           <img
-          loading="lazy"
-          fetchPriority="low"
+          loading={isStatic || isInView ? "eager" : "lazy"}
+          fetchPriority={isInView ? "auto" : "low"}
           decoding="async"
             src={solution.afterImage}
             srcSet={comparisonImageSrcSet(solution.afterImage)}
@@ -145,7 +146,7 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
             alt={`${solution.label} — نمونه‌ای از مسیر دیجیتال قابل بررسی`}
             draggable={false}
             referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
+            onError={(event) => { if (!retryArtworkImage(event.currentTarget)) setImgFailed(true); }}
             className="h-full w-full object-cover"
             style={{ objectPosition: solution.objectPosition }}
           />
@@ -162,8 +163,8 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
     <div className="relative h-full w-full overflow-hidden bg-[#1D184E] select-none">
       {!imgFailed ? (
         <img
-          loading="lazy"
-          fetchPriority="low"
+          loading={isStatic || isInView ? "eager" : "lazy"}
+          fetchPriority={isInView ? "auto" : "low"}
           decoding="async"
           src={solution.afterImage}
           srcSet={comparisonImageSrcSet(solution.afterImage)}
@@ -171,7 +172,7 @@ export const AfterSceneLayer: React.FC<SceneLayerProps> = ({
           alt={`${solution.label} — نمونه‌ای از مسیر دیجیتال قابل بررسی`}
           draggable={false}
           referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
+          onError={(event) => { if (!retryArtworkImage(event.currentTarget)) setImgFailed(true); }}
           className="h-full w-full object-cover"
           style={{ objectPosition: solution.objectPosition }}
         />
