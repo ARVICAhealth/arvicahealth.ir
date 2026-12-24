@@ -80,6 +80,16 @@ class ReleaseTest(unittest.TestCase):
         self.assertFalse(release.response_matches(release.BACKUP,'index.html',wrapped.replace(b'cloudflareinsights.com',b'evil.example'),base))
         self.assertFalse(release.response_matches(release.BACKUP,'index.html',base.replace(b'</body>',beacon+beacon+b'</body>'),base))
 
+    def test_master_verification_without_rest_rate_limit(self):
+        from subprocess import CompletedProcess
+        expected='a'*40
+        with patch.object(release.subprocess,'run',return_value=CompletedProcess([],0,expected+'\trefs/heads/master\n','')) as cmd:
+            self.assertEqual(release.remote_master_sha(),expected)
+            self.assertEqual(cmd.call_args.args[0][-1],'refs/heads/master')
+            self.assertEqual(cmd.call_args.kwargs['env']['GIT_TERMINAL_PROMPT'],'0')
+        with patch.object(release.subprocess,'run',return_value=CompletedProcess([],0,'unexpected','')):
+            with self.assertRaises(RuntimeError):release.remote_master_sha()
+
     def test_page_rollback(self):
         files={'index.html':b'new','products/index.html':b'new','release-manifest.json':b'new'};state={'index.html':b'old','products/index.html':b'old'}
         def publish(_ftp,p,b):

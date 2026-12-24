@@ -15,6 +15,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import ssl
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -315,6 +316,20 @@ def verify_host(origin, files):
             time.sleep(5)
 
 
+def remote_master_sha():
+    # The Git transport is not subject to the unauthenticated REST API's
+    # shared-runner hourly rate limit. No credentials are necessary.
+    result=subprocess.run(
+        ['git','ls-remote','https://github.com/ARVICAhealth/arvicahealth.ir.git','refs/heads/master'],
+        check=True,capture_output=True,text=True,timeout=30,
+        env={**{k:v for k,v in os.environ.items() if k not in {'HIDATA_FTPS_PASSWORD','CLOUDFLARE_DEPLOY_TOKEN','CLOUDFLARE_ACCOUNT_ID'}},'GIT_TERMINAL_PROMPT':'0'},
+    )
+    match=re.fullmatch(r'([0-9a-f]{40})\s+refs/heads/master\s*',result.stdout)
+    if not match:
+        raise RuntimeError('Unable to verify current master commit')
+    return match.group(1)
+
+
 def main():
     args=argparse.ArgumentParser();args.add_argument('--dry-run',action='store_true');args.add_argument('--dist',type=Path,default=Path('dist'));opts=args.parse_args()
     files=load_release(opts.dist)
@@ -330,7 +345,7 @@ def main():
     # Never let a queued obsolete run replace a newer master.
     if os.environ.get('GITHUB_REF') != 'refs/heads/master':
         raise SystemExit('Production deployment is restricted to master')
-    master=json.loads(https_read('https://api.github.com/repos/ARVICAhealth/arvicahealth.ir/commits/master'))['sha']
+    master=remote_master_sha()
     if commit != master:
         print('A newer master exists; obsolete run skipped')
         return
