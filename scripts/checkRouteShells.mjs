@@ -29,6 +29,11 @@ for (const [page, chunk] of pages) {
   assert.equal(html.includes(`rel="canonical" href="${canonical}"`), page !== '404', shell);
   if (page === '404') assert.ok(!html.includes('rel="canonical"'), shell);
 
+  assert.match(html, /id="arvica-boot-loader"[^>]*aria-busy="true"/, `missing boot loader: ${shell}`);
+  assert.match(html, /class="arvica-loader-mark" src="\/assets\/arvica-mark-256-[^"]+\.webp"/, `loader must reuse hashed logo: ${shell}`);
+  assert.match(html, /(?:arvica-loader-wave\s+3\.4s\s+linear\s+infinite|3\.4s\s+linear\s+infinite\s+arvica-loader-wave)/, `missing loader wave: ${shell}`);
+  assert.match(html, /prefers-reduced-motion:\s*reduce/, `missing reduced-motion fallback: ${shell}`);
+
   const fontPreloads = [...html.matchAll(/<link rel="preload" as="font"[^>]+>/g)].map((match) => match[0]);
   assert.equal(fontPreloads.length, 1, `expected one critical font preload: ${shell}`);
   const font = fontPreloads[0].match(/type="font\/woff2" crossorigin href="\/assets\/(vazirmatn-arabic-wght-normal-[^"]+\.woff2)"/)?.[1];
