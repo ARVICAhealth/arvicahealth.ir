@@ -71,3 +71,62 @@
     height: 78px;
   }
 }
+
+
+/* Shared, theme-aware product lighting. The outside shadow is painted once
+   on its own layer and only opacity changes, so no illustration movement or
+   pointer-driven JavaScript is required for either card. */
+.ecosystem-product-lighting {
+  isolation: isolate;
+  --product-glow: 0 11px 28px -12px rgb(91 63 183 / 26%),
+    0 26px 66px -17px rgb(116 83 236 / 48%),
+    0 0 32px -10px rgb(153 111 255 / 30%);
+  --product-reflection: radial-gradient(ellipse at 23% 82%,
+    rgb(159 125 255 / 16%), rgb(205 190 255 / 6%) 42%, transparent 72%);
+}
+.ecosystem-product-lighting[data-glow-theme="dark"] {
+  --product-glow: 0 12px 28px -12px rgb(61 38 149 / 52%),
+    0 24px 68px -15px rgb(112 79 245 / 62%),
+    0 0 35px -10px rgb(162 116 255 / 42%);
+  --product-reflection: radial-gradient(ellipse at 23% 82%,
+    rgb(136 97 255 / 22%), rgb(110 74 224 / 8%) 42%, transparent 73%);
+}
+.ecosystem-product-lighting::before,
+.ecosystem-product-reflection {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms cubic-bezier(.2, .8, .2, 1);
+}
+.ecosystem-product-lighting::before {
+  content: "";
+  position: absolute;
+  inset: 7px 8px 0;
+  z-index: -1;
+  border-radius: 24px;
+  box-shadow: var(--product-glow);
+}
+.ecosystem-product-reflection {
+  position: absolute;
+  inset: 0;
+  background: var(--product-reflection);
+}
+.ecosystem-product-lighting:has(:focus-visible)::before,
+.ecosystem-product-lighting:has(:focus-visible) .ecosystem-product-reflection {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ecosystem-product-lighting:hover::before,
+  .ecosystem-product-lighting:hover .ecosystem-product-reflection {
+    opacity: 1;
+  }
+}
+.ecosystem-product-lighting[data-glow-static]::before,
+.ecosystem-product-lighting[data-glow-static] .ecosystem-product-reflection {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ecosystem-product-lighting::before,
+  .ecosystem-product-reflection {
+    transition: none;
+  }
+}
