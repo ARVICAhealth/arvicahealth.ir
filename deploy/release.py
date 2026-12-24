@@ -236,9 +236,28 @@ def ftp_atomic(ftp, path, content):
 
 
 def ftp_stage(ftp, files):
-    for p in sorted(files):
-        if not p.endswith('.html') and p!='release-manifest.json':
-            ftp_atomic(ftp,p,files[p])
+    # A verified prior manifest makes repeat deploys incremental. Still
+    # verify changed files after upload and all route/code bytes on HTTPS.
+    try:
+        previous=json.loads(ftp_get(ftp,'release-manifest.json') or b'{}').get('assets',{})
+    except (ValueError, TypeError):
+        previous={}
+    if not isinstance(previous,dict):
+        previous={}
+    assets=[p for p in sorted(files) if not p.endswith('.html') and p!='release-manifest.json']
+    for i,p in enumerate(assets,1):
+        if HASHED.fullmatch(p) and previous.get(p)==digest(files[p]):
+            try:
+                ftp.voidcmd('TYPE I')
+                if ftp.size(p)==len(files[p]):
+                    if i%25==0 or i==len(assets):
+                        print(f'HiData assets: {i}/{len(assets)} checked',flush=True)
+                    continue
+            except ftplib.error_perm:
+                pass
+        ftp_atomic(ftp,p,files[p])
+        if i%25==0 or i==len(assets):
+            print(f'HiData assets: {i}/{len(assets)} checked',flush=True)
 
 
 def ftp_publish(ftp, files):
@@ -257,13 +276,32 @@ def ftp_publish(ftp, files):
         raise
 
 
+# The existing Cloudflare Web Analytics setting can inject its own beacon
+# into HTML at the edge. Only permit that exact, final empty provider script;
+# all other bytes, every code asset, and the Worker preview remain exact.
+CF_BEACON = re.compile(
+    rb'<script type="module" src="https://static\.cloudflareinsights\.com/beacon\.min\.js/[A-Za-z0-9]+" '
+    rb'integrity="sha512-[A-Za-z0-9+/=]+" data-cf-beacon=\'\{"version":"[0-9.]+","token":"[a-f0-9]{32}","r":[0-9]+,"spa":[0-9]+\}\' '
+    rb'crossorigin="anonymous"></script>\n(?=</body>\s*</html>\s*\Z)'
+)
+
+
+def response_matches(origin, path, actual, expected):
+    if actual == expected:
+        return True
+    if origin != BACKUP or not path.endswith('.html') or CF_BEACON.search(expected):
+        return False
+    normalized, count = CF_BEACON.subn(b'', actual)
+    return count == 1 and normalized == expected
+
+
 def verify_host(origin, files):
     targets=[('/'+route,route+'index.html',200) for route in ROUTES]
     targets += [('/arvica-release-nonexistent','404.html',404),('/release-manifest.json','release-manifest.json',200)]
     targets += [('/'+p,p,200) for p in files if p.startswith('assets/') and p.endswith(('.js','.css'))]
     def check(t):
         url,p,code=t
-        if https_read(origin+url,code)!=files[p]:
+        if not response_matches(origin,p,https_read(origin+url,code),files[p]):
             raise RuntimeError('Live release byte mismatch: '+origin+url)
     for attempt in range(3):
         try:
@@ -300,13 +338,19 @@ def main():
     if not re.fullmatch(r'[a-f0-9]{32}',account):
         raise SystemExit('Invalid Cloudflare account ID')
     token=os.environ['CLOUDFLARE_DEPLOY_TOKEN']
+    print('Preparing release and retained assets',flush=True)
     retained=retained_assets(files)
     cloud={**retained,**files}
+    print('Connecting to HiData using explicit TLS',flush=True)
     with ftp_connect(os.environ['HIDATA_FTPS_PASSWORD']) as ftp:
         ftp_stage(ftp,files)
+        print('Uploading and publishing Cloudflare backup',flush=True)
         jwt=cloud_stage(cloud,account,token)
         cloud_publish(cloud,account,token,jwt)
+        print('Verifying Worker preview and backup public hostname',flush=True)
+        verify_host(PREVIEW,files)
         verify_host(BACKUP,files)
+        print('Publishing HiData route shells',flush=True)
         ftp_publish(ftp,files)
     verify_host(PRIMARY,files)
     print('Both hosts verified at '+commit,flush=True)

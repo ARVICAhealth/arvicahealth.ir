@@ -66,6 +66,20 @@ class ReleaseTest(unittest.TestCase):
         release.ftp_atomic(fake,'index.html',b'new');self.assertEqual(fake.calls,['store','rename'])
         with self.assertRaises(ValueError):release.ftp_atomic(fake,'.htaccess',b'no')
 
+    def test_cloudflare_analytics_only_at_backup_html_tail(self):
+        base=b'<html><body><p>expected</p>  </body>\n</html>\n'
+        beacon=(b'<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v123" '
+                b'integrity="sha512-abc==" data-cf-beacon=\'{"version":"2024.11.0","token":"'+b'a'*32+
+                b'","r":1,"spa":2}\' crossorigin="anonymous"></script>\n')
+        wrapped=base.replace(b'</body>',beacon+b'</body>')
+        self.assertTrue(release.response_matches(release.BACKUP,'index.html',wrapped,base))
+        self.assertFalse(release.response_matches(release.PRIMARY,'index.html',wrapped,base))
+        self.assertFalse(release.response_matches(release.PREVIEW,'index.html',wrapped,base))
+        self.assertFalse(release.response_matches(release.BACKUP,'assets/main.js',wrapped,base))
+        self.assertFalse(release.response_matches(release.BACKUP,'index.html',wrapped.replace(b'expected',b'tampered'),base))
+        self.assertFalse(release.response_matches(release.BACKUP,'index.html',wrapped.replace(b'cloudflareinsights.com',b'evil.example'),base))
+        self.assertFalse(release.response_matches(release.BACKUP,'index.html',base.replace(b'</body>',beacon+beacon+b'</body>'),base))
+
     def test_page_rollback(self):
         files={'index.html':b'new','products/index.html':b'new','release-manifest.json':b'new'};state={'index.html':b'old','products/index.html':b'old'}
         def publish(_ftp,p,b):
