@@ -14,8 +14,10 @@ assert.ok(entryCss);
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.txt':'text/plain','.xml':'application/xml'};
 let holdCss = false;
 let cssRequested = false;
+let posts = 0;
 const server = createServer(async (req,res) => {
   try {
+    if(req.method==='POST') posts++;
     const path = new URL(req.url,'http://127.0.0.1').pathname;
     const file = resolve(dist,'.'+(path.endsWith('/') ? path+'index.html' : path));
     if(!file.startsWith(dist+sep) || !(await stat(file)).isFile()) throw new Error('not found');
@@ -54,6 +56,7 @@ try {
   session=created.sessionId;
   const send=(method,path,body)=>call(method,'/session/'+session+path,body);
   const run=script=>send('POST','/execute/sync',{script,args:[]});
+  await send('POST','/goog/cdp/execute',{cmd:'Page.addScriptToEvaluateOnNewDocument',params:{source:"window.__arvicaCspViolations=[];document.addEventListener('securitypolicyviolation',e=>window.__arvicaCspViolations.push(e.effectiveDirective));"}});
   await send('POST','/goog/cdp/execute',{cmd:'Emulation.setDeviceMetricsOverride',params:{width:390,height:844,deviceScaleFactor:2,mobile:true}});
   holdCss=true;
   await send('POST','/url',{url:url+'/?theme=light'});
@@ -65,8 +68,19 @@ try {
   for(const [route,theme] of [['/','dark'],['/products/','light'],['/solutions/','dark'],['/about/','light'],['/contact/','dark']]) {
     await send('POST','/url',{url:url+route+'?theme='+theme});
     await until(()=>run(`return location.pathname===${JSON.stringify(route)} && location.search===${JSON.stringify('?theme='+theme)} && !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && document.querySelector('[data-arvica-entry-style]')?.media==='all' && document.documentElement.classList.contains('dark')===${theme==='dark'};`));
+    assert.deepEqual(await run('return window.__arvicaCspViolations;'),[],`Unexpected security policy violation on ${route}`);
     console.log('PASS browser',route,theme);
   }
+  // The browser must block a newly inserted inline script even though the
+  // legitimate hashed bootstrap ran, and prevent native form submission.
+  assert.equal(await run("return document.querySelector('form.contact-form')?.method;"),'post');
+  await run("const injected=document.createElement('script');injected.textContent='window.__arvicaUntrustedScript=1';document.body.append(injected);return true;");
+  await until(()=>run("return window.__arvicaCspViolations.includes('script-src-elem');"));
+  assert.equal(await run('return Boolean(window.__arvicaUntrustedScript);'),false);
+  await run("document.querySelector('form.contact-form').submit();return true;");
+  await until(()=>run("return window.__arvicaCspViolations.includes('form-action');"));
+  assert.equal(posts,0);
+  console.log('PASS CSP blocks untrusted inline JavaScript and native form submission');
   await send('POST','/goog/cdp/execute',{cmd:'Emulation.clearDeviceMetricsOverride',params:{}});
   await send('POST','/url',{url:url+'/?theme=light'});
   await until(()=>run("return innerWidth>=1000 && !!document.querySelector('#top h1') && document.querySelector('[data-arvica-entry-style]')?.media==='all';"));

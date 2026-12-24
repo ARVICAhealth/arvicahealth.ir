@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import type { Manifest, Plugin, ResolvedConfig } from 'vite';
@@ -114,7 +115,22 @@ function renderShell(template: string, manifest: Manifest, page: SitePageId, bas
     routeHeroPreload(manifest, base, page),
     routePreloads(html, manifest, page, base),
   ].filter(Boolean);
-  return html.replace('</head>', () => `  ${extra.join('\n    ')}\n  </head>`);
+  html = html.replace('</head>', () => `  ${extra.join('\n    ')}\n  </head>`);
+  // Hash exact emitted early-boot scripts. No unsafe-inline/eval script
+  // exemptions; the allowlisted analytics host is the existing CDN beacon.
+  const scriptHashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map((match) => `'sha256-${createHash('sha256').update(match[1]).digest('base64')}'`);
+  if (scriptHashes.length !== 2) throw new Error('Unexpected inline script count');
+  const policy = [
+    "default-src 'none'",
+    `script-src 'self' ${scriptHashes.join(' ')} https://static.cloudflareinsights.com`,
+    "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
+    "connect-src 'self' https://cloudflareinsights.com",
+    "object-src 'none'", "base-uri 'none'", "form-action 'none'",
+    "frame-src 'none'", "worker-src 'none'", "manifest-src 'self'",
+  ].join('; ');
+  return html.replace(/<meta charset="UTF-8"\s*\/?>/, (tag) =>
+    `${tag}\n    <meta http-equiv="Content-Security-Policy" content="${escapeAttr(policy)}">`);
 }
 
 export function staticRouteShells(): Plugin {
