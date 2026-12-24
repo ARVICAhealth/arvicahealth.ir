@@ -30,7 +30,11 @@ for (const [page, chunk] of pages) {
   if (page === '404') assert.ok(!html.includes('rel="canonical"'), shell);
 
   assert.match(html, /id="arvica-boot-loader"[^>]*aria-busy="true"/, `missing boot loader: ${shell}`);
-  assert.match(html, /class="arvica-loader-mark" src="\/assets\/arvica-mark-256-[^"]+\.webp"/, `loader must reuse hashed logo: ${shell}`);
+  const inlineMark = html.match(/class="arvica-loader-mark" src="data:image\/png;base64,([^"]+)"/)?.[1];
+  assert.ok(inlineMark, `loader must not depend on a separate image request: ${shell}`);
+  assert.deepEqual(Buffer.from(inlineMark, 'base64'), await readFile(resolve(dist, 'assets/brand/arvica-mark-180.png')), `loader must match original PNG: ${shell}`);
+  assert.match(html, /setTimeout\(failBoot, 18000\)/, `missing boot recovery deadline: ${shell}`);
+  assert.match(html, /class="arvica-loader-backup"/, `missing alternative address: ${shell}`);
   assert.match(html, /(?:arvica-loader-wave\s+3\.4s\s+linear\s+infinite|3\.4s\s+linear\s+infinite\s+arvica-loader-wave)/, `missing loader wave: ${shell}`);
   assert.match(html, /prefers-reduced-motion:\s*reduce/, `missing reduced-motion fallback: ${shell}`);
 
@@ -71,3 +75,41 @@ assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => matc
   pages.filter(([page]) => page !== '404').map(([page]) => `${origin}/${page ? `${page}/` : ''}`));
 assert.ok((await read('robots.txt')).includes(`Sitemap: ${origin}/sitemap.xml`));
 console.log('PASS robots and sitemap');
+
+// Exercise the actual emitted early-boot script without a network or browser:
+// a blocked module, stalled fetch, and already-mounted app must be distinct.
+const { runInNewContext } = await import('node:vm');
+const bootScript = [...(await read('index.html')).matchAll(/<script>([\s\S]*?)<\/script>/g)]
+  .map(match => match[1]).find(script => script.includes('failBoot'));
+assert.ok(bootScript, 'missing executable boot recovery');
+for (const [hostname, mode, alternate] of [
+  ['arvicahealth.ir', 'timeout', 'www.arvicahealth.ir'],
+  ['www.arvicahealth.ir', 'error', 'arvicahealth.ir'],
+  ['localhost', 'timeout', null],
+  ['arvicahealth.ir', 'mounted', null],
+]) {
+  let onError, timer, failed = false;
+  const attributes = {};
+  const status = { setAttribute: (name, value) => { attributes[name] = value; } };
+  const backup = {};
+  class HTMLScriptElement {}
+  const boot = {
+    classList: { add: value => { failed = value === 'arvica-loader-failed'; } },
+    setAttribute: (name, value) => { attributes[name] = value; },
+    querySelector: selector => selector.includes('status') ? status : backup,
+  };
+  runInNewContext(bootScript, {
+    document: { getElementById: () => mode === 'mounted' ? null : boot },
+    location: { hostname, pathname: '/products/', search: '?theme=dark', hash: '#product-platform' },
+    HTMLScriptElement,
+    window: { addEventListener: (_event, fn) => { onError = fn; } },
+    setTimeout: (fn, ms) => { assert.equal(ms, 18000); timer = fn; },
+  });
+  if (mode === 'error') {
+    const target = new HTMLScriptElement(); target.type = 'module'; onError({ target });
+  } else timer();
+  assert.equal(failed, mode !== 'mounted');
+  if (mode !== 'mounted') { assert.equal(attributes['aria-busy'], 'false'); assert.equal(attributes.role, 'alert'); }
+  assert.equal(backup.href, alternate ? `https://${alternate}/products/?theme=dark#product-platform` : undefined);
+  console.log(`PASS boot recovery ${hostname} (${mode})`);
+}

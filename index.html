@@ -57,6 +57,8 @@
       }
       .arvica-loader-mark {
         display: block;
+        width: clamp(92px, 42vw, 214px);
+        width: clamp(92px, min(42vw, 34vh), 214px);
         width: clamp(92px, min(42vw, 34svh), 214px);
         height: auto;
         aspect-ratio: 1;
@@ -67,12 +69,12 @@
         transform-origin: center;
       }
       /* A feathered alpha band passes over the original pixels. Its first
-         and last frames are identical (16% opacity), so there is no jump.
+         and last frames are identical (48% opacity), so there is no jump.
          The simultaneous scale animation ranges only from .945 to 1.055. */
       @supports (mask-image: linear-gradient(black, transparent)) or (-webkit-mask-image: linear-gradient(black, transparent)) {
         .arvica-loader-mark {
-          -webkit-mask-image: linear-gradient(105deg, rgba(0,0,0,.16) 0%, rgba(0,0,0,.16) 21%, rgba(0,0,0,.42) 30%, rgba(0,0,0,.79) 36%, #000 40%, #000 60%, rgba(0,0,0,.79) 64%, rgba(0,0,0,.42) 70%, rgba(0,0,0,.16) 79%, rgba(0,0,0,.16) 100%);
-          mask-image: linear-gradient(105deg, rgba(0,0,0,.16) 0%, rgba(0,0,0,.16) 21%, rgba(0,0,0,.42) 30%, rgba(0,0,0,.79) 36%, #000 40%, #000 60%, rgba(0,0,0,.79) 64%, rgba(0,0,0,.42) 70%, rgba(0,0,0,.16) 79%, rgba(0,0,0,.16) 100%);
+          -webkit-mask-image: linear-gradient(105deg, rgba(0,0,0,.48) 0%, rgba(0,0,0,.48) 21%, rgba(0,0,0,.42) 30%, rgba(0,0,0,.79) 36%, #000 40%, #000 60%, rgba(0,0,0,.79) 64%, rgba(0,0,0,.42) 70%, rgba(0,0,0,.48) 79%, rgba(0,0,0,.48) 100%);
+          mask-image: linear-gradient(105deg, rgba(0,0,0,.48) 0%, rgba(0,0,0,.48) 21%, rgba(0,0,0,.42) 30%, rgba(0,0,0,.79) 36%, #000 40%, #000 60%, rgba(0,0,0,.79) 64%, rgba(0,0,0,.42) 70%, rgba(0,0,0,.48) 79%, rgba(0,0,0,.48) 100%);
           -webkit-mask-size: 500% 100%;
           mask-size: 500% 100%;
           -webkit-mask-repeat: no-repeat;
@@ -90,7 +92,7 @@
         100% { -webkit-mask-position: 0% 50%; mask-position: 0% 50%; }
       }
       @keyframes arvica-loader-opacity {
-        0%, 100% { opacity: .16; }
+        0%, 100% { opacity: .48; }
         50% { opacity: 1; }
       }
       .arvica-loader-wordmark {
@@ -127,6 +129,8 @@
         font-weight: 600;
       }
       .arvica-loader-failed .arvica-loader-retry { display: inline-flex; }
+      .arvica-loader-backup { display: none; color: inherit; margin-top: 12px; font-size: 14px; text-underline-offset: 4px; }
+      .arvica-loader-failed .arvica-loader-backup[href] { display: inline-block; }
       [data-static-preview] .arvica-loader-mark,
       .is-static .arvica-loader-mark,
       .arvica-loader-failed .arvica-loader-mark {
@@ -147,18 +151,26 @@
       }
     </style>
     <script>
-      // If the entry script cannot load at all, make the boot placeholder
-      // actionable rather than leaving an endless animation.
-      window.addEventListener('error', event => {
-        if (!(event.target instanceof HTMLScriptElement) || event.target.type !== 'module') return;
-        const boot = document.getElementById('arvica-boot-loader');
-        if (!boot) return;
-        boot.classList.add('arvica-loader-failed');
-        boot.setAttribute('aria-busy', 'false');
-        const status = boot.querySelector('.arvica-loader-status');
-        status.setAttribute('role', 'alert');
-        status.textContent = 'بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.';
-      }, true);
+      // Keep a usable recovery state even if a script or stylesheet hangs.
+      // Never reload automatically: a slow transfer can still finish normally.
+      (function () {
+        function failBoot() {
+          var boot = document.getElementById('arvica-boot-loader');
+          if (!boot) return;
+          boot.classList.add('arvica-loader-failed');
+          boot.setAttribute('aria-busy', 'false');
+          var status = boot.querySelector('.arvica-loader-status');
+          status.setAttribute('role', 'alert');
+          status.textContent = 'بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.';
+          var host = location.hostname;
+          var other = host === 'arvicahealth.ir' ? 'www.arvicahealth.ir' : host === 'www.arvicahealth.ir' ? 'arvicahealth.ir' : '';
+          if (other) boot.querySelector('.arvica-loader-backup').href = 'https://' + other + location.pathname + location.search + location.hash;
+        }
+        window.addEventListener('error', function (event) {
+          if (event.target instanceof HTMLScriptElement && event.target.type === 'module') failBoot();
+        }, true);
+        setTimeout(failBoot, 18000);
+      })();
     </script>
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/arvica-mark-48.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/arvica-mark-180.png" />
@@ -188,11 +200,12 @@
     <div id="root">
       <main id="arvica-boot-loader" class="arvica-loading-screen" aria-busy="true">
         <div class="arvica-loader-content">
-          <img class="arvica-loader-mark" src="/src/assets/brand/arvica-mark-256.webp" width="256" height="256" alt="" aria-hidden="true" />
+          <img class="arvica-loader-mark" src="/src/assets/brand/arvica-mark-180.png?inline" width="180" height="180" fetchpriority="high" alt="" aria-hidden="true" />
           <div class="arvica-loader-wordmark" lang="en" dir="ltr">ARVICA</div>
           <div class="arvica-loader-health" lang="en" dir="ltr">Health</div>
           <p class="arvica-loader-status" role="status">در حال بارگذاری</p>
           <a class="arvica-loader-retry" href="">تلاش دوباره</a>
+          <a class="arvica-loader-backup">نشانی دیگر سایت</a>
         </div>
       </main>
     </div>

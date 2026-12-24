@@ -30,7 +30,7 @@ import {
   type FaqItemId,
   legacyProductLocation,
 } from './config/routeParams';
-import { cachedChunk, networkAllowsIntentPrefetch } from './config/routeLoading';
+import { cachedChunk, networkAllowsIntentPrefetch, getAlternateSiteUrl, LOADING_TIMEOUT_MS } from './config/routeLoading';
 import { useViewportSize } from './hooks/useViewportSize';
 import {
   getSitePagePath,
@@ -85,19 +85,32 @@ class ChunkBoundary extends React.Component<{ children: React.ReactNode; fallbac
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
+// Reuse the self-contained HTML logo after React takes over, avoiding an
+// extra request (or a duplicate base64 copy in the JavaScript bundle).
+const bootLogo = typeof document === 'undefined' ? null : document.querySelector<HTMLImageElement>('#arvica-boot-loader .arvica-loader-mark')?.src;
+
 function RouteLoading({ failed = false }: { failed?: boolean }) {
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    if (failed) return;
+    const timer = window.setTimeout(() => setTimedOut(true), LOADING_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [failed]);
+  const unavailable = failed || timedOut;
+  const backup = getAlternateSiteUrl(window.location);
   // The permanent footer must stay outside the viewport even on a short
   // landscape screen while a route chunk is being fetched.
   return (
-    <main id="main-content" className={`arvica-loading-screen${failed ? ' arvica-loader-failed' : ''}`} aria-busy={!failed}>
+    <main id="main-content" className={`arvica-loading-screen${unavailable ? ' arvica-loader-failed' : ''}`} aria-busy={!unavailable}>
       <div className="arvica-loader-content">
-        <img className="arvica-loader-mark" src={arvicaMark} width={256} height={256} alt="" aria-hidden="true" />
+        <img className="arvica-loader-mark" src={bootLogo || arvicaMark} width={180} height={180} alt="" aria-hidden="true" />
         <div className="arvica-loader-wordmark" lang="en" dir="ltr">ARVICA</div>
         <div className="arvica-loader-health" lang="en" dir="ltr">Health</div>
-        {failed ? (
+        {unavailable ? (
           <>
             <p role="alert" className="arvica-loader-status">بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.</p>
             <button type="button" className="arvica-loader-retry min-h-11 focus-visible:outline-2 focus-visible:outline-violet-400" onClick={() => window.location.reload()}>تلاش دوباره</button>
+            {backup && <a className="arvica-loader-backup" href={backup}>نشانی دیگر سایت</a>}
           </>
         ) : (
           <p className="arvica-loader-status" role="status">در حال بارگذاری</p>
