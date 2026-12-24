@@ -1,7 +1,8 @@
 """Deploy a verified static release to HiData, with Cloudflare as CDN only.
 
-Only stdlib; all credentials arrive as GitHub Actions secrets. No implicit
-login, destructive sync, dependency installation, or DNS/routing change.
+Only stdlib; credentials arrive as GitHub Actions secrets. The sole controlled
+server edit is the fixed security-header block preserving existing .htaccess.
+No destructive sync or DNS/routing change.
 """
 import argparse
 import concurrent.futures
@@ -18,6 +19,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from security_headers import managed_htaccess, assert_security_headers
 
 HERE = Path(__file__).resolve().parent
 PRIMARY = 'https://arvicahealth.ir'
@@ -119,6 +121,10 @@ def ftp_get(ftp, path):
 def ftp_atomic(ftp, path, content):
     if not allowed(path):
         raise ValueError('Unsafe FTP path')
+    _ftp_write_verified(ftp,path,content)
+
+
+def _ftp_write_verified(ftp,path,content):
     if ftp_get(ftp,path)==content:
         return
     parent=PurePosixPath(path).parent
@@ -138,44 +144,61 @@ def ftp_atomic(ftp, path, content):
 
 
 def ftp_stage(ftp, files):
-    # A verified prior manifest makes repeat deploys incremental. Still
-    # verify changed files after upload and all route/code bytes on HTTPS.
-    try:
-        previous=json.loads(ftp_get(ftp,'release-manifest.json') or b'{}').get('assets',{})
-    except (ValueError, TypeError):
-        previous={}
-    if not isinstance(previous,dict):
-        previous={}
+    # Compare actual bytes, not the previous manifest's size. A same-size
+    # tampered JS, SVG, font or image must be repaired, not silently skipped.
     assets=[p for p in sorted(files) if not p.endswith('.html') and p!='release-manifest.json']
     for i,p in enumerate(assets,1):
-        if HASHED.fullmatch(p) and previous.get(p)==digest(files[p]):
-            try:
-                ftp.voidcmd('TYPE I')
-                if ftp.size(p)==len(files[p]):
-                    if i%25==0 or i==len(assets):
-                        print(f'HiData assets: {i}/{len(assets)} checked',flush=True)
-                    continue
-            except ftplib.error_perm:
-                pass
         ftp_atomic(ftp,p,files[p])
         if i%25==0 or i==len(assets):
-            print(f'HiData assets: {i}/{len(assets)} checked',flush=True)
+            print(f'HiData assets: {i}/{len(assets)} byte-verified',flush=True)
+
+
+def verify_security_headers(origin):
+    req=urllib.request.Request(origin+'/?security-check='+os.environ.get('GITHUB_SHA','local'),
+                                headers={'Cache-Control':'no-cache','Accept-Encoding':'identity'})
+    with urllib.request.urlopen(req,timeout=40,context=TLS) as res:
+        if res.status!=200 or not res.geturl().startswith(origin+'/'):
+            raise RuntimeError('Unable to verify origin security headers')
+        if origin==CDN and res.headers.get('X-ARVICA-Origin')!='hidata':
+            raise RuntimeError('CDN origin marker missing')
+        assert_security_headers(res.headers)
+
+
+def ftp_security_headers(ftp):
+    # No build artifact is allowed to write arbitrary server config. The exact
+    # existing config is read and only our fixed marker block is replaced.
+    old=ftp_get(ftp,'.htaccess')
+    new=managed_htaccess(old)
+    if old==new:
+        verify_security_headers(PRIMARY)
+        return old
+    try:
+        _ftp_write_verified(ftp,'.htaccess',new)
+        verify_security_headers(PRIMARY)
+    except Exception:
+        _ftp_write_verified(ftp,'.htaccess',old)
+        raise
+    return old
+
+
+def restore_release(ftp, old):
+    for p in sorted(old,key=lambda p:(p=='release-manifest.json',p=='index.html',p)):
+        ftp_atomic(ftp,p,old[p])
 
 
 def ftp_publish(ftp, files):
     pages=[p for p in files if p.endswith('.html')]
-    # Roll back route shells if any publish operation fails. Existing assets remain.
-    old={p:ftp_get(ftp,p) for p in pages}
+    old={p:ftp_get(ftp,p) for p in [*pages,'release-manifest.json']}
     if any(v is None for v in old.values()):
-        raise RuntimeError('Existing route shell missing; refusing partial overwrite')
+        raise RuntimeError('Existing route shell or manifest missing; refusing partial overwrite')
     try:
         for p in sorted(pages,key=lambda p:(p=='index.html',p)):
             ftp_atomic(ftp,p,files[p])
         ftp_atomic(ftp,'release-manifest.json',files['release-manifest.json'])
     except Exception:
-        for p,b in old.items():
-            ftp_atomic(ftp,p,b)
+        restore_release(ftp,old)
         raise
+    return old
 
 
 # The existing Cloudflare Web Analytics setting can inject its own beacon
@@ -200,7 +223,7 @@ def response_matches(origin, path, actual, expected):
 def verify_host(origin, files):
     targets=[('/'+route,route+'index.html',200) for route in ROUTES]
     targets += [('/arvica-release-nonexistent','404.html',404),('/release-manifest.json','release-manifest.json',200)]
-    targets += [('/'+p,p,200) for p in files if p.startswith('assets/') and p.endswith(('.js','.css'))]
+    targets += [('/'+p,p,200) for p in files if p.startswith('assets/') or p in {'robots.txt','sitemap.xml','og-image.jpg'}]
     def check(t):
         url,p,code=t
         # Release verification bypasses the CDN's brief public HTML cache.
@@ -256,10 +279,24 @@ def main():
     print('Connecting to HiData using explicit TLS',flush=True)
     with ftp_connect(os.environ['HIDATA_FTPS_PASSWORD']) as ftp:
         ftp_stage(ftp,files)
-        print('Publishing HiData route shells',flush=True)
-        ftp_publish(ftp,files)
-    verify_host(PRIMARY,files)
-    verify_host(CDN,files)
+        old_headers=ftp_security_headers(ftp)
+        try:
+            print('Publishing HiData route shells',flush=True)
+            previous=ftp_publish(ftp,files)
+        except Exception:
+            _ftp_write_verified(ftp,'.htaccess',old_headers)
+            raise
+    try:
+        verify_host(PRIMARY,files)
+        verify_host(CDN,files)
+        verify_security_headers(PRIMARY)
+        verify_security_headers(CDN)
+    except Exception:
+        print('Live verification failed: restoring prior route shells, manifest and managed header configuration',flush=True)
+        with ftp_connect(os.environ['HIDATA_FTPS_PASSWORD']) as ftp:
+            restore_release(ftp,previous)
+            _ftp_write_verified(ftp,'.htaccess',old_headers)
+        raise
     print('HiData origin and Cloudflare CDN verified at '+commit,flush=True)
 
 

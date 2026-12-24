@@ -183,9 +183,9 @@ export function SiteFooter({ theme, onNavigatePage }: { theme: ThemeMode; onNavi
             {NEWSLETTER_LIVE ? (
               <>
             <p>بخش خبرنامه هنوز فعال نیست؛ این فرم در نسخه فعلی فقط یک پیش‌نمایش است.</p>
-            <form aria-label="پیش‌نمایش خبرنامه آرویکا" onSubmit={handleNewsletterSubmit}>
+            <form method="post" autoComplete="off" aria-label="پیش‌نمایش خبرنامه آرویکا" onSubmit={handleNewsletterSubmit}>
               <div className="site-footer__email">
-                <input type="email" name="email" autoComplete="email" aria-label="آدرس ایمیل برای پیش‌نمایش خبرنامه" placeholder="آدرس ایمیل شما ..." required />
+                <input type="email" autoComplete="off" aria-label="آدرس ایمیل برای پیش‌نمایش خبرنامه" placeholder="آدرس ایمیل شما ..." required />
                 <button type="submit" aria-label="بررسی پیش‌نمایش خبرنامه"><Send size={22} aria-hidden="true" /></button>
               </div>
             </form>

@@ -93,7 +93,7 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):release.remote_master_sha()
 
     def test_page_rollback(self):
-        files={'index.html':b'new','products/index.html':b'new','release-manifest.json':b'new'};state={'index.html':b'old','products/index.html':b'old'}
+        files={'index.html':b'new','products/index.html':b'new','release-manifest.json':b'new'};state={'index.html':b'old','products/index.html':b'old','release-manifest.json':b'old-manifest'}
         def publish(_ftp,p,b):
             if p=='index.html' and b==b'new': raise RuntimeError('simulated upload failure')
             state[p]=b
@@ -101,5 +101,6 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):release.ftp_publish(None,files)
         self.assertEqual(state['products/index.html'],b'old')
         self.assertEqual(state['index.html'],b'old')
+        self.assertEqual(state['release-manifest.json'],b'old-manifest')
 
 if __name__=='__main__':unittest.main()

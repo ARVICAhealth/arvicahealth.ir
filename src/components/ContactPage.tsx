@@ -146,7 +146,8 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
             <span className="shrink-0 text-xs text-slate-500 dark:text-indigo-200/60"><span className="form-required-mark text-violet-600">*</span> موارد ضروری</span>
           </div>
 
-        <form onSubmit={handleSubmit} noValidate className="contact-form form-control-scope space-y-5" data-contact-theme={theme} data-form-theme={theme}
+        <p id="contact-preview-privacy" className="mb-5 text-sm leading-7 text-slate-600 dark:text-indigo-200/80">این فرم فعلاً پیش‌نمایش محلی است؛ اطلاعات واردشده توسط سایت ارسال یا ذخیره نمی‌شود. لطفاً اطلاعات بیمار یا پرونده پزشکی را وارد نکنید.</p>
+        <form method="post" autoComplete="off" aria-describedby="contact-preview-privacy" onSubmit={handleSubmit} noValidate className="contact-form form-control-scope space-y-5" data-contact-theme={theme} data-form-theme={theme}
           onBlur={(event) => {
             const target = event.target;
             if (!(target instanceof HTMLElement) || !target.id.startsWith('contact-')) return;
@@ -157,13 +158,13 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
           }}>
           <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
             <Field id="contact-fullName" label="نام و نام خانوادگی" required error={errors.fullName}>
-              <input id="contact-fullName" autoComplete="name" required value={form.fullName} onChange={(event) => updateField('fullName', event.target.value)} className={controlClass} placeholder="نام و نام خانوادگی" {...errorProps('fullName', 'contact-fullName')} />
+              <input id="contact-fullName" autoComplete="off" required value={form.fullName} onChange={(event) => updateField('fullName', event.target.value)} className={controlClass} placeholder="نام و نام خانوادگی" {...errorProps('fullName', 'contact-fullName')} />
             </Field>
             <Field id="contact-roleTitle" label="نقش یا سمت" required error={errors.roleTitle}>
-              <input id="contact-roleTitle" autoComplete="organization-title" required value={form.roleTitle} onChange={(event) => updateField('roleTitle', event.target.value)} className={controlClass} placeholder="مثال: مدیر آزمایشگاه" {...errorProps('roleTitle', 'contact-roleTitle')} />
+              <input id="contact-roleTitle" autoComplete="off" required value={form.roleTitle} onChange={(event) => updateField('roleTitle', event.target.value)} className={controlClass} placeholder="مثال: مدیر آزمایشگاه" {...errorProps('roleTitle', 'contact-roleTitle')} />
             </Field>
             <Field id="contact-workEmail" label="ایمیل کاری" required error={errors.workEmail}>
-              <input id="contact-workEmail" type="email" autoComplete="email" dir="ltr" required value={form.workEmail} onChange={(event) => updateField('workEmail', event.target.value)} className={`${controlClass} text-left`} placeholder="name@organization.com" {...errorProps('workEmail', 'contact-workEmail')} />
+              <input id="contact-workEmail" type="email" autoComplete="off" dir="ltr" required value={form.workEmail} onChange={(event) => updateField('workEmail', event.target.value)} className={`${controlClass} text-left`} placeholder="name@organization.com" {...errorProps('workEmail', 'contact-workEmail')} />
             </Field>
             <Field id="contact-preferredContact" label="روش ترجیحی تماس">
               <ThemedSelect
@@ -179,7 +180,7 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
               />
             </Field>
             <Field id="contact-organizationName" label="نام آزمایشگاه یا سازمان" required error={errors.organizationName}>
-              <input id="contact-organizationName" autoComplete="organization" required value={form.organizationName} onChange={(event) => updateField('organizationName', event.target.value)} className={controlClass} placeholder="نام مجموعه" {...errorProps('organizationName', 'contact-organizationName')} />
+              <input id="contact-organizationName" autoComplete="off" required value={form.organizationName} onChange={(event) => updateField('organizationName', event.target.value)} className={controlClass} placeholder="نام مجموعه" {...errorProps('organizationName', 'contact-organizationName')} />
             </Field>
             <Field id="contact-topic" label="موضوع گفت‌وگو" required error={errors.topic}>
               <ThemedSelect
@@ -198,7 +199,7 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
             </Field>
             {form.preferredContact === 'phone' && (
               <Field id="contact-phone" label="شماره تماس" required hint="برای هماهنگی تلفنی، شماره تماس معتبر وارد کنید." error={errors.phone}>
-                <input id="contact-phone" type="tel" autoComplete="tel" inputMode="tel" dir="ltr" required value={form.phone} onChange={(event) => updateField('phone', event.target.value)} className={`${controlClass} text-left`} placeholder="09123456789" {...errorProps('phone', 'contact-phone', 'contact-phone-hint')} />
+                <input id="contact-phone" type="tel" autoComplete="off" inputMode="tel" dir="ltr" required value={form.phone} onChange={(event) => updateField('phone', event.target.value)} className={`${controlClass} text-left`} placeholder="09123456789" {...errorProps('phone', 'contact-phone', 'contact-phone-hint')} />
               </Field>
             )}
             <Field id="contact-organizationType" label="نوع مجموعه" error={errors.organizationType}>
@@ -216,7 +217,7 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
               />
             </Field>
             <Field id="contact-city" label="شهر">
-              <input id="contact-city" autoComplete="address-level2" value={form.city} onChange={(event) => updateField('city', event.target.value)} className={controlClass} placeholder="نام شهر (اختیاری)" />
+              <input id="contact-city" autoComplete="off" value={form.city} onChange={(event) => updateField('city', event.target.value)} className={controlClass} placeholder="نام شهر (اختیاری)" />
             </Field>
             <div className="sm:col-span-2">
               <Field id="contact-description" label="پیام شما" hint="اطلاعات بیماران یا پرونده‌های پزشکی را ننویسید.">

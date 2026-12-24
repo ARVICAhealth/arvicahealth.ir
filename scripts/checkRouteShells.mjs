@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -16,6 +17,16 @@ const descriptions = new Set();
 for (const [page, chunk] of pages) {
   const shell = page === '404' ? '404.html' : `${page ? `${page}/` : ''}index.html`;
   const html = await read(shell);
+  const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)?.[1];
+  assert.ok(csp, `missing CSP: ${shell}`);
+  assert.ok(html.indexOf('http-equiv="Content-Security-Policy"') < html.indexOf('<script>'), `CSP must precede scripts: ${shell}`);
+  const script = csp.split('; ').find(d => d.startsWith('script-src '));
+  assert.ok(script && !script.includes('unsafe-inline') && !script.includes('unsafe-eval'), `unsafe script CSP: ${shell}`);
+  for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+    assert.ok(script.includes(`'sha256-${createHash('sha256').update(code).digest('base64')}'`), `invalid inline hash: ${shell}`);
+  }
+  for (const directive of ["default-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'"]) assert.ok(csp.includes(directive), `missing ${directive}: ${shell}`);
+  assert.doesNotMatch(html, /\son[a-z]+="/i, `inline event handler in emitted shell: ${shell}`);
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const description = html.match(/name="description" content="([^"]+)"/)?.[1];
   const canonical = `${origin}/${page ? `${page}/` : ''}`;

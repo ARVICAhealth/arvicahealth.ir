@@ -251,10 +251,10 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
             : 'border-amber-300/50 bg-amber-50 text-amber-950'
         }`}>
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <p>این فرم فعلاً پیش‌نمایش محلی است؛ اطلاعات واردشده نه ارسال می‌شود و نه ذخیره.</p>
+          <p>این فرم فعلاً پیش‌نمایش محلی است؛ اطلاعات واردشده توسط سایت ارسال یا ذخیره نمی‌شود. اطلاعات بیمار یا پرونده پزشکی را وارد نکنید.</p>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="form-control-scope space-y-4" data-form-theme={theme}
+        <form method="post" autoComplete="off" onSubmit={handleSubmit} noValidate className="form-control-scope space-y-4" data-form-theme={theme}
           onBlur={(event) => {
             const target = event.target;
             if (!(target instanceof HTMLElement) || !target.id.startsWith('demo-') || target.getAttribute('aria-expanded') === 'true') return;
@@ -267,7 +267,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 id="demo-fullName"
                 type="text"
                 name="name"
-                autoComplete="name"
+                autoComplete="off"
                 required
                 value={form.fullName}
                 onChange={(event) => updateField('fullName', event.target.value)}
@@ -281,7 +281,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 id="demo-roleTitle"
                 type="text"
                 name="roleTitle"
-                autoComplete="organization-title"
+                autoComplete="off"
                 required
                 value={form.roleTitle}
                 onChange={(event) => updateField('roleTitle', event.target.value)}
@@ -295,7 +295,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 id="demo-workEmail"
                 type="email"
                 name="email"
-                autoComplete="email"
+                autoComplete="off"
                 dir="ltr"
                 required
                 value={form.workEmail}
@@ -324,7 +324,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                   id="demo-organizationName"
                   type="text"
                   name="organization"
-                  autoComplete="organization"
+                  autoComplete="off"
                   required
                   value={form.organizationName}
                   onChange={(event) => updateField('organizationName', event.target.value)}
@@ -357,7 +357,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                     id="demo-phone"
                     type="tel"
                     name="tel"
-                    autoComplete="tel"
+                    autoComplete="off"
                     inputMode="tel"
                     dir="ltr"
                     required
@@ -405,7 +405,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                   id="demo-city"
                   type="text"
                   name="city"
-                  autoComplete="address-level2"
+                  autoComplete="off"
                   value={form.city}
                   onChange={(event) => updateField('city', event.target.value)}
                   className={secondaryControlClass}
