@@ -5,6 +5,7 @@ import { useRouteScroll, prefersNoMotion } from './hooks/useRouteScroll';
 import { useOffscreenMotion } from './hooks/useOffscreenMotion';
 import { useSignaturePointer } from './hooks/useSignaturePointer';
 import { Navbar } from './components/Navbar';
+import arvicaMark from './assets/brand/arvica-mark-256.webp';
 import { LivingAurora } from './components/LivingAurora';
 import { EnergySectionDivider } from './components/EnergySectionDivider';
 import { SiteFooter } from './components/footer/SiteFooter';
@@ -88,21 +89,20 @@ function RouteLoading({ failed = false }: { failed?: boolean }) {
   // The permanent footer must stay outside the viewport even on a short
   // landscape screen while a route chunk is being fetched.
   return (
-    <main id="main-content" className="flex min-h-screen min-h-[100svh] flex-col items-center justify-center gap-4 px-4 text-center" aria-busy={!failed}>
-      {failed ? (
-        <>
-          <p role="alert" className="text-sm font-semibold">بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.</p>
-          <button type="button" className="min-h-11 rounded-full bg-violet-700 px-6 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-violet-400" onClick={() => window.location.reload()}>تلاش دوباره</button>
-        </>
-      ) : (
-        <div role="status" className="flex items-center gap-3">
-          <span aria-hidden="true" className="relative flex h-4 w-4">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-60 motion-safe:animate-ping" />
-            <span className="relative inline-flex h-4 w-4 rounded-full bg-violet-600 dark:bg-violet-300" />
-          </span>
-          <span className="text-sm">در حال بارگذاری…</span>
-        </div>
-      )}
+    <main id="main-content" className={`arvica-loading-screen${failed ? ' arvica-loader-failed' : ''}`} aria-busy={!failed}>
+      <div className="arvica-loader-content">
+        <img className="arvica-loader-mark" src={arvicaMark} width={256} height={256} alt="" aria-hidden="true" />
+        <div className="arvica-loader-wordmark" lang="en" dir="ltr">ARVICA</div>
+        <div className="arvica-loader-health" lang="en" dir="ltr">Health</div>
+        {failed ? (
+          <>
+            <p role="alert" className="arvica-loader-status">بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.</p>
+            <button type="button" className="arvica-loader-retry min-h-11 focus-visible:outline-2 focus-visible:outline-violet-400" onClick={() => window.location.reload()}>تلاش دوباره</button>
+          </>
+        ) : (
+          <p className="arvica-loader-status" role="status">در حال بارگذاری</p>
+        )}
+      </div>
     </main>
   );
 }
