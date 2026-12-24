@@ -321,8 +321,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             : 'border-white/90 bg-white/58 shadow-[0_14px_34px_-12px_rgba(116,108,210,0.24)]'
         }`}
         style={{
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
+          backdropFilter: 'blur(var(--arvica-glass-blur, 20px))',
+          WebkitBackdropFilter: 'blur(var(--arvica-glass-blur, 20px))',
         }}
       >
         {/* Left Zone: ARVICA Health Brand Lockup */}

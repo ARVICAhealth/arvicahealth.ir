@@ -112,7 +112,7 @@ export const SolutionsTransformationSection: React.FC<
           setHasEntered(true);
         }
       },
-      { threshold: 0.14 }
+      { threshold: 0, rootMargin: "0px 0px 80px 0px" }
     );
     obs.observe(el);
     return () => obs.disconnect();

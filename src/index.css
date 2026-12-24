@@ -519,3 +519,11 @@ h1, h2, h3 { text-wrap: balance; }
     :root { --large-display-scale: 2; }
   }
 }
+
+
+/* Touch screens retain the colored glass surfaces, shadows and borders, but
+   the smaller backdrop kernel avoids repeatedly blurring a moving full-page
+   aurora during scrolling. Desktop keeps its original per-surface radius. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  :root { --arvica-glass-blur: 6px; }
+}

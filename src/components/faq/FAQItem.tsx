@@ -60,7 +60,7 @@ export const FAQItem: React.FC<FAQItemProps> = ({
       data-open={isOpen ? 'true' : 'false'}
       className={`relative w-full rounded-[18px] ${
         isStatic ? '' : 'transition-[border-color,box-shadow,background-color] duration-200 ease-out'
-      } ${isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'} ${
+      } ${isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-95 translate-y-1'} ${
         ''
       }`}
       style={{
@@ -89,8 +89,8 @@ export const FAQItem: React.FC<FAQItemProps> = ({
             : isDark
             ? 'rgba(22, 20, 60, 0.78)'
             : 'rgba(255, 255, 255, 0.82)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
+          backdropFilter: 'blur(var(--arvica-glass-blur, 16px))',
+          WebkitBackdropFilter: 'blur(var(--arvica-glass-blur, 16px))',
         }}
       >
         {/* Semantic Accordion Trigger Header */}

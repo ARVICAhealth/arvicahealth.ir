@@ -224,7 +224,7 @@
   border-radius: 16px;
   background: var(--po-glass);
   box-shadow: 0 14px 30px -24px rgba(63, 41, 160, 0.35);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(var(--arvica-glass-blur, 12px));
 }
 
 .prod-orbit__card:first-child { background: var(--po-glass-strong); }
@@ -393,11 +393,12 @@
 }
 
 .prod-orbit__horizon-copy {
-  position: absolute;
-  z-index: 2;
-  top: 18%;
-  left: 6%;
-  max-width: min(420px, 34%);
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: clamp(28px, 4vw, 48px) clamp(16px, 4vw, 40px) clamp(12px, 2vw, 24px);
+  text-align: center;
+  background: linear-gradient(180deg, #100d36 0%, #100d36 70%, rgba(16, 13, 54, 0) 100%);
 }
 
 .prod-orbit__horizon-copy h2 {
@@ -408,7 +409,7 @@
 
 .prod-orbit__horizon-copy p {
   margin: 8px 0 0;
-  color: rgba(222, 214, 255, 0.72);
+  color: #e2dcff;
   font-size: clamp(14px, 1.2vw, 16px);
   line-height: 2;
 }
@@ -437,14 +438,15 @@
 /* ---------- reveal ---------- */
 
 .prod-reveal {
-  opacity: 0;
-  transform: translateY(12px);
+  /* Content remains legible even when scroll observation is delayed. */
+  opacity: .96;
+  transform: translateY(4px);
   transition:
     opacity 280ms cubic-bezier(0.22, 1, 0.36, 1) min(var(--prod-reveal-delay, 0ms), 90ms),
     transform 380ms cubic-bezier(0.22, 1, 0.36, 1) min(var(--prod-reveal-delay, 0ms), 90ms);
 }
 
-.prod-reveal--zoom { transform: scale(0.978); }
+.prod-reveal--zoom { transform: scale(0.995); }
 .prod-reveal.is-visible, .prod-reveal:focus-within { opacity: 1; transform: none; }
 
 /* ---------- keyframes ---------- */
@@ -551,9 +553,10 @@
 .prod-orbit__night {
   display: block;
   width: 100%;
-  height: clamp(320px, 26vw, 520px);
-  object-fit: cover;
-  object-position: 62% 50%;
+  height: auto;
+  aspect-ratio: 3600 / 893;
+  object-fit: contain;
+  object-position: center;
 }
 
 /* ---------- responsive ---------- */
@@ -600,24 +603,8 @@
   .prod-orbit__joiner img.is-small { display: none; }
 }
 
-@media (max-width: 1279px) {
-  .prod-orbit > .prod-orbit__horizon { display: flex; flex-direction: column-reverse; }
-
-  .prod-orbit__horizon-copy {
-    position: relative;
-    top: auto;
-    left: auto;
-    max-width: none;
-    padding: clamp(32px, 6vw, 48px) 20px 0;
-    text-align: center;
-  }
-
-  .prod-orbit__night { height: clamp(240px, 40vw, 380px); object-position: 50% 100%; }
-}
-
 @media (max-width: 767px) {
   .prod-orbit > .prod-orbit__horizon { border-radius: 24px; }
-  .prod-orbit__night { height: clamp(150px, 63vw, 260px); object-position: 50% 100%; }
   .prod-orbit__closing { justify-content: center; text-align: center; }
   .prod-orbit__closing .prod-orbit__actions { justify-content: center; }
 }

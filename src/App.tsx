@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 
 import { useRouteScroll, prefersNoMotion } from './hooks/useRouteScroll';
 import { useOffscreenMotion } from './hooks/useOffscreenMotion';
+import { useImageRecovery } from './hooks/useImageRecovery';
 import { useSignaturePointer } from './hooks/useSignaturePointer';
 import { Navbar } from './components/Navbar';
 import arvicaMark from './assets/brand/arvica-mark-256.webp';
@@ -88,6 +89,7 @@ class ChunkBoundary extends React.Component<{ children: React.ReactNode; fallbac
 // Reuse the self-contained HTML logo after React takes over, avoiding an
 // extra request (or a duplicate base64 copy in the JavaScript bundle).
 const bootLogo = typeof document === 'undefined' ? null : document.querySelector<HTMLImageElement>('#arvica-boot-loader .arvica-loader-mark')?.src;
+const bootWebp = typeof document === 'undefined' ? null : document.querySelector<HTMLSourceElement>('#arvica-boot-loader picture source')?.srcset;
 
 function RouteLoading({ failed = false }: { failed?: boolean }) {
   const [timedOut, setTimedOut] = useState(false);
@@ -103,7 +105,10 @@ function RouteLoading({ failed = false }: { failed?: boolean }) {
   return (
     <main id="main-content" className={`arvica-loading-screen${unavailable ? ' arvica-loader-failed' : ''}`} aria-busy={!unavailable}>
       <div className="arvica-loader-content">
-        <img className="arvica-loader-mark" src={bootLogo || arvicaMark} width={180} height={180} alt="" aria-hidden="true" />
+        <picture aria-hidden="true">
+          {bootWebp && <source type="image/webp" srcSet={bootWebp} />}
+          <img className="arvica-loader-mark" src={bootLogo || arvicaMark} width={256} height={256} alt="" />
+        </picture>
         <div className="arvica-loader-wordmark" lang="en" dir="ltr">ARVICA</div>
         <div className="arvica-loader-health" lang="en" dir="ltr">Health</div>
         {unavailable ? (
@@ -113,7 +118,7 @@ function RouteLoading({ failed = false }: { failed?: boolean }) {
             {backup && <a className="arvica-loader-backup" href={backup}>نشانی دیگر سایت</a>}
           </>
         ) : (
-          <p className="arvica-loader-status" role="status">در حال بارگذاری</p>
+          <p className="arvica-loader-status" role="status">در حال بارگذاری...</p>
         )}
       </div>
     </main>
@@ -158,7 +163,7 @@ function PendingDialog({ onClose, theme, failed = false }: { onClose: () => void
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="pending-dialog-title" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div className={`w-full max-w-sm rounded-3xl border p-6 text-center shadow-xl ${theme === 'dark' ? 'border-violet-300/20 bg-[#151238] text-white' : 'border-indigo-100 bg-white text-[#110D3C]'}`}>
-        <p id="pending-dialog-title" role={failed ? 'alert' : 'status'} className="text-sm font-semibold">{failed ? 'بارگذاری پنجره کامل نشد.' : 'در حال بارگذاری…'}</p>
+        <p id="pending-dialog-title" role={failed ? 'alert' : 'status'} className="text-sm font-semibold">{failed ? 'بارگذاری پنجره کامل نشد.' : 'در حال بارگذاری...'}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           {failed && <button type="button" className="min-h-11 rounded-full bg-violet-700 px-4 text-sm text-white" onClick={() => window.location.reload()}>بارگذاری دوباره صفحه</button>}
           <button ref={cancelRef} type="button" className="min-h-11 rounded-full border border-violet-400/40 px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-violet-500" onClick={onClose}>بستن</button>
@@ -223,6 +228,7 @@ export default function App() {
   const rootRef = useRef<HTMLDivElement>(null);
   const { push: pushRoute, pop: popRoute, ready: routeReady, top: scrollTop } = useRouteScroll();
   useOffscreenMotion(rootRef, isStatic);
+  useImageRecovery(rootRef);
   useSignaturePointer(rootRef, isStatic, '[data-aurora-text], [data-signature-button=primary], .character-team__demo, .prod-orbit__button, .sol-button, .about-lab__button:not(.about-lab__button--light), .site-footer__cta, .contact-form button[type=submit]');
   const viewport = useViewportSize();
   const [sitePage, setSitePage] = useState<SitePageId>(() =>

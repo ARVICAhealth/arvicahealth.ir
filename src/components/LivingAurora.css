@@ -98,3 +98,12 @@
 @media (prefers-reduced-motion: reduce) {
   .living-aurora [data-aurora-part] { animation: none !important; transition: none; }
 }
+
+
+/* Keep the aurora visible while reducing large composited surfaces during
+   touch scrolling; the small specimens and existing motifs keep their motion. */
+@media (pointer: coarse) {
+  .living-aurora[data-scrolling] [data-aurora-part="volume"] {
+    animation-play-state: paused;
+  }
+}

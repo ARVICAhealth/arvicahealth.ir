@@ -35,7 +35,7 @@ export const SolutionInfoPanel: React.FC<InfoPanelProps> = ({
       className={`pointer-events-auto flex flex-col justify-between rounded-[26px] border ${
         compact ? 'p-5 sm:p-6' : 'px-6 py-7 min-h-[378px]'
       } ${isStatic ? '' : 'transition-[opacity,transform] duration-[350ms] ease-out'} ${
-        isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+        isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-95 translate-y-1'
       } ${
         isDark
           ? isBefore

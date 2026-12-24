@@ -52,12 +52,31 @@ export function LivingAurora({ isStatic }: LivingAuroraProps) {
       }
     }, { rootMargin: '120px 0px', threshold: 0 });
     const children = [...layer.querySelectorAll<HTMLElement | SVGElement>('[data-aurora-part]')];
+    // Background colors stay painted while a touch device scrolls. Pausing
+    // only the large gradients avoids simultaneous scroll/backdrop repaint;
+    // the ambient motion resumes when input settles.
+    const coarse = typeof window.matchMedia === 'function' ? window.matchMedia('(pointer: coarse)') : null;
+    let idleTimer: number | undefined;
+    const clearScrolling = () => {
+      layer.removeAttribute('data-scrolling');
+      idleTimer = undefined;
+    };
+    const onScroll = () => {
+      if (!coarse?.matches) return;
+      if (!layer.hasAttribute('data-scrolling')) layer.setAttribute('data-scrolling', '');
+      if (idleTimer !== undefined) window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(clearScrolling, 160);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
     children.forEach((element) => observer.observe(element));
     reduced?.addEventListener('change', syncMotion);
     document.addEventListener('visibilitychange', syncMotion);
 
     return () => {
       observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      if (idleTimer !== undefined) window.clearTimeout(idleTimer);
+      clearScrolling();
       reduced?.removeEventListener('change', syncMotion);
       document.removeEventListener('visibilitychange', syncMotion);
       layer.dataset.motion = 'paused';

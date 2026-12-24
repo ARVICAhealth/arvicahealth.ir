@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createViewportStore } from './viewportStore';
+import { createViewportStore, createLayoutViewportSnapshot } from './viewportStore';
 
 test('viewport store batches resize, caches equal snapshots, and shares a single native listener', () => {
   let dimensions = { w: 390, h: 844 };
@@ -53,4 +53,20 @@ test('viewport store batches resize, caches equal snapshots, and shares a single
   assert.equal(queued.size, 0);
   assert.equal(removals, 1);
   assert.deepEqual(store.getSnapshot(), dimensions);
+});
+
+
+test('layout snapshot ignores toolbar height-only mobile changes, not width or desktop height changes', () => {
+  let size = { w: 390, h: 844 };
+  const get = createLayoutViewportSnapshot(() => ({ ...size }), 1280);
+  const initial = get();
+  size = { w: 390, h: 720 };
+  assert.equal(get(), initial);
+  size = { w: 844, h: 390 };
+  assert.deepEqual(get(), size);
+  size = { w: 1440, h: 900 };
+  const desktop = get();
+  size = { w: 1440, h: 768 };
+  assert.notEqual(get(), desktop);
+  assert.deepEqual(get(), size);
 });

@@ -46,15 +46,15 @@ export const BenefitCards: React.FC<BenefitCardsProps> = ({
             className={`group flex min-h-[88px] sm:min-h-[100px] items-center justify-between gap-3 rounded-[24px] border px-4 py-3.5 sm:px-6 ${
               isStatic ? '' : 'transition-all duration-300 ease-out hover:-translate-y-0.5'
             } ${
-              isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+              isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-95 translate-y-1'
             } ${
               isDark
                 ? 'border-indigo-300/22 bg-[#141136]/82 shadow-[0_14px_30px_-10px_rgba(4,2,18,0.75)] hover:border-violet-400/50'
                 : 'border-white/95 bg-white/80 shadow-[0_16px_34px_-10px_rgba(116,104,214,0.26)] hover:border-violet-300/75 hover:bg-white/94'
             }`}
             style={{
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
+              backdropFilter: 'blur(var(--arvica-glass-blur, 16px))',
+              WebkitBackdropFilter: 'blur(var(--arvica-glass-blur, 16px))',
               transitionDelay: isStatic
                 ? '0ms'
                 : `${240 + idx * SOLUTIONS_ANIMATION_CONFIG.benefitStaggerMs}ms`,

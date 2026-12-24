@@ -90,7 +90,7 @@ export const IndustrySelector: React.FC<IndustrySelectorProps> = ({
               className={`group relative flex [--industry-tab-min:46px] min-w-0 items-center justify-center gap-1.5 rounded-full border px-2 py-2 text-center text-[11px] font-bold leading-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 sm:[--industry-tab-min:54px] sm:gap-2.5 sm:px-3 sm:text-[14.5px] min-[1280px]:h-[56px] min-[1280px]:[--industry-tab-min:56px] min-[1280px]:min-w-[274px] min-[1280px]:shrink-0 min-[1280px]:whitespace-nowrap min-[1280px]:px-6 min-[1280px]:py-0 min-[1280px]:text-[16px] ${
               isStatic ? '' : 'transition-all duration-300 ease-out'
             } ${
-              isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+              isVisible || isStatic ? 'opacity-100 translate-y-0' : 'opacity-95 translate-y-1'
             } ${
               isSelected
                 ? isDark
@@ -107,8 +107,8 @@ export const IndustrySelector: React.FC<IndustrySelectorProps> = ({
                   ? 'linear-gradient(90deg, #5B21B6 0%, #8B5CF6 100%)'
                   : 'linear-gradient(90deg, #4C1D95 0%, #7C3AED 100%)'
                 : undefined,
-              backdropFilter: isSelected ? undefined : 'blur(14px)',
-              WebkitBackdropFilter: isSelected ? undefined : 'blur(14px)',
+              backdropFilter: isSelected ? undefined : 'blur(var(--arvica-glass-blur, 14px))',
+              WebkitBackdropFilter: isSelected ? undefined : 'blur(var(--arvica-glass-blur, 14px))',
               transitionDelay: isStatic ? '0ms' : `${idx * SOLUTIONS_ANIMATION_CONFIG.tabStaggerMs}ms`,
             }}
           >

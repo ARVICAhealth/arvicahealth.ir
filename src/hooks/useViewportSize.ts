@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { REFERENCE_HEIGHT, REFERENCE_WIDTH } from '../config/heroConfig';
-import { createViewportStore, type ViewportSize } from './viewportStore';
+import { RESPONSIVE_LAYOUT_BREAKPOINTS } from '../config/layout';
+import { createViewportStore, createLayoutViewportSnapshot, type ViewportSize } from './viewportStore';
 
 const SERVER_SIZE: ViewportSize = { w: REFERENCE_WIDTH, h: REFERENCE_HEIGHT };
 const store = createViewportStore({
@@ -11,10 +12,11 @@ const store = createViewportStore({
   },
 });
 const getWidthSnapshot = () => store.getSnapshot().w;
+const getLayoutSnapshot = createLayoutViewportSnapshot(store.getSnapshot, RESPONSIVE_LAYOUT_BREAKPOINTS.desktop);
 
 /** Shared, cached viewport snapshots: one native listener for all consumers. */
 export function useViewportSize() {
-  return useSyncExternalStore(store.subscribe, store.getSnapshot, () => SERVER_SIZE);
+  return useSyncExternalStore(store.subscribe, getLayoutSnapshot, () => SERVER_SIZE);
 }
 
 /** Width-only subscribers do not rerender for mobile address-bar height changes. */

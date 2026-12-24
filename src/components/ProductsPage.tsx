@@ -2,6 +2,7 @@ import { PRODUCT_HERO_IMAGE_SIZES } from "../config/routeHeroImages";
 import React, { useEffect, useRef } from 'react';
 import { EnergySectionDivider } from './EnergySectionDivider';
 import { createRafBatch } from '../hooks/rafBatch';
+import { retryArtworkImage } from '../hooks/useImageRecovery';
 import {
   ArrowLeft,
   ArrowUpLeft,
@@ -305,7 +306,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onR
               height={941}
               alt="چهار دستیار سبز، آبی، بنفش و قرمز آرویکا با حلقه‌های نورانی دور سکوی شیشه‌ای و کارت‌های وظیفه؛ تأیید، بررسی، پیگیری و آزمایش"
               onLoad={() => setCrewReady(true)}
-              onError={() => setCrewReady(false)}
+              onError={(event) => { if (!retryArtworkImage(event.currentTarget)) setCrewReady(false); }}
               loading="lazy"
             />
           </div>
@@ -338,6 +339,10 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onR
       {/* 5 · On the horizon — intentionally abstract */}
       <EnergySectionDivider isStatic={isStatic} />
       <section id="product-horizon" className="prod-orbit__horizon" aria-labelledby="horizon-title">
+        <div className="prod-orbit__horizon-copy">
+          <h2 id="horizon-title">در افق آرویکا</h2>
+          <p>بعضی ایده‌ها پیش از آن‌که دیده شوند، در سکوت شکل می‌گیرند.</p>
+        </div>
         <img
           className="prod-orbit__night"
           src={nightBand2400}
@@ -349,10 +354,6 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onR
           aria-hidden="true"
           loading="lazy"
         />
-        <div className="prod-orbit__horizon-copy prod-reveal" data-prod-reveal>
-          <h2 id="horizon-title">در افق آرویکا</h2>
-          <p>بعضی ایده‌ها پیش از آن‌که دیده شوند، در سکوت شکل می‌گیرند.</p>
-        </div>
       </section>
 
       {/* 6 · Closing */}
