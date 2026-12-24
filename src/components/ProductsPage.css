@@ -285,6 +285,40 @@
   margin-top: 22px;
 }
 
+/* Product details expand in context; no overlay or body scroll lock. */
+.prod-orbit__details { min-width: 0; max-width: 100%; }
+.prod-orbit__details[open] { flex: 1 1 100%; }
+.prod-orbit__details summary { list-style: none; width: fit-content; max-width: 100%; }
+.prod-orbit__details summary::-webkit-details-marker { display: none; }
+.prod-orbit__details[open] summary svg { transform: rotate(-90deg); }
+.prod-orbit__details-panel {
+  margin-top: 12px;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--po-line);
+  border-radius: 20px;
+  background: var(--po-glass);
+}
+.prod-orbit__details-panel h3 { font-size: 16px; font-weight: 800; }
+.prod-orbit__details-panel p { font-size: 14px; line-height: 1.9; color: var(--po-muted); }
+.prod-orbit__details-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
+  width: 100%;
+  gap: 8px;
+}
+.prod-orbit__details-highlights > div {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--po-line);
+  background: var(--po-glass-strong);
+  text-align: center;
+}
+.prod-orbit__details-highlights dt { font-size: 12px; color: var(--po-muted); }
+.prod-orbit__details-highlights dd { font-size: 14px; font-weight: 750; margin: 4px 0 0; }
+
 /* ---------- 4 · product comparison on the shared atmosphere ---------- */
 
 .prod-orbit > .prod-orbit__pair {

@@ -17,13 +17,11 @@ import './ProductEcosystem.css';
 interface ProductEcosystemSectionProps {
   theme: ThemeMode;
   isStatic: boolean;
-  onExploreProduct: (productId: EcosystemProductId) => void;
 }
 
 export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = ({
   theme,
   isStatic,
-  onExploreProduct,
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [isInView, setIsInView] = useState(isStatic);
@@ -101,7 +99,6 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
                 content={AI_AGENTS_CONTENT}
                 theme={theme}
                 isStatic={effectiveStatic}
-                onExplore={onExploreProduct}
                 onHoverChange={(h) => setHoveredCard(h ? 'ai-agents' : null)}
                 renderScene={() => (
                   <AgentIllustrationScene
@@ -129,7 +126,6 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
                 content={LAB_PLATFORM_CONTENT}
                 theme={theme}
                 isStatic={effectiveStatic}
-                onExplore={onExploreProduct}
                 onHoverChange={(h) => setHoveredCard(h ? 'arvica-lab' : null)}
                 renderScene={() => (
                   <DashboardIllustrationScene
@@ -153,7 +149,6 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
                 content={LAB_PLATFORM_CONTENT}
                 theme={theme}
                 isStatic={effectiveStatic}
-                onExplore={onExploreProduct}
                 onHoverChange={(h) => setHoveredCard(h ? 'arvica-lab' : null)}
                 renderScene={() => (
                   <DashboardIllustrationScene
@@ -178,7 +173,6 @@ export const ProductEcosystemSection: React.FC<ProductEcosystemSectionProps> = (
                 content={AI_AGENTS_CONTENT}
                 theme={theme}
                 isStatic={effectiveStatic}
-                onExplore={onExploreProduct}
                 onHoverChange={(h) => setHoveredCard(h ? 'ai-agents' : null)}
                 renderScene={() => (
                   <AgentIllustrationScene

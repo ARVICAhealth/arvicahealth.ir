@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cachedChunk, allowsIntentPrefetch } from './routeLoading';
-import { FAQ_IDS, PRODUCT_ROUTE_HASHES, resolveFaqParam, resolveProductByHash } from './routeParams';
+import { FAQ_IDS, PRODUCT_ROUTE_HASHES, resolveFaqParam, resolveProductByHash, getProductPath, legacyProductLocation } from './routeParams';
 import { FAQ_ITEMS } from './faqConfig';
 import { LAB_PLATFORM_CONTENT, AI_AGENTS_CONTENT } from './ecosystemConfig';
 
@@ -39,4 +39,14 @@ test('lightweight route identifiers remain synchronized with complete page data'
   assert.equal(LAB_PLATFORM_CONTENT.routeHash, PRODUCT_ROUTE_HASHES['arvica-lab']);
   assert.equal(AI_AGENTS_CONTENT.routeHash, PRODUCT_ROUTE_HASHES['ai-agents']);
   for (const [id, hash] of Object.entries(PRODUCT_ROUTE_HASHES)) assert.equal(resolveProductByHash(hash), id);
+});
+
+test('product links use dedicated sections and legacy popup URLs preserve their query', () => {
+  assert.equal(getProductPath('arvica-lab'), '/products/#product-platform');
+  assert.equal(getProductPath('ai-agents'), '/products/#product-assistants');
+  assert.equal(legacyProductLocation('/', '?theme=dark', '#products/arvica-lab'), '/products/?theme=dark#product-platform');
+  assert.equal(legacyProductLocation('/products/', '', '#products/ai-agents'), '/products/#product-assistants');
+  assert.equal(legacyProductLocation('/products/', '', '#product-platform'), null);
+  assert.equal(legacyProductLocation('/', '', '#products/unknown'), null);
+  assert.equal(legacyProductLocation('/about/', '', '#products/arvica-lab'), null);
 });
