@@ -1,14 +1,14 @@
 # Project state
 
-_Rewrite this file (don't append) whenever the project's state changes. Last updated: 2026-12-23._
+_Rewrite this file (don't append) whenever the project's state changes. Last updated: 2026-12-24._
 
 ## Where things stand
 - **Site:** React 19 + TypeScript + Vite + Tailwind app in `src/`, canonical in `ARVICAhealth/arvicahealth.ir` on `master` since 2026-12-19.
 - **Pages built:** Home (hero, product ecosystem, solutions before/after, character team, FAQ), Products, Solutions, About, Contact, Privacy, Terms, Cookies, and a not-found page.
-- **Deployment:** not deployed. No hosting or DNS work has happened from this repo.
+- **Deployment:** both HiData Iran (apex) and Cloudflare (www backup) are live; PR #39 deployed and verified. Automatic release workflow is being configured; see [deployment](DEPLOYMENT.md).
 - **Forms:** demo request and contact forms are local previews; nothing is sent or stored. Business email destination is still pending from the founder.
 - **Data:** all dashboards, chats and KPIs in the UI are synthetic.
-- **Checks:** `npm run check` (lint + 58 unit tests + build + delivery checks) passes as of 2026-12-23.
+- **Checks:** `npm run check` (lint + 60 unit tests + build + delivery checks) passes as of 2026-12-24.
 
 ## Recent changes
 - 2026-12-23 — Owner-approved site-wide performance optimization: responsive image candidates, route-aware loading and static delivery metadata, stable Aurora geometry, variable Persian fonts, batched viewport/rendering work and regression budgets. See [performance QA](PERFORMANCE-QA.md).
