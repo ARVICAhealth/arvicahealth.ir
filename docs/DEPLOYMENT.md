@@ -1,28 +1,16 @@
-# Website release process
+# ARVICA .ir deployment — single origin
 
-Both public hostnames serve the same static build of this repository:
+- `https://arvicahealth.ir`: HiData Iran, DNS-only, the sole website origin.
+- `https://www.arvicahealth.ir`: Cloudflare edge proxy/CDN; it fetches HiData and has no independent website asset upload. Direct Iran access remains unchanged. No alternative-site link in the loading screen.
+- The free Cloudflare zone validates origin HTTPS. The apex certificate currently does not cover www; until a dual-name origin certificate can be installed, the edge proxy fetches the apex's valid HTTPS certificate. A conventional proxied CNAME failed strict validation with 526 in a temporary test, so do not toggle the apex orange-cloud without testing domestic access.
+- The proxy caches immutable hashed assets for up to a year and unqueried public HTML for 30 seconds at the edge. Release-manifest, explicit queries, Range requests and non-cacheable responses bypass the edge cache. It forwards no cookies or Authorization and accepts GET/HEAD only. Worker request limits still apply on Free; a native CDN record after the origin certificate includes www eliminates that extra request quota.
 
-- `arvicahealth.ir` — Iranian HiData cPanel origin (DNS-only).
-- `www.arvicahealth.ir` — independent Cloudflare Worker backup, not automatic DNS failover.
+## Release
 
-Do not change the DNS, email routes, TLS settings or unrelated Workers to publish a website release.
+PRs run the website checks, deployment unit tests, CDN proxy tests, and loopback 1,000-visitor burst plus real Chromium smoke. A merge to master triggers one build and publishes to HiData via explicit TLS FTPS using the restricted public_html deployment credential. The CDN consumes the same origin, so no Cloudflare deployment token is needed per release. All HTML/JS/CSS and the manifest are verified from the direct origin and CDN; CDN verification bypasses the short HTML edge cache. The CDN's response marker `X-ARVICA-Origin: hidata` is mandatory. Existing hashed assets remain for open tabs, and partial page-publish failure restores original route shells. Do not deploy account, mail, or arbitrary server files.
 
-## GitHub Actions setup
+## Capacity and performance
 
-The Website verification and release workflow uses a standard GitHub Ubuntu runner (public repository), pins checkout/setup actions, installs the Bun lockfile, and runs TypeScript, unit tests, production build, route-shell and performance checks plus deployment tests. Pull requests never use the deployment secrets. A master push that passes all checks publishes that exact build. A stale queued master run is skipped. Manual dispatch from master repeats the same checks.
+The static request-burst test launches 1,000 logical visits on a disposable loopback server (200 simultaneous connections, five route mix); this is an application artifact test, **not a production load test or a shared-host capacity guarantee**. The measured model transferred about 268 MB for 13,400 critical requests. Delivered in 10 seconds, that is about 215 Mbit/s aggregate before below-fold images and overhead. The CDN cache can absorb repeated asset access, but direct Iran traffic still depends on HiData's network and shared account quotas. No paid plan or DNS-only apex change was made. Check cPanel CPU, entry processes, I/O and bandwidth during real traffic; secure provider approval and a separate staging target before a live-origin load test. Goals: p75 LCP ≤2.5s, INP ≤200ms, CLS ≤0.1 on mobile and desktop; these require real-user measurement and cannot be implied by loopback CI.
 
-Set repository Actions secrets from GitHub settings, never in source or logs:
-
-- `HIDATA_FTPS_PASSWORD`: password for `github-deploy@arvicahealth.ir`. The FTP account must be confined to `public_html`, with explicit TLS and a valid server certificate on `ir2cp.routedns.net:21`.
-- `CLOUDFLARE_DEPLOY_TOKEN`: account-owned Workers Editor token scoped to **Specified Workers → arvica-health-ir-website only**. No zone, mail, account-wide, billing, KV or R2 permissions.
-- `CLOUDFLARE_ACCOUNT_ID`: the account that hosts that Worker.
-
-If any secret is missing, deployment fails before writes. Check the Actions result before claiming an update is live. The first successful release creates a public, non-secret `release-manifest.json` with the Git commit and immutable asset checksums.
-
-## Safety and rollback
-
-The deploy script allows only known route shells and static asset types, verifies TLS, compares file contents before uploading, uploads assets before HTML, and never deletes existing assets or overwrites .htaccess, PHP settings, email files or account configuration. FTPS verifies temporary files then renames into place; if an HTML publish fails, it restores prior route shells. Cloudflare retains the previous release's immutable assets, checks their content hashes, and publishes an atomic Worker version before updating HiData HTML. Both hosts receive the same build and are tested for route and code byte equality, with a custom 404 check. The raw Worker preview and primary must match exactly; on the public Cloudflare backup only its existing, precisely identified final Web Analytics beacon may be removed for byte comparison. Any other change fails verification. Repeat runs skip unchanged immutable assets verified by the previous release manifest and matching size.
-
-If the backup succeeds but the primary upload fails, the job fails visibly; the primary remains on its old HTML or rolls back. Re-run after addressing the error. For a deliberate rollback of both hosts, revert the problematic change through a PR and let the resulting master commit deploy. For urgent selective Cloudflare rollback, use its existing deployment history. Do not delete older hashed HiData files without a retention and storage review.
-
-Physical-device/ISP reachability is separate from successful HTTPS checks on the hosted runner. If FTP data connections are blocked from GitHub hosted runners, stop and diagnose with HiData; do not turn off TLS or use the full cPanel account.
+The boot screen shows its inline original artwork before the application stylesheet is ready. The app waits for the stylesheet, preventing unstyled flashes; the user may retry if loading stalls. Existing images and motion remain.

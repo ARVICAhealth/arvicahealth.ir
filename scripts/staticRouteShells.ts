@@ -93,7 +93,10 @@ function routeHeroPreload(manifest: Manifest, base: string, page: SitePageId) {
 
 function renderShell(template: string, manifest: Manifest, page: SitePageId, base: string) {
   const meta = getSiteMetadata(page);
-  let html = template;
+  // The boot screen has its own inline CSS. Preload the application CSS
+  // without blocking the loader's first paint; main.tsx waits before mounting.
+  let html = template.replace(/<link rel="stylesheet"([^>]*?)href="([^"]+)"([^>]*?)>/,
+    (_tag, before, href, after) => `<link rel="preload" as="style" crossorigin href="${href}">\n    <link rel="stylesheet"${before}href="${href}"${after} media="print" data-arvica-entry-style>`);
   if (page !== 'home') html = html.replace(/<link\b[^>]*\bdata-home-only\b[^>]*>\s*/g, '');
   // A 404 must be excluded before the app executes. Don't issue a competing
   // canonical signal for the error page.

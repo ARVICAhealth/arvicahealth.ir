@@ -31,7 +31,7 @@ import {
   type FaqItemId,
   legacyProductLocation,
 } from './config/routeParams';
-import { cachedChunk, networkAllowsIntentPrefetch, getAlternateSiteUrl, LOADING_TIMEOUT_MS } from './config/routeLoading';
+import { cachedChunk, networkAllowsIntentPrefetch, LOADING_TIMEOUT_MS } from './config/routeLoading';
 import { useViewportSize } from './hooks/useViewportSize';
 import {
   getSitePagePath,
@@ -99,7 +99,6 @@ function RouteLoading({ failed = false }: { failed?: boolean }) {
     return () => window.clearTimeout(timer);
   }, [failed]);
   const unavailable = failed || timedOut;
-  const backup = getAlternateSiteUrl(window.location);
   // The permanent footer must stay outside the viewport even on a short
   // landscape screen while a route chunk is being fetched.
   return (
@@ -115,7 +114,6 @@ function RouteLoading({ failed = false }: { failed?: boolean }) {
           <>
             <p role="alert" className="arvica-loader-status">بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.</p>
             <button type="button" className="arvica-loader-retry min-h-11 focus-visible:outline-2 focus-visible:outline-violet-400" onClick={() => window.location.reload()}>تلاش دوباره</button>
-            {backup && <a className="arvica-loader-backup" href={backup}>نشانی دیگر سایت</a>}
           </>
         ) : (
           <p className="arvica-loader-status" role="status">در حال بارگذاری...</p>

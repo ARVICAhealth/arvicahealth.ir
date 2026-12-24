@@ -28,12 +28,16 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: npm run check
       - run: python3 -m unittest discover -s deploy -p 'test_*.py'
+      - name: Verify CDN proxy behavior
+        run: node --test deploy/worker.test.mjs
+      - name: Verify 1,000-visitor static request burst
+        run: node scripts/checkBurstCapacity.mjs
+      - name: Verify real Chromium boot and routes
+        run: node scripts/checkBrowserBoot.mjs
       - name: Verify release manifest
         run: python3 deploy/release.py --dry-run
-      - name: Deploy exact verified build to both hosts
+      - name: Deploy to HiData and verify CDN
         if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
         env:
           HIDATA_FTPS_PASSWORD: ${{ secrets.HIDATA_FTPS_PASSWORD }}
-          CLOUDFLARE_DEPLOY_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python3 deploy/release.py

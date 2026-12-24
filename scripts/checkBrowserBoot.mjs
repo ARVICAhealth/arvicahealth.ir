@@ -1,0 +1,80 @@
+/** Run on a disposable CI runner with its preinstalled Chrome/ChromeDriver.
+ * Real browser smoke test for the boot screen while the main CSS is delayed.
+ * No browser requests to the live production host. */
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { spawn } from 'node:child_process';
+import { readFile, stat } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+const dist = resolve(process.argv[2] ?? 'dist');
+const html = await readFile(resolve(dist,'index.html'),'utf8');
+const entryCss = html.match(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*data-arvica-entry-style>/)?.[1];
+assert.ok(entryCss);
+const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.txt':'text/plain','.xml':'application/xml'};
+let holdCss = false;
+let cssRequested = false;
+const server = createServer(async (req,res) => {
+  try {
+    const path = new URL(req.url,'http://127.0.0.1').pathname;
+    const file = resolve(dist,'.'+(path.endsWith('/') ? path+'index.html' : path));
+    if(!file.startsWith(dist+sep) || !(await stat(file)).isFile()) throw new Error('not found');
+    if(path===entryCss && holdCss) {
+      cssRequested=true;
+      const deadline=Date.now()+12_000;
+      while(holdCss && Date.now()<deadline) await sleep(35);
+    }
+    const bytes=await readFile(file);
+    res.writeHead(200,{'Content-Type':types[extname(file)] ?? 'application/octet-stream','Cache-Control':'no-store'});
+    res.end(bytes);
+  } catch { res.writeHead(404).end(); }
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const url='http://127.0.0.1:'+server.address().port;
+const driverPort=9515;
+const driver=spawn('chromedriver',['--port='+driverPort,'--allowed-ips=127.0.0.1'],{stdio:['ignore','ignore','inherit']});
+let session;
+async function call(method,path,body) {
+  const response=await fetch('http://127.0.0.1:'+driverPort+path,{method,headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+  const data=await response.json();
+  if(!response.ok||data.value?.error) throw new Error(JSON.stringify(data.value).slice(0,1000));
+  return data.value;
+}
+async function until(fn, timeout=12000) {
+  const deadline=Date.now()+timeout;
+  for(;;) {
+    try { const result=await fn();if(result)return result; } catch {}
+    if(Date.now()>deadline)throw new Error('Browser readiness timed out');
+    await sleep(100);
+  }
+}
+try {
+  await until(async()=>(await call('GET','/status')).ready);
+  const created=await call('POST','/session',{capabilities:{alwaysMatch:{browserName:'chrome',pageLoadStrategy:'none','goog:chromeOptions':{args:['--headless=new','--no-sandbox','--disable-dev-shm-usage','--window-size=1440,900']}}}});
+  session=created.sessionId;
+  const send=(method,path,body)=>call(method,'/session/'+session+path,body);
+  const run=script=>send('POST','/execute/sync',{script,args:[]});
+  await send('POST','/goog/cdp/execute',{cmd:'Emulation.setDeviceMetricsOverride',params:{width:390,height:844,deviceScaleFactor:2,mobile:true}});
+  holdCss=true;
+  await send('POST','/url',{url:url+'/?theme=light'});
+  await until(()=>cssRequested);
+  await until(()=>run("const el=document.querySelector('#arvica-boot-loader'); const logo=el?.querySelector('img'); return !!(el && logo?.naturalWidth && el.getBoundingClientRect().height>0 && getComputedStyle(el).display==='grid' && !document.querySelector('#top'));"));
+  console.log('PASS mobile inline loading logo is visible while application CSS is held');
+  holdCss=false;
+  await until(()=>run("return !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && document.querySelector('[data-arvica-entry-style]')?.media==='all';"));
+  for(const [route,theme] of [['/','dark'],['/products/','light'],['/solutions/','dark'],['/about/','light'],['/contact/','dark']]) {
+    await send('POST','/url',{url:url+route+'?theme='+theme});
+    await until(()=>run(`return location.pathname===${JSON.stringify(route)} && location.search===${JSON.stringify('?theme='+theme)} && !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && document.querySelector('[data-arvica-entry-style]')?.media==='all' && document.documentElement.classList.contains('dark')===${theme==='dark'};`));
+    console.log('PASS browser',route,theme);
+  }
+  await send('POST','/goog/cdp/execute',{cmd:'Emulation.clearDeviceMetricsOverride',params:{}});
+  await send('POST','/url',{url:url+'/?theme=light'});
+  await until(()=>run("return innerWidth>=1000 && !!document.querySelector('#top h1') && document.querySelector('[data-arvica-entry-style]')?.media==='all';"));
+  console.log('PASS desktop boot');
+} finally {
+  holdCss=false;
+  if(session) await call('DELETE','/session/'+session).catch(()=>{});
+  driver.kill();
+  server.closeAllConnections();
+  await new Promise(resolve=>server.close(resolve));
+}

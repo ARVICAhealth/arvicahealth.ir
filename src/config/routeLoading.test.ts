@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cachedChunk, allowsIntentPrefetch, getAlternateSiteUrl, LOADING_TIMEOUT_MS } from './routeLoading';
+import { cachedChunk, allowsIntentPrefetch, LOADING_TIMEOUT_MS } from './routeLoading';
 import { FAQ_IDS, PRODUCT_ROUTE_HASHES, resolveFaqParam, resolveProductByHash, getProductPath, legacyProductLocation } from './routeParams';
 import { FAQ_ITEMS } from './faqConfig';
 import { LAB_PLATFORM_CONTENT, AI_AGENTS_CONTENT } from './ecosystemConfig';
@@ -27,6 +27,7 @@ test('failed speculative import does not poison explicit navigation', async () =
 test('intent prefetch respects slow networks and data-saving preferences', () => {
   assert.equal(allowsIntentPrefetch({ saveData: true }), false);
   assert.equal(allowsIntentPrefetch({ effectiveType: '2g' }), false);
+  assert.equal(allowsIntentPrefetch({ effectiveType: '3g' }), false);
   assert.equal(allowsIntentPrefetch({ effectiveType: 'slow-2g' }), false);
   assert.equal(allowsIntentPrefetch({ effectiveType: '4g' }), true);
   assert.equal(allowsIntentPrefetch(), true);
@@ -52,10 +53,6 @@ test('product links use dedicated sections and legacy popup URLs preserve their 
 });
 
 
-test('stalled-load recovery uses only the two approved live hosts and preserves route', () => {
-  const loc = { pathname: '/products/', search: '?theme=dark', hash: '#product-platform' };
-  assert.equal(getAlternateSiteUrl({hostname:'arvicahealth.ir', ...loc}), 'https://www.arvicahealth.ir/products/?theme=dark#product-platform');
-  assert.equal(getAlternateSiteUrl({hostname:'www.arvicahealth.ir', ...loc}), 'https://arvicahealth.ir/products/?theme=dark#product-platform');
-  assert.equal(getAlternateSiteUrl({hostname:'localhost', ...loc}), null);
+test('stalled-load recovery offers retry after the deadline', () => {
   assert.equal(LOADING_TIMEOUT_MS, 18_000);
 });
