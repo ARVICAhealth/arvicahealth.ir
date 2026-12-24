@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cachedChunk, allowsIntentPrefetch } from './routeLoading';
+import { cachedChunk, allowsIntentPrefetch, getAlternateSiteUrl, LOADING_TIMEOUT_MS } from './routeLoading';
 import { FAQ_IDS, PRODUCT_ROUTE_HASHES, resolveFaqParam, resolveProductByHash, getProductPath, legacyProductLocation } from './routeParams';
 import { FAQ_ITEMS } from './faqConfig';
 import { LAB_PLATFORM_CONTENT, AI_AGENTS_CONTENT } from './ecosystemConfig';
@@ -49,4 +49,13 @@ test('product links use dedicated sections and legacy popup URLs preserve their 
   assert.equal(legacyProductLocation('/products/', '', '#product-platform'), null);
   assert.equal(legacyProductLocation('/', '', '#products/unknown'), null);
   assert.equal(legacyProductLocation('/about/', '', '#products/arvica-lab'), null);
+});
+
+
+test('stalled-load recovery uses only the two approved live hosts and preserves route', () => {
+  const loc = { pathname: '/products/', search: '?theme=dark', hash: '#product-platform' };
+  assert.equal(getAlternateSiteUrl({hostname:'arvicahealth.ir', ...loc}), 'https://www.arvicahealth.ir/products/?theme=dark#product-platform');
+  assert.equal(getAlternateSiteUrl({hostname:'www.arvicahealth.ir', ...loc}), 'https://arvicahealth.ir/products/?theme=dark#product-platform');
+  assert.equal(getAlternateSiteUrl({hostname:'localhost', ...loc}), null);
+  assert.equal(LOADING_TIMEOUT_MS, 18_000);
 });
