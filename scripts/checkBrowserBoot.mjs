@@ -127,6 +127,19 @@ try {
       console.log('PASS Products editorial rows, tabs and details',width,height,theme);
     }
   }
+  // Longer Persian policies must remain readable and navigable on narrow and wide screens.
+  for (const [width,height] of [[320,568],[1440,900]]) {
+    for (const theme of ['light','dark']) {
+      await send('POST','/goog/cdp/execute',{cmd:'Emulation.setDeviceMetricsOverride',params:{width,height,deviceScaleFactor:1,mobile:width<768}});
+      for (const route of ['/privacy/','/terms/','/cookies/']) {
+        await send('POST','/url',{url:url+route+'?theme='+theme});
+        await until(()=>run(`return location.pathname===${JSON.stringify(route)} && location.search===${JSON.stringify('?theme='+theme)} && !!document.querySelector('article nav[aria-label="راهنمای همین صفحه"]') && !document.querySelector('#arvica-boot-loader') && document.documentElement.classList.contains('dark')===${theme==='dark'};`));
+        const legal=await run(`const article=document.querySelector('article:has(nav[aria-label="راهنمای همین صفحه"])');const nav=article.querySelector('nav');const links=[...nav.querySelectorAll('a')];return {sections:links.length,anchors:links.every(a=>document.getElementById(a.hash.slice(1))),overflow:[...article.querySelectorAll('section p,section li, nav')].some(e=>e.scrollWidth>e.clientWidth+2),contact:article.textContent.includes('info@arvicahealth.ir'),rtl:article.closest('[dir="rtl"]')!==null};`);
+        assert.ok(legal.sections>=5);assert.equal(legal.anchors,true);assert.equal(legal.overflow,false);assert.equal(legal.contact,true);assert.equal(legal.rtl,true);
+        console.log('PASS legal policy anchors, contact and RTL readability',route,width,theme);
+      }
+    }
+  }
   // Disabled fieldset descendants and hidden honeypot must never become tab stops.
   await send('POST','/goog/cdp/execute',{cmd:'Emulation.setDeviceMetricsOverride',params:{width:1440,height:900,deviceScaleFactor:1,mobile:false}});
   await send('POST','/url',{url:url+'/products/?theme=light'});
