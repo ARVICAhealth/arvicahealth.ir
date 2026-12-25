@@ -24,7 +24,7 @@ export function eligible(url: string, privacy: Privacy): boolean {
 // Deliberately allow only standard web analytics fields; no DOM, text, form
 // data, identified user profiles, query strings, hashes or full referrer URLs.
 const SAFE_FIELDS = new Set([
-  'distinct_id', 'token', '$cookieless_mode', '$process_person_profile',
+  'distinct_id', 'token', '$process_person_profile',
   '$lib', '$lib_version', '$browser', '$browser_version', '$os', '$os_version',
   '$device_type', '$screen_height', '$screen_width', '$viewport_height', '$viewport_width',
   '$session_id', '$window_id', '$pageview_id', '$prev_pageview_id', '$prev_pageview_duration',
@@ -34,6 +34,8 @@ const SAFE_FIELDS = new Set([
 export function sanitizeEvent(event: CaptureResult): CaptureResult | null {
   if (!event || !EVENTS.has(event.event)) return null;
   const raw = event.properties ?? {};
+  // Do not route anonymous events into the failing server-hash ingestion path.
+  if (raw.$cookieless_mode === true || raw.distinct_id === '$posthog_cookieless') return null;
   const url = publicPath(raw.$current_url);
   if (!url) return null;
   const properties: Record<string, unknown> = {};
@@ -63,6 +65,13 @@ export function sanitizeEvent(event: CaptureResult): CaptureResult | null {
 // a short visit can end before a queued initial pageview is dispatched.
 export const POSTHOG_DELIVERY_OPTIONS = { request_batching: false } as const;
 
+// A random SDK identifier lasts only in page memory; no cookies, localStorage,
+// sessionStorage or persistent visitor profile. Reloads may count as new visits.
+export const POSTHOG_PRIVACY_OPTIONS = {
+  persistence: 'memory',
+  person_profiles: 'never',
+} as const;
+
 // Debugging is opt-in via the SDK's existing debug query parameter. Never
 // print request contents, response bodies, URLs, tokens or user identifiers.
 export function deliveryFailureStatus(statusCode: number): string {
@@ -91,8 +100,7 @@ export function schedulePostHogAnalytics(): void {
             console.warn(`[ARVICA analytics] Delivery failed: ${deliveryFailureStatus(statusCode)}`);
         },
         defaults: '2026-08-30',
-        cookieless_mode: 'always',
-        person_profiles: 'never',
+        ...POSTHOG_PRIVACY_OPTIONS,
         autocapture: false,
         rageclick: false,
         capture_heatmaps: false,
