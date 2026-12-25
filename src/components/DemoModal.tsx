@@ -125,8 +125,8 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
 
       if (event.key !== 'Tab' || !dialogRef.current) return;
       const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, a[href], [tabindex]:not([tabindex="-1"])'
-      )).filter((element) => element.getClientRects().length > 0);
+        'button, input:not([type=hidden]), select, textarea, summary, a[href], [tabindex]'
+      )).filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && !element.closest('[inert], [aria-hidden="true"]') && element.getClientRects().length > 0);
 
       if (focusable.length === 0) {
         event.preventDefault();
