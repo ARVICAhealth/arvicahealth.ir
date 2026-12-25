@@ -7,7 +7,7 @@ _Rewrite this file (don't append) whenever the project's state changes. Last upd
 - **Pages built:** Home (hero, product ecosystem, solutions before/after, character team, FAQ), Products, Solutions, About, Contact, Privacy, Terms, Cookies, and a not-found page.
  - **Deployment:** HiData is the sole origin; Cloudflare www is an edge CDN proxy. The release workflow uploads once to HiData and verifies both URLs; see [deployment](DEPLOYMENT.md).
 - **Forms:** contact and demo submission use a dedicated inquiry API, routed only to the verified shared business inbox info@arvicahealth.ir, with rate limiting, privacy-safe technical metadata, and a best-effort branded confirmation email. See [inquiry delivery](INQUIRY-DELIVERY.md). No patient data is requested.
-- **Analytics:** Cloudflare Web Analytics uses separate manual site identifiers for the apex and www; privacy signals disable its optional cookie-free beacon. No duplicate automatic injection, session recording, form capture, or external analytics SDKs.
+- **Analytics:** Cloudflare Web Analytics uses separate manual site identifiers for the apex and www; privacy signals disable its optional cookie-free beacon. Optional PostHog cookieless public website analytics is configured separately via deployment environment variables; no session replay, form capture, or identified profiles. Cloudflare remains enabled.
 - **Legal:** Persian privacy, website terms and cookie guidance reflect the actual public site, inquiry metadata, providers, optional analytics and medical boundaries; formal contract terms and legal review remain separate.
 - **Data:** all dashboards, chats and KPIs in the UI are synthetic.
 - **Checks:** `npm run check` (lint + 60 unit tests + build + delivery checks) passes as of 2026-12-24.
