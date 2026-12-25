@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { CaptureResult } from 'posthog-js';
-import { eligible, publicPath, sanitizeEvent, POSTHOG_ALLOWED_HOST, validPostHogHost } from './posthogAnalytics';
+import { eligible, publicPath, sanitizeEvent, POSTHOG_ALLOWED_HOST, validPostHogHost, POSTHOG_DELIVERY_OPTIONS, deliveryFailureStatus } from './posthogAnalytics';
 
 test('the build-time API endpoint is restricted to the US project CSP origin', () => {
   assert.equal(validPostHogHost(POSTHOG_ALLOWED_HOST), true);
@@ -33,4 +33,12 @@ test('allow ordinary pageviews and sanitize identifiers, paths, form information
   assert.doesNotMatch(JSON.stringify(sent), /private@example|secret|\$elements|\$set/);
   assert.equal(sanitizeEvent({...event,event:'$autocapture'}),null);
   assert.equal(sanitizeEvent({...event,properties:{$current_url:'https://arvicahealth.ir/patient/1'}}),null);
+});
+
+
+test('public analytics sends immediately; diagnostics expose only status', () => {
+  assert.equal(POSTHOG_DELIVERY_OPTIONS.request_batching, false);
+  assert.equal(deliveryFailureStatus(403), 'HTTP 403');
+  assert.equal(deliveryFailureStatus(0), 'no HTTP response');
+  assert.equal(deliveryFailureStatus(NaN), 'no HTTP response');
 });
