@@ -139,7 +139,7 @@ function renderShell(template: string, manifest: Manifest, page: SitePageId, bas
     "default-src 'none'",
     `script-src 'self' ${scriptHashes.join(' ')} https://static.cloudflareinsights.com`,
     "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
-    "connect-src 'self' https://cloudflareinsights.com",
+    "connect-src 'self' https://cloudflareinsights.com https://inquiries.arvicahealth.ir",
     "object-src 'none'", "base-uri 'none'", "form-action 'none'",
     "frame-src 'none'", "worker-src 'none'", "manifest-src 'self'",
   ].join('; ');

@@ -12,6 +12,7 @@ import {
   type DemoRequestValues,
 } from '../config/demoRequest';
 import { getVisibleContactErrors, type ContactTouchedFields } from '../config/contactFieldValidation';
+import { useInquirySubmission } from '../hooks/useInquirySubmission';
 import './FormControls.css';
 
 const PREFERRED_CONTACT_OPTIONS = [
@@ -78,7 +79,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
   const [touched, setTouched] = useState<ContactTouchedFields>({});
   const [submissionAttempted, setSubmissionAttempted] = useState(false);
   const errors = getVisibleContactErrors(form, touched, submissionAttempted);
-  const [unavailableNotice, setUnavailableNotice] = useState(false);
+  const delivery = useInquirySubmission('demo');
   const dialogRef = useRef<HTMLElement | null>(null);
   const [dialogPortalRoot, setDialogPortalRoot] = useState<HTMLElement | null>(null);
   const closeRef = useRef<() => void>(() => undefined);
@@ -91,12 +92,13 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
   }, []);
 
   const closeDialog = useCallback(() => {
+    if (delivery.status === 'sending') return;
     setForm(createEmptyDemoRequest());
     setTouched({});
     setSubmissionAttempted(false);
-    setUnavailableNotice(false);
+    delivery.reset();
     onCloseRef.current();
-  }, []);
+  }, [delivery.reset, delivery.status]);
   closeRef.current = closeDialog;
 
   useEffect(() => {
@@ -179,7 +181,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
     if (field === 'preferredContact' && value === 'email') {
       setTouched((current) => ({ ...current, phone: undefined }));
     }
-    setUnavailableNotice(false);
+    delivery.clearStatus();
   };
 
   const markTouched = (field: DemoRequestField) => setTouched((current) => current[field] ? current : { ...current, [field]: true });
@@ -188,7 +190,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
     event.preventDefault();
     const nextErrors = validateDemoRequest(form);
     setSubmissionAttempted(true);
-    setUnavailableNotice(false);
+    delivery.clearStatus();
 
     if (Object.keys(nextErrors).length) {
       const formElement = event.currentTarget;
@@ -198,8 +200,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
       return;
     }
 
-    // No submission endpoint is configured. Keep all data transient and be explicit.
-    setUnavailableNotice(true);
+    void delivery.send(form);
   };
 
   return createPortal(
@@ -251,7 +252,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
             : 'border-amber-300/50 bg-amber-50 text-amber-950'
         }`}>
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <p>این فرم فعلاً پیش‌نمایش محلی است؛ اطلاعات واردشده توسط سایت ارسال یا ذخیره نمی‌شود. اطلاعات بیمار یا پرونده پزشکی را وارد نکنید.</p>
+          <p>اطلاعات کاری فرم همراه با زمان ارسال و دسته‌بندی کلی دستگاه و مرورگر، برای پیگیری به صندوق ایمیل آرویکا ارسال می‌شود. از وارد کردن اطلاعات بیمار یا پرونده پزشکی خودداری کنید.</p>
         </div>
 
         <form method="post" autoComplete="off" onSubmit={handleSubmit} noValidate className="form-control-scope space-y-4" data-form-theme={theme}
@@ -261,7 +262,8 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
             const field = target.id.slice('demo-'.length) as DemoRequestField;
             if (Object.hasOwn(form, field)) markTouched(field);
           }}>
-          <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+          <div aria-hidden="true" className="sr-only"><input tabIndex={-1} autoComplete="off" name="website" value={delivery.honeypot} onChange={e=>delivery.setHoneypot(e.target.value)} /></div>
+          <fieldset disabled={delivery.status === 'sending' || delivery.status === 'sent'} className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
             <Field id="demo-fullName" label="نام و نام خانوادگی" isDark={isDark} required error={errors.fullName}>
               <input
                 id="demo-fullName"
@@ -369,7 +371,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 </Field>
               </div>
             )}
-          </div>
+          </fieldset>
 
           <details className={`group overflow-hidden rounded-xl border transition-colors ${
             isDark ? 'border-white/15 bg-white/[0.045]' : 'border-indigo-200 bg-white/80'
@@ -384,7 +386,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 <ChevronDown className="h-4 w-4" />
               </span>
             </summary>
-            <div className={`grid grid-cols-1 gap-x-4 gap-y-4 border-t px-3.5 pb-3.5 pt-4 sm:grid-cols-2 ${
+            <fieldset disabled={delivery.status === 'sending' || delivery.status === 'sent'} className={`grid grid-cols-1 gap-x-4 gap-y-4 border-t px-3.5 pb-3.5 pt-4 sm:grid-cols-2 ${
               isDark ? 'border-white/10' : 'border-indigo-100'
             }`}>
               <Field id="demo-organizationType" label="نوع مجموعه" isDark={isDark} optional error={errors.organizationType}>
@@ -427,7 +429,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                   />
                 </Field>
               </div>
-            </div>
+            </fieldset>
           </details>
 
           <p className={`flex items-start gap-2 text-xs leading-5 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
@@ -435,16 +437,17 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
             فقط اطلاعات کاری لازم برای هماهنگی دمو را وارد کنید. از ثبت اطلاعات بیماران، پرونده پزشکی یا شناسه‌های حساس خودداری کنید.
           </p>
 
-          {unavailableNotice && (
+          {(delivery.status === 'sent' || delivery.status === 'error') && (
             <p role="status" aria-live="polite" className={`rounded-2xl border p-3.5 text-sm leading-6 ${
-              isDark ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-100' : 'border-amber-300/50 bg-amber-50 text-amber-950'
+              delivery.status === 'sent' ? (isDark ? 'border-emerald-300/20 bg-emerald-300/[0.07] text-emerald-100' : 'border-emerald-300 bg-emerald-50 text-emerald-950') : (isDark ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-100' : 'border-amber-300/50 bg-amber-50 text-amber-950')
             }`}>
-              این پیش‌نمایش اطلاعات را بررسی کرد، اما درخواست آنلاین ثبت نشد و چیزی ارسال یا ذخیره نشد.
+              {delivery.message}
             </p>
           )}
 
           <button
             type="submit"
+            disabled={delivery.status === 'sending' || delivery.status === 'sent'}
             data-signature-button="primary"
             className="h-12 w-full cursor-pointer rounded-2xl px-5 text-sm font-bold text-white shadow-lg shadow-violet-950/15 outline-none transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white active:scale-[0.99] dark:focus-visible:ring-offset-[#151238] sm:h-13"
             style={{
@@ -453,7 +456,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 : 'linear-gradient(100deg, #211975 0%, #613AD8 100%)',
             }}
           >
-            مرور اطلاعات فرم دمو
+            {delivery.status === 'sending' ? 'در حال ارسال…' : delivery.status === 'sent' ? 'درخواست دریافت شد' : 'ارسال درخواست دمو'}
           </button>
         </form>
       </section>

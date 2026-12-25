@@ -11,6 +11,7 @@ import {
   type DemoRequestValues,
 } from '../config/demoRequest';
 import { getVisibleContactErrors, type ContactTouchedFields } from '../config/contactFieldValidation';
+import { useInquirySubmission } from '../hooks/useInquirySubmission';
 import './ContactPage.css';
 import './FormControls.css';
 
@@ -64,14 +65,14 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
   const [touched, setTouched] = useState<ContactTouchedFields>({});
   const [submissionAttempted, setSubmissionAttempted] = useState(false);
   const errors = getVisibleContactErrors(form, touched, submissionAttempted);
-  const [formValidated, setFormValidated] = useState(false);
+  const delivery = useInquirySubmission('contact');
 
   useEffect(() => {
     const topic = DEMO_TOPIC_OPTIONS.some((option) => option.value === initialSubject) ? initialSubject : '';
     setForm((current) => ({ ...current, topic }));
     setTouched({});
     setSubmissionAttempted(false);
-    setFormValidated(false);
+    delivery.clearStatus();
   }, [initialSubject]);
 
   const controlClass = `min-h-12 w-full rounded-xl border px-4 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 ${
@@ -85,7 +86,7 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
     if (field === 'preferredContact' && value === 'email') {
       setTouched((current) => ({ ...current, phone: undefined }));
     }
-    setFormValidated(false);
+    delivery.clearStatus();
   };
 
   const markTouched = (field: DemoRequestField) => setTouched((current) => current[field] ? current : { ...current, [field]: true });
@@ -105,7 +106,7 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
         formElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       });
     }
-    setFormValidated(Object.keys(nextErrors).length === 0);
+    if (Object.keys(nextErrors).length === 0) void delivery.send(form);
   };
 
   return (
@@ -146,8 +147,8 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
             <span className="shrink-0 text-xs text-slate-500 dark:text-indigo-200/60"><span className="form-required-mark text-violet-600">*</span> موارد ضروری</span>
           </div>
 
-        <p id="contact-preview-privacy" className="mb-5 text-sm leading-7 text-slate-600 dark:text-indigo-200/80">این فرم فعلاً پیش‌نمایش محلی است؛ اطلاعات واردشده توسط سایت ارسال یا ذخیره نمی‌شود. لطفاً اطلاعات بیمار یا پرونده پزشکی را وارد نکنید.</p>
-        <form method="post" autoComplete="off" aria-describedby="contact-preview-privacy" onSubmit={handleSubmit} noValidate className="contact-form form-control-scope space-y-5" data-contact-theme={theme} data-form-theme={theme}
+        <p id="contact-privacy" className="mb-5 text-sm leading-7 text-slate-600 dark:text-indigo-200/80">اطلاعات کاری فرم همراه با زمان ارسال و دسته‌بندی کلی دستگاه و مرورگر، برای پیگیری به صندوق ایمیل آرویکا ارسال می‌شود. لطفاً اطلاعات بیمار یا پرونده پزشکی را وارد نکنید.</p>
+        <form method="post" autoComplete="off" aria-describedby="contact-privacy" onSubmit={handleSubmit} noValidate className="contact-form form-control-scope space-y-5" data-contact-theme={theme} data-form-theme={theme}
           onBlur={(event) => {
             const target = event.target;
             if (!(target instanceof HTMLElement) || !target.id.startsWith('contact-')) return;
@@ -156,7 +157,8 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
             const field = target.id.slice('contact-'.length) as DemoRequestField;
             if (Object.hasOwn(form, field)) markTouched(field);
           }}>
-          <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
+          <div aria-hidden="true" className="sr-only"><input tabIndex={-1} autoComplete="off" name="website" value={delivery.honeypot} onChange={e=>delivery.setHoneypot(e.target.value)} /></div>
+          <fieldset disabled={delivery.status === 'sending' || delivery.status === 'sent'} className="grid min-w-0 grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
             <Field id="contact-fullName" label="نام و نام خانوادگی" required error={errors.fullName}>
               <input id="contact-fullName" autoComplete="off" required value={form.fullName} onChange={(event) => updateField('fullName', event.target.value)} className={controlClass} placeholder="نام و نام خانوادگی" {...errorProps('fullName', 'contact-fullName')} />
             </Field>
@@ -224,17 +226,17 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
                 <textarea id="contact-description" aria-describedby="contact-description-hint" rows={4} maxLength={500} value={form.description} onChange={(event) => updateField('description', event.target.value)} className={`${controlClass} min-h-28 resize-y py-3`} placeholder="موضوع یا پیام‌تان را بنویسید." />
               </Field>
             </div>
-          </div>
+          </fieldset>
 
           <div className="border-t border-current/10 pt-5">
-            <button type="submit" className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-l from-[#6D39E8] to-[#35219B] px-6 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-12px_rgba(72,40,178,0.65)] transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none">
-              <span>بررسی اطلاعات واردشده</span><Check aria-hidden="true" className="h-4 w-4" />
+            <button type="submit" disabled={delivery.status === 'sending' || delivery.status === 'sent'} className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-l from-[#6D39E8] to-[#35219B] px-6 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-12px_rgba(72,40,178,0.65)] transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none">
+              <span>{delivery.status === 'sending' ? 'در حال ارسال…' : delivery.status === 'sent' ? 'درخواست دریافت شد' : 'ارسال پیام'}</span><Check aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
-          {formValidated && (
-            <p className={`contact-form__result flex items-start gap-2 rounded-xl border px-4 py-3 text-sm font-semibold leading-6 ${isDark ? 'border-emerald-300/20 bg-emerald-300/[0.07] text-emerald-100' : 'border-emerald-300/60 bg-emerald-50 text-emerald-950'}`} role="status">
-              <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />
-              <span>اطلاعات فرم بررسی شد. در این نسخه اطلاعات ارسال یا ذخیره نمی‌شود.</span>
+          {(delivery.status === 'sent' || delivery.status === 'error') && (
+            <p className={`contact-form__result flex items-start gap-2 rounded-xl border px-4 py-3 text-sm font-semibold leading-6 ${delivery.status === 'error' ? (isDark ? 'border-rose-300/20 bg-rose-300/[0.07] text-rose-100' : 'border-rose-300 bg-rose-50 text-rose-950') : isDark ? 'border-emerald-300/20 bg-emerald-300/[0.07] text-emerald-100' : 'border-emerald-300/60 bg-emerald-50 text-emerald-950'}`} role="status">
+              {delivery.status === 'error' ? <AlertCircle aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" /> : <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />}
+              <span>{delivery.message}</span>
             </p>
           )}
         </form>
