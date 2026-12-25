@@ -59,6 +59,17 @@ export function sanitizeEvent(event: CaptureResult): CaptureResult | null {
   return { event: event.event, uuid: event.uuid, timestamp: event.timestamp, properties };
 }
 
+// Keep the low-volume public analytics events out of the SDK batch timer:
+// a short visit can end before a queued initial pageview is dispatched.
+export const POSTHOG_DELIVERY_OPTIONS = { request_batching: false } as const;
+
+// Debugging is opt-in via the SDK's existing debug query parameter. Never
+// print request contents, response bodies, URLs, tokens or user identifiers.
+export function deliveryFailureStatus(statusCode: number): string {
+  return Number.isInteger(statusCode) && statusCode >= 100 && statusCode <= 599
+    ? `HTTP ${statusCode}` : 'no HTTP response';
+}
+
 let started = false;
 export function schedulePostHogAnalytics(): void {
   if (started || typeof window === 'undefined' || document.documentElement.hasAttribute('data-static-preview') || !eligible(location.href, navigator as Navigator & Privacy)) return;
@@ -74,6 +85,11 @@ export function schedulePostHogAnalytics(): void {
       if (!eligible(location.href, navigator as Navigator & Privacy)) return;
       posthog.init(token, {
         api_host: host,
+        ...POSTHOG_DELIVERY_OPTIONS,
+        on_request_error: ({statusCode}) => {
+          if (new URLSearchParams(location.search).get('__posthog_debug') === 'true')
+            console.warn(`[ARVICA analytics] Delivery failed: ${deliveryFailureStatus(statusCode)}`);
+        },
         defaults: '2026-08-30',
         cookieless_mode: 'always',
         person_profiles: 'never',
