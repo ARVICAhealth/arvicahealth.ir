@@ -70,7 +70,7 @@ export function schedulePostHogAnalytics(): void {
   }
   started = true;
   const start = () => {
-    void Promise.all([import('posthog-js/no-external'), import('posthog-js/dist/web-vitals')]).then(([{default: posthog}]) => {
+    void import('./posthogSdk').then(({default: posthog}) => {
       if (!eligible(location.href, navigator as Navigator & Privacy)) return;
       posthog.init(token, {
         api_host: host,
