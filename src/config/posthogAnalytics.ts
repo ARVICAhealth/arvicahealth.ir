@@ -2,6 +2,8 @@ import type { CaptureResult } from 'posthog-js';
 import { getSitePagePath, resolveSitePage } from './sitePages';
 
 const HOSTS = new Set(['arvicahealth.ir', 'www.arvicahealth.ir']);
+export const POSTHOG_ALLOWED_HOST = 'https://us.i.posthog.com';
+export function validPostHogHost(host: unknown): boolean { return host === POSTHOG_ALLOWED_HOST; }
 const EVENTS = new Set(['$pageview', '$pageleave', '$web_vitals']);
 type Privacy = { doNotTrack?: string | null; globalPrivacyControl?: boolean };
 
@@ -62,7 +64,7 @@ export function schedulePostHogAnalytics(): void {
   if (started || typeof window === 'undefined' || document.documentElement.hasAttribute('data-static-preview') || !eligible(location.href, navigator as Navigator & Privacy)) return;
   const token = import.meta.env?.VITE_POSTHOG_PROJECT_TOKEN;
   const host = import.meta.env?.VITE_POSTHOG_HOST;
-  if (!token || !host) {
+  if (!token || !validPostHogHost(host)) {
     if (import.meta.env?.DEV) console.error('VITE_POSTHOG_PROJECT_TOKEN or VITE_POSTHOG_HOST variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once PostHog is configured.');
     return;
   }

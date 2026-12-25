@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { CaptureResult } from 'posthog-js';
-import { eligible, publicPath, sanitizeEvent } from './posthogAnalytics';
+import { eligible, publicPath, sanitizeEvent, POSTHOG_ALLOWED_HOST, validPostHogHost } from './posthogAnalytics';
+
+test('the build-time API endpoint is restricted to the US project CSP origin', () => {
+  assert.equal(validPostHogHost(POSTHOG_ALLOWED_HOST), true);
+  for (const host of ['https://eu.i.posthog.com', 'https://us.i.posthog.com.evil.test', 'http://us.i.posthog.com', '', undefined]) assert.equal(validPostHogHost(host), false);
+});
 
 test('only recognized HTTPS public routes and no privacy opt-outs', () => {
   for (const url of ['http://arvicahealth.ir/', 'https://mail.arvicahealth.ir/', 'https://arvicahealth.com/', 'https://arvicahealth.ir.evil.test/', 'https://arvicahealth.ir/private/']) assert.equal(eligible(url, {}), false);
