@@ -129,7 +129,7 @@ export function PlatformDetailPreview() {
   }
   return <>
     <div className="detail-heading">
-      <div><span className="prod-orbit__index">محصول ۰۱</span><h2 id="platform-title">پلتفرم دیجیتال آزمایشگاه</h2><p>پایه‌ای منسجم برای پذیرش، ارتباط با مراجعان و مدیریت فرایندهای منتخب.</p></div>
+      <div><h2 id="platform-title">پلتفرم دیجیتال آزمایشگاه</h2><p>پایه‌ای منسجم برای پذیرش، ارتباط با مراجعان و مدیریت فرایندهای منتخب.</p></div>
       <span className="detail-badge"><i aria-hidden="true"/> پیش‌نمایش محیط کاربری • داده‌های نمونه</span>
     </div>
     <div className="detail-shell">

@@ -173,11 +173,11 @@ const AGENT_CARDS = [
 
 const AGENT_FEATURES = ['اقدام با دسترسی تعریف‌شده', 'تأیید انسانی گام‌های حساس', 'نقش‌ها متناسب با نیاز'];
 
-function InfoCards({ items }: { items: { label: string; text: string }[] }) {
+function InfoRows({ items }: { items: { label: string; text: string }[] }) {
   return (
-    <dl className="prod-orbit__cards">
+    <dl className="prod-orbit__info">
       {items.map((item) => (
-        <div key={item.label} className="prod-orbit__card">
+        <div key={item.label} className="prod-orbit__info-row">
           <dt>{item.label}</dt>
           <dd>{item.text}</dd>
         </div>
@@ -281,7 +281,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onR
       <section id="product-platform" className="prod-orbit__product prod-orbit__product--platform platform-detail" aria-labelledby="platform-title">
         <PlatformDetailPreview />
         <div className="detail-bottom">
-          <InfoCards items={PLATFORM_CARDS} />
+          <InfoRows items={PLATFORM_CARDS} />
           <Pills items={PLATFORM_FEATURES} label="ویژگی‌های کلیدی پلتفرم" />
           <div className="prod-orbit__product-actions">
             <ProductDetails product={LAB_PLATFORM_CONTENT} onRequestDemo={onRequestDemo} />
@@ -314,12 +314,11 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onR
         </figure>
 
         <div className="prod-orbit__product-copy prod-reveal" data-prod-reveal>
-          <span className="prod-orbit__index">محصول ۰۲</span>
           <h2 id="agents-title">دستیارهای هوشمند آزمایشگاه</h2>
           <p className="prod-orbit__tagline">
             فقط گفت‌وگو نمی‌کنند؛ <span>کار را پیش می‌برند</span>
           </p>
-          <InfoCards items={AGENT_CARDS} />
+          <InfoRows items={AGENT_CARDS} />
           <Pills items={AGENT_FEATURES} label="ویژگی‌های کلیدی دستیارها" />
           <div className="prod-orbit__product-actions">
             <ProductDetails product={AI_AGENTS_CONTENT} onRequestDemo={onRequestDemo} />
