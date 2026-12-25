@@ -179,8 +179,8 @@ function PageReady({ page, ready, isStatic }: { page: SitePageId; ready: () => v
     const main = document.querySelector<HTMLElement>('#top > main');
     if (main && !main.id) main.id = 'main-content';
     // On a cold load keep the original HTML overlay above the fully mounted
-    // route until its visible artwork and fonts are ready. The first route
-    // does not need a second entrance fade.
+    // route only until commit, then fade without blocking on slow assets.
+    // The first route needs no second entrance fade.
     if (finishFirstViewport()) return;
     // Only the incoming page softly fades; the shared aurora, navigation and
     // footer stay put. No old-screen screenshot or delayed interaction.
