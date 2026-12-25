@@ -126,6 +126,15 @@ try {
       console.log('PASS Products editorial rows, tabs and details',width,height,theme);
     }
   }
+  // Disabled fieldset descendants and hidden honeypot must never become tab stops.
+  await send('POST','/goog/cdp/execute',{cmd:'Emulation.setDeviceMetricsOverride',params:{width:1440,height:900,deviceScaleFactor:1,mobile:false}});
+  await send('POST','/url',{url:url+'/products/?theme=light'});
+  await until(()=>run("return location.pathname==='/products/' && !!document.querySelector('#product-platform') && !document.querySelector('#arvica-boot-loader');"));
+  await run("const btn=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='درخواست دمو');if(!btn)throw new Error('no demo button');btn.click();return true;");
+  await until(()=>run("return !!document.querySelector('[aria-labelledby=demo-modal-title]');"));
+  const focusTrap=await run("const d=document.querySelector('[aria-labelledby=demo-modal-title]');d.querySelector('details').open=true;d.querySelectorAll('fieldset').forEach(x=>x.disabled=true);d.querySelector('button[type=submit]').disabled=true;const close=d.querySelector('button[aria-label=\"بستن فرم درخواست دمو\"]');const summary=d.querySelector('summary');close.focus();const reverse=new KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true});close.dispatchEvent(reverse);const reverseOk=reverse.defaultPrevented&&document.activeElement===summary;const forward=new KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true});summary.dispatchEvent(forward);return {reverseOk,forwardOk:forward.defaultPrevented&&document.activeElement===close,disabled:d.querySelector('#demo-description').matches(':disabled')};");
+  assert.deepEqual(focusTrap,{reverseOk:true,forwardOk:true,disabled:true});
+  console.log('PASS demo modal focus trap skips disabled fieldset descendants and honeypot');
   // Real Chromium request traces, not just the HTML's preload inventory.
   // Heavy traffic is replayed against a disposable local origin in the next
   // CI step. No load generation targets the production shared host.
