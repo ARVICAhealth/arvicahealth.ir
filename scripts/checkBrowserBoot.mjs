@@ -77,6 +77,7 @@ try {
     await send('POST','/url',{url:url+route+'?theme='+theme});
     await until(()=>run(`return location.pathname===${JSON.stringify(route)} && location.search===${JSON.stringify('?theme='+theme)} && !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && document.querySelector('[data-arvica-entry-style]')?.media==='all' && document.documentElement.classList.contains('dark')===${theme==='dark'};`));
     assert.deepEqual(await run('return window.__arvicaCspViolations;'),[],`Unexpected security policy violation on ${route}`);
+    assert.equal(await run("return Boolean(document.querySelector('script[src*=\"cloudflareinsights.com\"]'));"),false,'Preview must not send real analytics');
     console.log('PASS browser',route,theme);
   }
   // The browser must block a newly inserted inline script even though the

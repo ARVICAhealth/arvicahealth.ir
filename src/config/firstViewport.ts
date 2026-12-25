@@ -3,6 +3,8 @@
  * Never wait for lazy/below-viewport images, network idle, or an arbitrary
  * minimum splash duration. A stalled/failed asset cannot hide usable content.
  */
+import { scheduleWebAnalytics } from './webAnalytics';
+
 export const FIRST_VIEWPORT_TIMEOUT_MS = 3000;
 export function intersectsViewport(rect: Pick<DOMRect, 'left'|'right'|'top'|'bottom'|'width'|'height'>, width: number, height: number) {
   return rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.bottom > 0 &&
@@ -57,6 +59,7 @@ export function finishFirstViewport(): boolean {
       loader.remove();
       root.inert = false;
       starting = false;
+      scheduleWebAnalytics();
     };
     // Give decoded pixels a rendering opportunity without introducing a
     // minimum wait. Reduced-motion users get the same readiness, no fade.
