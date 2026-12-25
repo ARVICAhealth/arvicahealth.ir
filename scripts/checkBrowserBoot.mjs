@@ -152,6 +152,46 @@ try {
   const focusTrap=await run("const d=document.querySelector('[aria-labelledby=demo-modal-title]');d.querySelector('details').open=true;d.querySelectorAll('fieldset').forEach(x=>x.disabled=true);d.querySelector('button[type=submit]').disabled=true;const close=d.querySelector('button[aria-label=\"بستن فرم درخواست دمو\"]');const summary=d.querySelector('summary');close.focus();const reverse=new KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true});close.dispatchEvent(reverse);const reverseOk=reverse.defaultPrevented&&document.activeElement===summary;const forward=new KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true});summary.dispatchEvent(forward);return {reverseOk,forwardOk:forward.defaultPrevented&&document.activeElement===close,disabled:d.querySelector('#demo-description').matches(':disabled')};");
   assert.deepEqual(focusTrap,{reverseOk:true,forwardOk:true,disabled:true});
   console.log('PASS demo modal focus trap skips disabled fieldset descendants and honeypot');
+  // Mock only the inquiry endpoint inside the disposable browser; no email,
+  // customer record, analytics diagnostic or production request is created.
+  await send('POST','/goog/cdp/execute',{cmd:'Page.addScriptToEvaluateOnNewDocument',params:{source:`(() => {
+    const original=window.fetch.bind(window);
+    window.__arvicaMockInquiry=0;
+    window.fetch=async (input,init)=> {
+      const target=typeof input==='string'?input:input instanceof Request?input.url:String(input);
+      if(target==='https://inquiries.arvicahealth.ir/v1/inquiries'){
+        window.__arvicaMockInquiry++;
+        const data=JSON.parse(init.body);
+        return new Response(JSON.stringify({ok:true,id:data.id}),{status:200,headers:{'Content-Type':'application/json'}});
+      }
+      return original(input,init);
+    };
+  })();`}});
+  for(const [kind,route,theme,width,height] of [['contact','/contact/','light',390,844],['demo','/products/','dark',1440,900]]) {
+    await send('POST','/goog/cdp/execute',{cmd:'Emulation.setDeviceMetricsOverride',params:{width,height,deviceScaleFactor:1,mobile:width<600}});
+    await send('POST','/url',{url:url+route+'?theme='+theme});
+    await until(()=>run(`return location.pathname===${JSON.stringify(route)} && !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader');`));
+    if(kind==='demo') {
+      await run("const btn=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='درخواست دمو');btn.click();return true;");
+      await until(()=>run("return !!document.querySelector('[aria-labelledby=demo-modal-title]');"));
+    }
+    const formSelector=kind==='contact'?'form.contact-form':'[aria-labelledby=demo-modal-title] form';
+    const formCheck=await run(`const f=document.querySelector(${JSON.stringify(formSelector)});return {privacy:!!f.querySelector('a[href="/privacy/"]'),notice:f.parentElement.textContent.includes('دسته‌بندی کلی دستگاه و مرورگر'),patientWarning:f.textContent.includes('پرونده')} `);
+    assert.deepEqual(formCheck,{privacy:true,notice:false,patientWarning:true});
+    for(const [field,value] of [['fullName','نمونه آزمایشی'],['roleTitle','مدیر آزمایشگاه'],['workEmail','test@example.invalid'],['organizationName','مجموعه آزمایشی']]){
+      await run(`const e=document.getElementById(${JSON.stringify(kind+'-'+field)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));return true;`);
+    }
+    await run(`document.getElementById(${JSON.stringify(kind+'-topic')}).click();return true;`);
+    await until(()=>run(`return !!document.querySelector('#${kind}-topic-listbox [role=option]:not([aria-disabled=true])');`));
+    await run(`document.querySelector('#${kind}-topic-listbox [role=option]:not([aria-disabled=true])').click();return true;`);
+    await run(`document.querySelector(${JSON.stringify(formSelector)}+' button[type=submit]').click();return true;`);
+    await until(()=>run(`const s=document.querySelector('[data-inquiry-success="${kind}"]');return !!s && s.getClientRects().length>0;`));
+    const success=await run(`const s=document.querySelector('[data-inquiry-success="${kind}"]');const dialog=s.closest('dialog,[role=dialog]');const rect=dialog.getBoundingClientRect();return {mock:window.__arvicaMockInquiry,icon:s.querySelectorAll('svg').length>=3,heading:document.activeElement===s.querySelector('h2'),close:!!s.querySelector('[data-inquiry-success-close]'),fits:rect.width<=innerWidth+1&&rect.height<=innerHeight+1};`);
+    assert.deepEqual(success,{mock:1,icon:true,heading:true,close:true,fits:true});
+    await run(`document.querySelector('[data-inquiry-success="${kind}"] [data-inquiry-success-close]').click();return true;`);
+    await until(()=>run(kind==='contact'?"return !document.querySelector('#contact-success-title')?.closest('dialog')?.open && document.activeElement?.classList.contains('contact-form__result');":"return !document.querySelector('[aria-labelledby=demo-modal-title]');"));
+    console.log('PASS mock-only inquiry success modal',kind,theme,width);
+  }
   // Real Chromium request traces, not just the HTML's preload inventory.
   // Heavy traffic is replayed against a disposable local origin in the next
   // CI step. No load generation targets the production shared host.
