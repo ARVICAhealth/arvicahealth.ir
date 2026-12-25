@@ -72,7 +72,8 @@ for (const [page, chunk] of pages) {
   }
   const imagePreloads = [...html.matchAll(/<link rel="preload" as="image"[^>]+>/g)].map(x => x[0]);
   const heroMarker = { '': 'hero-platform-', products: 'orbit-hero-', about: 'dish-hero-', solutions: 'island-lab-' }[page];
-  assert.equal(imagePreloads.length, heroMarker ? 1 : 0, `unexpected image preloads: ${shell}`);
+  assert.equal(imagePreloads.length, page === '' ? 4 : heroMarker ? 1 : 0, `unexpected image preloads: ${shell}`);
+  if (page === '') for (const color of ['blue','green','purple']) assert.ok(imagePreloads.some(link => link.includes('mascot-'+color+'-320w-') && link.includes('mascot-'+color+'-560-')), 'missing responsive mascot preload: '+color);
   if (heroMarker) assert.ok(imagePreloads[0].includes(heroMarker), `incorrect hero priority: ${shell}`);
   for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"]+)"/g)) {
     assert.ok((await stat(resolve(dist, `.${url}`))).isFile(), `missing emitted file ${url} referenced by ${shell}`);

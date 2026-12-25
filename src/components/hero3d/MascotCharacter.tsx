@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { MascotConfig, ThemeMode } from '../../config/heroConfig';
+import { heroLayerImageSizes } from '../../config/heroPlatformImage';
 import { rectToPercent } from '../../config/heroLayout';
 
 interface MascotCharacterProps {
@@ -15,7 +16,6 @@ export const MascotCharacter: React.FC<MascotCharacterProps> = ({
   theme,
   parallax,
   isStatic,
-  renderScale = 1,
 }) => {
   const [isBlinking, setIsBlinking] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -100,7 +100,7 @@ export const MascotCharacter: React.FC<MascotCharacterProps> = ({
         <img
           src={config.src}
           srcSet={`${config.smallSrc} 320w, ${config.src} 560w`}
-          sizes={`${Math.ceil(config.rect.width * renderScale)}px`}
+          sizes={heroLayerImageSizes(config.rect.width)}
           decoding="async"
           alt={config.label}
           draggable={false}

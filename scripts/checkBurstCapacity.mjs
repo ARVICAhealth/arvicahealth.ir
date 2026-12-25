@@ -32,8 +32,7 @@ for (const route of routes) {
   // speculative requests or every below-fold image. Pick mobile hero width.
   const urls = new Set();
   for (const match of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="(\/assets\/[^"]+\.(?:js|css|woff2))"[^>]*>/g)) urls.add(match[1]);
-  const hero = html.match(/imagesrcset="(\/assets\/[^"]+?\.(?:webp|png))\s+\d+w/);
-  if (hero) urls.add(hero[1]);
+  for (const hero of html.matchAll(/imagesrcset="(\/assets\/[^"]+?\.(?:webp|png))\s+\d+w/g)) urls.add(hero[1]);
   for (const url of urls) await asset(url, url.slice(1));
   plans.push({path, urls:[...urls]});
 }

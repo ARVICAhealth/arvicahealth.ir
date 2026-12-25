@@ -40,6 +40,7 @@
           radial-gradient(ellipse at 78% 56%, rgba(216, 246, 245, .52), transparent 63%),
           #f9f8ff;
       }
+      #arvica-boot-loader { position: fixed; inset: 0; z-index: 1000; touch-action: none; }
       .dark .arvica-loading-screen {
         color: #f8f5ff;
         background:
@@ -192,7 +193,7 @@
     <link rel="canonical" href="https://arvicahealth.ir/" />
   </head>
   <body>
-    <div id="root">
+    <div id="root" inert></div>
       <main id="arvica-boot-loader" class="arvica-loading-screen" aria-busy="true">
         <div class="arvica-loader-content">
           <picture aria-hidden="true">
@@ -205,7 +206,6 @@
           <a class="arvica-loader-retry" href="">تلاش دوباره</a>
         </div>
       </main>
-    </div>
     <noscript>
       <style>#arvica-boot-loader { display: none; }</style>
       <p style="padding: 2rem; text-align: center; font-family: Tahoma, sans-serif;">برای نمایش سایت، جاوااسکریپت مرورگر خود را فعال کنید.</p>

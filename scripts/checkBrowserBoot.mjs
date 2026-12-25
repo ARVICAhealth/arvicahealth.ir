@@ -13,6 +13,8 @@ const entryCss = html.match(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*data-
 assert.ok(entryCss);
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.txt':'text/plain','.xml':'application/xml'};
 let holdCss = false;
+let holdHero = false;
+let heroRequested = false;
 let cssRequested = false;
 let posts = 0;
 const server = createServer(async (req,res) => {
@@ -25,6 +27,11 @@ const server = createServer(async (req,res) => {
       cssRequested=true;
       const deadline=Date.now()+12_000;
       while(holdCss && Date.now()<deadline) await sleep(35);
+    }
+    if (holdHero && /mascot-blue-(?:320w|560)-[^/]+\.webp$/.test(path)) {
+      heroRequested=true;
+      const deadline=Date.now()+8_000;
+      while(holdHero && Date.now()<deadline) await sleep(25);
     }
     const bytes=await readFile(file);
     res.writeHead(200,{'Content-Type':types[extname(file)] ?? 'application/octet-stream','Cache-Control':'no-store'});
@@ -82,11 +89,26 @@ try {
   assert.equal(posts,0);
   console.log('PASS CSP blocks untrusted inline JavaScript and native form submission');
   await send('POST','/goog/cdp/execute',{cmd:'Emulation.clearDeviceMetricsOverride',params:{}});
+  // Desktop art is above the fold. Deliberately hold one character after
+  // the route commits: the first viewport must stay covered and noninteractive
+  // until the real image is decoded (not until all below-fold assets arrive).
+  holdHero=true;
+  heroRequested=false;
   await send('POST','/url',{url:url+'/?theme=light'});
+  await until(()=>heroRequested);
+  await until(()=>run("return !!document.querySelector('#top h1') && !!document.querySelector('#arvica-boot-loader') && document.querySelector('#root').inert;"));
+  await sleep(250);
+  assert.equal(await run("return !!document.querySelector('#arvica-boot-loader') && document.querySelector('#root').inert;"),true);
+  holdHero=false;
+  await until(()=>run("const img=[...document.querySelectorAll('#top img')].find(x=>x.currentSrc.includes('mascot-blue-'));return !!img?.naturalWidth && !document.querySelector('#arvica-boot-loader') && !document.querySelector('#root').inert;"));
+  console.log('PASS first viewport stays covered until delayed hero character is decoded');
+  assert.equal(await run("return getComputedStyle(document.querySelector('.hero-underline-draw')).animationDelay;"),'1.4s');
+  console.log('PASS original 1.4s underline delay preserved');
   await until(()=>run("return innerWidth>=1000 && !!document.querySelector('#top h1') && document.querySelector('[data-arvica-entry-style]')?.media==='all';"));
   console.log('PASS desktop boot');
 } finally {
   holdCss=false;
+  holdHero=false;
   if(session) await call('DELETE','/session/'+session).catch(()=>{});
   driver.kill();
   server.closeAllConnections();
