@@ -4,6 +4,7 @@
  * minimum splash duration. A stalled/failed asset cannot hide usable content.
  */
 import { scheduleWebAnalytics } from './webAnalytics';
+import { schedulePostHogAnalytics } from './posthogAnalytics';
 
 export const FIRST_VIEWPORT_TIMEOUT_MS = 3000;
 export function intersectsViewport(rect: Pick<DOMRect, 'left'|'right'|'top'|'bottom'|'width'|'height'>, width: number, height: number) {
@@ -60,6 +61,7 @@ export function finishFirstViewport(): boolean {
       root.inert = false;
       starting = false;
       scheduleWebAnalytics();
+      schedulePostHogAnalytics();
     };
     // Give decoded pixels a rendering opportunity without introducing a
     // minimum wait. Reduced-motion users get the same readiness, no fade.

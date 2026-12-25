@@ -15,6 +15,9 @@ jobs:
     name: Verify website
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      VITE_POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}
+      VITE_POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

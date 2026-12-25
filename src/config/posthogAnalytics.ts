@@ -1,0 +1,100 @@
+import type { CaptureResult } from 'posthog-js';
+import { getSitePagePath, resolveSitePage } from './sitePages';
+
+const HOSTS = new Set(['arvicahealth.ir', 'www.arvicahealth.ir']);
+export const POSTHOG_ALLOWED_HOST = 'https://us.i.posthog.com';
+export function validPostHogHost(host: unknown): boolean { return host === POSTHOG_ALLOWED_HOST; }
+const EVENTS = new Set(['$pageview', '$pageleave', '$web_vitals']);
+type Privacy = { doNotTrack?: string | null; globalPrivacyControl?: boolean };
+
+export function publicPath(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  try {
+    const url = new URL(raw);
+    const page = resolveSitePage(url.pathname);
+    if (url.protocol !== 'https:' || !HOSTS.has(url.hostname) || url.port || url.username || url.password || page === 'notfound') return null;
+    return url.origin + getSitePagePath(page);
+  } catch { return null; }
+}
+
+export function eligible(url: string, privacy: Privacy): boolean {
+  return privacy.globalPrivacyControl !== true && !['1', 'yes'].includes(privacy.doNotTrack ?? '') && !!publicPath(url);
+}
+
+// Deliberately allow only standard web analytics fields; no DOM, text, form
+// data, identified user profiles, query strings, hashes or full referrer URLs.
+const SAFE_FIELDS = new Set([
+  'distinct_id', 'token', '$cookieless_mode', '$process_person_profile',
+  '$lib', '$lib_version', '$browser', '$browser_version', '$os', '$os_version',
+  '$device_type', '$screen_height', '$screen_width', '$viewport_height', '$viewport_width',
+  '$session_id', '$window_id', '$pageview_id', '$prev_pageview_id', '$prev_pageview_duration',
+  '$prev_pageview_max_scroll', '$prev_pageview_last_scroll', '$prev_pageview_max_content',
+  '$prev_pageview_last_content', '$referring_domain', '$is_first_event', '$host', '$pathname',
+]);
+export function sanitizeEvent(event: CaptureResult): CaptureResult | null {
+  if (!event || !EVENTS.has(event.event)) return null;
+  const raw = event.properties ?? {};
+  const url = publicPath(raw.$current_url);
+  if (!url) return null;
+  const properties: Record<string, unknown> = {};
+  for (const [k,v] of Object.entries(raw)) {
+    if (SAFE_FIELDS.has(k) && (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')) properties[k] = v;
+    if (event.event === '$web_vitals' && /^\$web_vitals_(LCP|INP|CLS|FCP|TTFB)_value$/.test(k) && typeof v === 'number' && Number.isFinite(v)) properties[k] = v;
+  }
+  properties.$current_url = url;
+  properties.$host = new URL(url).hostname;
+  properties.$pathname = new URL(url).pathname;
+  properties.$process_person_profile = false;
+  try {
+    const referrer = new URL(String(raw.$referrer));
+    if (['https:', 'http:'].includes(referrer.protocol)) {
+      properties.$referrer = referrer.origin;
+      properties.$referring_domain = referrer.hostname;
+    }
+  } catch { properties.$referrer = '$direct'; properties.$referring_domain = '$direct'; }
+  if (raw.$prev_pageview_pathname && typeof raw.$prev_pageview_pathname === 'string') {
+    const page = resolveSitePage(raw.$prev_pageview_pathname.split(/[?#]/)[0]);
+    if (page !== 'notfound') properties.$prev_pageview_pathname = getSitePagePath(page);
+  }
+  return { event: event.event, uuid: event.uuid, timestamp: event.timestamp, properties };
+}
+
+let started = false;
+export function schedulePostHogAnalytics(): void {
+  if (started || typeof window === 'undefined' || document.documentElement.hasAttribute('data-static-preview') || !eligible(location.href, navigator as Navigator & Privacy)) return;
+  const token = import.meta.env?.VITE_POSTHOG_PROJECT_TOKEN;
+  const host = import.meta.env?.VITE_POSTHOG_HOST;
+  if (!token || !validPostHogHost(host)) {
+    if (import.meta.env?.DEV) console.error('VITE_POSTHOG_PROJECT_TOKEN or VITE_POSTHOG_HOST variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once PostHog is configured.');
+    return;
+  }
+  started = true;
+  const start = () => {
+    void import('./posthogSdk').then(({default: posthog}) => {
+      if (!eligible(location.href, navigator as Navigator & Privacy)) return;
+      posthog.init(token, {
+        api_host: host,
+        defaults: '2026-08-30',
+        cookieless_mode: 'always',
+        person_profiles: 'never',
+        autocapture: false,
+        rageclick: false,
+        capture_heatmaps: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        disable_product_tours: true,
+        disable_conversations: true,
+        disable_web_experiments: true,
+        disable_external_dependency_loading: true,
+        capture_exceptions: false,
+        advanced_disable_flags: true,
+        capture_pageview: 'history_change',
+        capture_pageleave: true,
+        capture_performance: { web_vitals: true, web_vitals_attribution: false },
+        respect_dnt: true,
+        before_send: event => eligible(location.href, navigator as Navigator & Privacy) ? sanitizeEvent(event) : null,
+      });
+    }).catch(() => { /* analytics failures must not break the website */ });
+  };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(start, {timeout: 1500}); else globalThis.setTimeout(start, 0);
+}
