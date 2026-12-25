@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, ChevronDown, Info, X } from 'lucide-react';
+import { AlertCircle, ChevronDown, X } from 'lucide-react';
 import type { ThemeMode } from '../config/heroConfig';
 import { ThemedSelect } from './ThemedSelect';
+import { InquirySuccessPanel } from './InquirySuccessPanel';
 import {
   createEmptyDemoRequest,
   DEMO_ORGANIZATION_TYPES,
@@ -160,6 +161,10 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (isOpen && delivery.status === 'sent') dialogRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
+  }, [isOpen, delivery.status]);
+
   if (!isOpen || typeof document === 'undefined') return null;
 
   const controlClass = `h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition-colors focus-visible:border-violet-500 focus-visible:ring-2 focus-visible:ring-violet-500/25 ${
@@ -218,13 +223,16 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
         aria-labelledby="demo-modal-title"
         aria-describedby="demo-modal-description"
         tabIndex={-1}
-        className={`w-full max-w-[760px] overflow-y-auto overscroll-contain rounded-3xl border p-4 shadow-2xl sm:p-7 ${
+        className={`w-full ${delivery.status === 'sent' ? 'max-w-md' : 'max-w-[760px]'} overflow-y-auto overscroll-contain rounded-3xl border p-4 shadow-2xl sm:p-7 ${
           isDark
             ? 'max-h-[calc(100dvh-1rem)] border-violet-300/20 bg-[#151238] text-white shadow-black/40 sm:max-h-[calc(100dvh-2.5rem)]'
             : 'max-h-[calc(100dvh-1rem)] border-indigo-100 bg-[#FCFBFF] text-[#110D3C] shadow-indigo-950/20 sm:max-h-[calc(100dvh-2.5rem)]'
         }`}
         onMouseDown={(event) => event.stopPropagation()}
       >
+        {delivery.status === 'sent' ? (
+          <InquirySuccessPanel kind="demo" theme={theme} titleId="demo-modal-title" descriptionId="demo-modal-description" onClose={closeDialog} />
+        ) : (<>
         <div className="mb-5 flex items-start justify-between gap-4 sm:mb-6">
           <div className="min-w-0">
             <h2 id="demo-modal-title" data-autofocus tabIndex={-1} className="text-lg font-bold sm:text-2xl">
@@ -246,15 +254,6 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
           </button>
         </div>
 
-        <div className={`mb-5 flex items-start gap-2.5 rounded-2xl border p-3 text-xs leading-5 sm:text-sm ${
-          isDark
-            ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-100/90'
-            : 'border-amber-300/50 bg-amber-50 text-amber-950'
-        }`}>
-          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <p>اطلاعات کاری فرم همراه با زمان ارسال و دسته‌بندی کلی دستگاه و مرورگر، برای پیگیری به صندوق ایمیل آرویکا ارسال می‌شود. از وارد کردن اطلاعات بیمار یا پرونده پزشکی خودداری کنید.</p>
-        </div>
-
         <form method="post" autoComplete="off" onSubmit={handleSubmit} noValidate className="form-control-scope space-y-4" data-form-theme={theme}
           onBlur={(event) => {
             const target = event.target;
@@ -263,7 +262,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
             if (Object.hasOwn(form, field)) markTouched(field);
           }}>
           <div aria-hidden="true" className="sr-only"><input tabIndex={-1} autoComplete="off" name="website" value={delivery.honeypot} onChange={e=>delivery.setHoneypot(e.target.value)} /></div>
-          <fieldset disabled={delivery.status === 'sending' || delivery.status === 'sent'} className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+          <fieldset disabled={delivery.status === 'sending'} className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
             <Field id="demo-fullName" label="نام و نام خانوادگی" isDark={isDark} required error={errors.fullName}>
               <input
                 id="demo-fullName"
@@ -386,7 +385,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 <ChevronDown className="h-4 w-4" />
               </span>
             </summary>
-            <fieldset disabled={delivery.status === 'sending' || delivery.status === 'sent'} className={`grid grid-cols-1 gap-x-4 gap-y-4 border-t px-3.5 pb-3.5 pt-4 sm:grid-cols-2 ${
+            <fieldset disabled={delivery.status === 'sending'} className={`grid grid-cols-1 gap-x-4 gap-y-4 border-t px-3.5 pb-3.5 pt-4 sm:grid-cols-2 ${
               isDark ? 'border-white/10' : 'border-indigo-100'
             }`}>
               <Field id="demo-organizationType" label="نوع مجموعه" isDark={isDark} optional error={errors.organizationType}>
@@ -437,17 +436,15 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
             فقط اطلاعات کاری لازم برای هماهنگی دمو را وارد کنید. از ثبت اطلاعات بیماران، پرونده پزشکی یا شناسه‌های حساس خودداری کنید.
           </p>
 
-          {(delivery.status === 'sent' || delivery.status === 'error') && (
-            <p role="status" aria-live="polite" className={`rounded-2xl border p-3.5 text-sm leading-6 ${
-              delivery.status === 'sent' ? (isDark ? 'border-emerald-300/20 bg-emerald-300/[0.07] text-emerald-100' : 'border-emerald-300 bg-emerald-50 text-emerald-950') : (isDark ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-100' : 'border-amber-300/50 bg-amber-50 text-amber-950')
-            }`}>
-              {delivery.message}
+          {delivery.status === 'error' && (
+            <p role="status" aria-live="polite" className={`flex items-start gap-2 rounded-2xl border p-3.5 text-sm leading-6 ${isDark ? 'border-amber-300/20 bg-amber-300/[0.06] text-amber-100' : 'border-amber-300/50 bg-amber-50 text-amber-950'}`}>
+              <AlertCircle aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />{delivery.message}
             </p>
           )}
 
           <button
             type="submit"
-            disabled={delivery.status === 'sending' || delivery.status === 'sent'}
+            disabled={delivery.status === 'sending'}
             data-signature-button="primary"
             className="h-12 w-full cursor-pointer rounded-2xl px-5 text-sm font-bold text-white shadow-lg shadow-violet-950/15 outline-none transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white active:scale-[0.99] dark:focus-visible:ring-offset-[#151238] sm:h-13"
             style={{
@@ -456,9 +453,11 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 : 'linear-gradient(100deg, #211975 0%, #613AD8 100%)',
             }}
           >
-            {delivery.status === 'sending' ? 'در حال ارسال…' : delivery.status === 'sent' ? 'درخواست دریافت شد' : 'ارسال درخواست دمو'}
+            {delivery.status === 'sending' ? 'در حال ارسال…' : 'ارسال درخواست دمو'}
           </button>
+          <a href="/privacy/" target="_blank" rel="noopener noreferrer" className={`block text-center text-xs font-medium underline-offset-4 hover:underline focus-visible:outline-violet-500 ${isDark ? 'text-violet-300' : 'text-violet-700'}`}>سیاست حریم خصوصی</a>
         </form>
+        </>)}
       </section>
     </div>,
     document.body
