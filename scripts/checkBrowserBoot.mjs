@@ -106,6 +106,25 @@ try {
   console.log('PASS original 1.4s underline delay preserved');
   await until(()=>run("return innerWidth>=1000 && !!document.querySelector('#top h1') && document.querySelector('[data-arvica-entry-style]')?.media==='all';"));
   console.log('PASS desktop boot');
+  // The approved cleanup applies only to Products. Verify all content is
+  // still present as plain definition rows (not floating badge/cards),
+  // and the interactive demo and details remain usable in both themes.
+  for (const [width,height] of [[320,568],[390,844],[768,1024],[1440,900],[3840,2160]]) {
+    for (const theme of ['light','dark']) {
+      await send('POST','/goog/cdp/execute',{cmd:'Emulation.setDeviceMetricsOverride',params:{width,height,deviceScaleFactor:1,mobile:width<768}});
+      await send('POST','/url',{url:url+'/products/?theme='+theme});
+      await until(()=>run(`return location.pathname==='/products/' && location.search===${JSON.stringify('?theme='+theme)} && Boolean(document.querySelector('#product-platform')) && !document.querySelector('#arvica-boot-loader');`));
+      const result=await run("const sections=['#product-platform','#product-assistants'].map(id=>document.querySelector(id));return {counts:sections.map(x=>x.querySelectorAll('.prod-orbit__info-row').length),labels:sections.map(x=>Array.from(x.querySelectorAll('.prod-orbit__info-row dt')).map(e=>e.textContent)),badges:document.querySelectorAll('.prod-orbit__index').length,overflow:[...document.querySelectorAll('.prod-orbit__info-row, .prod-orbit__info-row dd')].some(e=>e.scrollWidth>e.clientWidth+2),tabs:document.querySelectorAll('.detail-tabs [role=tab]').length,detail:sections.every(x=>x.querySelector('details summary')),art:Boolean(document.querySelector('.prod-orbit__art--crew img')),dark:document.documentElement.classList.contains('dark')};");
+      assert.deepEqual(result.counts,[3,3]);
+      assert.deepEqual(result.labels,[['چیست؟','برای چه کسانی؟','چرا این محصول؟'],['چیست؟','برای چه کسانی؟','چرا این محصول؟']]);
+      assert.equal(result.badges,0); assert.equal(result.overflow,false);
+      assert.equal(result.tabs,4); assert.equal(result.detail,true); assert.equal(result.art,true);
+      assert.equal(result.dark,theme==='dark');
+      await run("document.querySelectorAll('.detail-tabs [role=tab]')[3].click();document.querySelector('#product-assistants details summary').click();return true;");
+      await until(()=>run("return document.querySelectorAll('.detail-tabs [role=tab]')[3].getAttribute('aria-selected')==='true' && document.querySelector('#product-assistants details').open;"));
+      console.log('PASS Products editorial rows, tabs and details',width,height,theme);
+    }
+  }
 } finally {
   holdCss=false;
   holdHero=false;
