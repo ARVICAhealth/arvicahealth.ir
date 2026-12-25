@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AlertCircle, Check, Mail } from 'lucide-react';
 import { ThemedSelect } from './ThemedSelect';
+import { InquirySuccessPanel } from './InquirySuccessPanel';
 import type { ThemeMode } from '../config/heroConfig';
 import {
   createEmptyDemoRequest,
@@ -66,6 +67,16 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
   const [submissionAttempted, setSubmissionAttempted] = useState(false);
   const errors = getVisibleContactErrors(form, touched, submissionAttempted);
   const delivery = useInquirySubmission('contact');
+  const successDialog = useRef<HTMLDialogElement>(null);
+  const successStatus = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (delivery.status !== 'sent') return;
+    const dialog = successDialog.current;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
+  }, [delivery.status]);
 
   useEffect(() => {
     const topic = DEMO_TOPIC_OPTIONS.some((option) => option.value === initialSubject) ? initialSubject : '';
@@ -146,9 +157,7 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
             </div>
             <span className="shrink-0 text-xs text-slate-500 dark:text-indigo-200/60"><span className="form-required-mark text-violet-600">*</span> موارد ضروری</span>
           </div>
-
-        <p id="contact-privacy" className="mb-5 text-sm leading-7 text-slate-600 dark:text-indigo-200/80">اطلاعات کاری فرم همراه با زمان ارسال و دسته‌بندی کلی دستگاه و مرورگر، برای پیگیری به صندوق ایمیل آرویکا ارسال می‌شود. لطفاً اطلاعات بیمار یا پرونده پزشکی را وارد نکنید.</p>
-        <form method="post" autoComplete="off" aria-describedby="contact-privacy" onSubmit={handleSubmit} noValidate className="contact-form form-control-scope space-y-5" data-contact-theme={theme} data-form-theme={theme}
+        <form method="post" autoComplete="off" onSubmit={handleSubmit} noValidate className="contact-form form-control-scope space-y-5" data-contact-theme={theme} data-form-theme={theme}
           onBlur={(event) => {
             const target = event.target;
             if (!(target instanceof HTMLElement) || !target.id.startsWith('contact-')) return;
@@ -232,14 +241,20 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
             <button type="submit" disabled={delivery.status === 'sending' || delivery.status === 'sent'} className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-l from-[#6D39E8] to-[#35219B] px-6 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-12px_rgba(72,40,178,0.65)] transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none">
               <span>{delivery.status === 'sending' ? 'در حال ارسال…' : delivery.status === 'sent' ? 'درخواست دریافت شد' : 'ارسال پیام'}</span><Check aria-hidden="true" className="h-4 w-4" />
             </button>
+            <a href="/privacy/" target="_blank" rel="noopener noreferrer" className="mt-3 block text-center text-xs font-medium text-violet-700 underline-offset-4 hover:underline focus-visible:outline-violet-500 dark:text-violet-300">سیاست حریم خصوصی</a>
           </div>
           {(delivery.status === 'sent' || delivery.status === 'error') && (
-            <p className={`contact-form__result flex items-start gap-2 rounded-xl border px-4 py-3 text-sm font-semibold leading-6 ${delivery.status === 'error' ? (isDark ? 'border-rose-300/20 bg-rose-300/[0.07] text-rose-100' : 'border-rose-300 bg-rose-50 text-rose-950') : isDark ? 'border-emerald-300/20 bg-emerald-300/[0.07] text-emerald-100' : 'border-emerald-300/60 bg-emerald-50 text-emerald-950'}`} role="status">
+            <p ref={successStatus} tabIndex={-1} className={`contact-form__result flex items-start gap-2 rounded-xl border px-4 py-3 text-sm font-semibold leading-6 ${delivery.status === 'error' ? (isDark ? 'border-rose-300/20 bg-rose-300/[0.07] text-rose-100' : 'border-rose-300 bg-rose-50 text-rose-950') : isDark ? 'border-emerald-300/20 bg-emerald-300/[0.07] text-emerald-100' : 'border-emerald-300/60 bg-emerald-50 text-emerald-950'}`} role="status">
               {delivery.status === 'error' ? <AlertCircle aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" /> : <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />}
               <span>{delivery.message}</span>
             </p>
           )}
         </form>
+        {delivery.status === 'sent' && (
+          <dialog ref={successDialog} aria-labelledby="contact-success-title" aria-describedby="contact-success-description" onClose={() => successStatus.current?.focus({ preventScroll: true })} className={`fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-11/12 max-w-md overflow-y-auto rounded-[1.75rem] border p-5 shadow-2xl backdrop:bg-slate-950/65 backdrop:backdrop-blur-sm sm:p-7 ${isDark ? 'border-violet-300/20 bg-[#151238] text-white' : 'border-indigo-100 bg-[#FCFBFF] text-[#110D3C]'}`}>
+            <InquirySuccessPanel kind="contact" theme={theme} titleId="contact-success-title" descriptionId="contact-success-description" onClose={() => successDialog.current?.close()} />
+          </dialog>
+        )}
         </section>
 
       </div>
