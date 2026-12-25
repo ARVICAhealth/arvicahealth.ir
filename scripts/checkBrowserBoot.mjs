@@ -91,19 +91,22 @@ try {
   assert.equal(posts,0);
   console.log('PASS CSP blocks untrusted inline JavaScript and native form submission');
   await send('POST','/goog/cdp/execute',{cmd:'Emulation.clearDeviceMetricsOverride',params:{}});
-  // Desktop art is above the fold. Deliberately hold one character after
-  // the route commits: the first viewport must stay covered and noninteractive
-  // until the real image is decoded (not until all below-fold assets arrive).
+  // Deliberately stall above-the-fold artwork. The committed page must become
+  // usable while the image remains held; the loader must not wait for the
+  // network. The artwork still appears once the request completes.
   holdHero=true;
   heroRequested=false;
   await send('POST','/url',{url:url+'/?theme=light'});
   await until(()=>heroRequested);
-  await until(()=>run("return !!document.querySelector('#top h1') && !!document.querySelector('#arvica-boot-loader') && document.querySelector('#root').inert;"));
-  await sleep(250);
-  assert.equal(await run("return !!document.querySelector('#arvica-boot-loader') && document.querySelector('#root').inert;"),true);
+  await until(()=>run("return !!document.querySelector('#top h1');"));
+  const committedAt=Date.now();
+  await until(()=>run("const loader=document.querySelector('#arvica-boot-loader');return !!document.querySelector('#top h1') && !document.querySelector('#root').inert && (!loader||getComputedStyle(loader).pointerEvents==='none');"),1800);
+  const revealDelay=Date.now()-committedAt;
+  assert.ok(revealDelay<1800,'Slow artwork must not block a committed page');
+  assert.equal(await run("const img=[...document.querySelectorAll('#top img')].find(x=>x.src.includes('mascot-blue-'));return !!img && img.naturalWidth===0;"),true,'Delayed artwork must still be held at reveal');
   holdHero=false;
-  await until(()=>run("const img=[...document.querySelectorAll('#top img')].find(x=>x.currentSrc.includes('mascot-blue-'));return !!img?.naturalWidth && !document.querySelector('#arvica-boot-loader') && !document.querySelector('#root').inert;"));
-  console.log('PASS first viewport stays covered until delayed hero character is decoded');
+  await until(()=>run("const img=[...document.querySelectorAll('#top img')].find(x=>x.src.includes('mascot-blue-'));return !!img?.naturalWidth && !document.querySelector('#arvica-boot-loader');"));
+  console.log('PASS page usable before delayed hero artwork arrives',revealDelay+'ms');
   assert.equal(await run("return getComputedStyle(document.querySelector('.hero-underline-draw')).animationDelay;"),'1.4s');
   console.log('PASS original 1.4s underline delay preserved');
   await until(()=>run("return innerWidth>=1000 && !!document.querySelector('#top h1') && document.querySelector('[data-arvica-entry-style]')?.media==='all';"));

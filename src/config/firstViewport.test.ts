@@ -1,25 +1,38 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { intersectsViewport, settleBeforeDeadline } from './firstViewport';
+import { FIRST_VIEWPORT_FADE_DEADLINE_MS, FIRST_VIEWPORT_FADE_MS } from './firstViewport';
 
-test('first paint only considers artwork intersecting the current viewport', () => {
-  const r = {left: 16, right: 100, top: 800, bottom: 900, width: 84, height: 100};
-  assert.equal(intersectsViewport(r, 390, 844), true);
-  assert.equal(intersectsViewport({...r, top: 844, bottom: 944}, 390, 844), false);
-  assert.equal(intersectsViewport({...r, right: 0, left: -84}, 390, 844), false);
-  assert.equal(intersectsViewport({...r, width: 0}, 390, 844), false);
+test('first-route splash fade has a short bounded duration', () => {
+  assert.ok(FIRST_VIEWPORT_FADE_MS > 0);
+  assert.ok(FIRST_VIEWPORT_FADE_DEADLINE_MS >= FIRST_VIEWPORT_FADE_MS);
+  assert.ok(FIRST_VIEWPORT_FADE_DEADLINE_MS <= 250);
 });
 
-test('readiness resolves immediately when ready or failed, and is bounded if stalled', async () => {
-  await settleBeforeDeadline([Promise.resolve(), Promise.reject(new Error('offline'))], 2000);
-  let unblock!: () => void;
-  const held = new Promise<void>(resolve => { unblock = resolve; });
-  let done = false;
-  const waiting = settleBeforeDeadline([held], 1000).then(() => {done = true;});
-  await Promise.resolve();
-  assert.equal(done, false);
-  unblock();
-  await waiting;
-  assert.equal(done, true);
-  await settleBeforeDeadline([new Promise(() => {})], 10);
+test('route becomes interactive even when the outgoing fade stalls', async () => {
+  const { finishFirstViewport } = await import('./firstViewport');
+  const root = { inert: true };
+  let removed = false;
+  const attributes = new Map<string, string>();
+  const loader = {
+    style: { pointerEvents: '' },
+    setAttribute: (key:string, value:string) => attributes.set(key,value),
+    animate: () => ({ finished: new Promise(() => {}) }),
+    remove: () => { removed=true; },
+  };
+  const originalDocument = Object.getOwnPropertyDescriptor(globalThis,'document');
+  const originalMatchMedia = Object.getOwnPropertyDescriptor(globalThis,'matchMedia');
+  Object.defineProperty(globalThis,'document',{configurable:true,value:{hidden:false,documentElement:{hasAttribute:()=>false},getElementById:(id:string)=>id==='root'?root:loader}});
+  Object.defineProperty(globalThis,'matchMedia',{configurable:true,value:()=>({matches:false})});
+  try {
+    assert.equal(finishFirstViewport(),true);
+    assert.equal(root.inert,false);
+    assert.equal(loader.style.pointerEvents,'none');
+    assert.equal(attributes.get('aria-hidden'),'true');
+    assert.equal(removed,false);
+    await new Promise(resolve=>setTimeout(resolve,FIRST_VIEWPORT_FADE_DEADLINE_MS+25));
+    assert.equal(removed,true);
+  } finally {
+    if(originalDocument) Object.defineProperty(globalThis,'document',originalDocument);else Reflect.deleteProperty(globalThis,'document');
+    if(originalMatchMedia) Object.defineProperty(globalThis,'matchMedia',originalMatchMedia);else Reflect.deleteProperty(globalThis,'matchMedia');
+  }
 });
