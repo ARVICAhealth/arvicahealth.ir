@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { extname, resolve, sep } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 const dist = resolve(process.argv[2] ?? 'dist');
@@ -63,7 +64,7 @@ try {
   session=created.sessionId;
   const send=(method,path,body)=>call(method,'/session/'+session+path,body);
   const run=script=>send('POST','/execute/sync',{script,args:[]});
-  await send('POST','/goog/cdp/execute',{cmd:'Page.addScriptToEvaluateOnNewDocument',params:{source:"window.__arvicaCspViolations=[];document.addEventListener('securitypolicyviolation',e=>window.__arvicaCspViolations.push(e.effectiveDirective));"}});
+  await send('POST','/goog/cdp/execute',{cmd:'Page.addScriptToEvaluateOnNewDocument',params:{source:"window.__arvicaCspViolations=[];window.__arvicaLcp=0;window.__arvicaCls=0;document.addEventListener('securitypolicyviolation',e=>window.__arvicaCspViolations.push(e.effectiveDirective));try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__arvicaLcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__arvicaCls+=e.value}).observe({type:'layout-shift',buffered:true});}catch{}"}});
   await send('POST','/goog/cdp/execute',{cmd:'Emulation.setDeviceMetricsOverride',params:{width:390,height:844,deviceScaleFactor:2,mobile:true}});
   holdCss=true;
   await send('POST','/url',{url:url+'/?theme=light'});
@@ -125,6 +126,48 @@ try {
       console.log('PASS Products editorial rows, tabs and details',width,height,theme);
     }
   }
+  // Real Chromium request traces, not just the HTML's preload inventory.
+  // Heavy traffic is replayed against a disposable local origin in the next
+  // CI step. No load generation targets the production shared host.
+  const traffic=[];
+  const routes=['/','/products/','/solutions/','/about/','/contact/'];
+  const resources=()=>run("return [...new Set(performance.getEntriesByType('resource').map(e=>new URL(e.name)).filter(u=>u.origin===location.origin).map(u=>u.pathname))];");
+  await send('POST','/goog/cdp/execute',{cmd:'Network.enable',params:{}});
+  for(const device of ['mobile','desktop']){
+    const mobile=device==='mobile';
+    await send('POST','/goog/cdp/execute',{cmd:'Emulation.setDeviceMetricsOverride',params:{width:mobile?390:1440,height:mobile?844:900,deviceScaleFactor:mobile?2:1,mobile}});
+    for(const route of routes){
+      const slow=mobile&&route==='/';
+      if(slow){
+        await send('POST','/goog/cdp/execute',{cmd:'Network.emulateNetworkConditions',params:{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:75000}});
+        await send('POST','/goog/cdp/execute',{cmd:'Emulation.setCPUThrottlingRate',params:{rate:4}});
+      }
+      await send('POST','/url',{url:url+route+'?theme=light'});
+      await until(()=>run(`return location.pathname===${JSON.stringify(route)} && !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && !document.querySelector('#root').inert;`),25000);
+      const first=await resources();
+      const metrics=await run("return {ready:Math.round(performance.now()),fcp:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0),lcp:Math.round(window.__arvicaLcp||0),cls:Number((window.__arvicaCls||0).toFixed(3))};");
+      if(slow){
+        console.log('PASS controlled slow-mobile first viewport',JSON.stringify(metrics));
+        await send('POST','/goog/cdp/execute',{cmd:'Network.emulateNetworkConditions',params:{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1}});
+        await send('POST','/goog/cdp/execute',{cmd:'Emulation.setCPUThrottlingRate',params:{rate:1}});
+      }
+      // Sweep the actual route to discover the artwork/components requested
+      // when a visitor scrolls. Inactive carousels are not force-prefetched.
+      const length=await run("return document.documentElement.scrollHeight;");
+      const step=mobile?650:720;
+      for(let y=0;y<length;y+=step){
+        await run(`window.scrollTo({top:${y},behavior:'instant'});return true;`);
+        await sleep(70);
+      }
+      await run("window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});return true;");
+      await sleep(750);
+      const full=await resources();
+      assert.ok(first.some(p=>p.endsWith('.js'))&&full.some(p=>p.endsWith('.css')),'Missing real browser request trace');
+      traffic.push({device,route,first,full:[...new Set([...first,...full])],metrics});
+      console.log('PASS browser traffic trace',device,route,first.length,full.length);
+    }
+  }
+  await writeFile(resolve(process.env.RUNNER_TEMP??tmpdir(),'arvica-browser-traffic.json'),JSON.stringify(traffic));
 } finally {
   holdCss=false;
   holdHero=false;

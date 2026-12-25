@@ -35,6 +35,8 @@ jobs:
         run: node scripts/checkBurstCapacity.mjs
       - name: Verify real Chromium boot and routes
         run: node scripts/checkBrowserBoot.mjs
+      - name: Replay realistic Chromium traffic bursts
+        run: node scripts/checkTrafficResilience.mjs
       - name: Verify release manifest
         run: python3 deploy/release.py --dry-run
       - name: Deploy to HiData and verify CDN

@@ -31,7 +31,7 @@ test('CDN uses only HiData, caches immutable files and briefly caches public rou
     assert.equal(calls.length,5);
     const blocked=await worker.fetch(new Request('https://www.arvicahealth.ir/.env?secret=private'));
     assert.equal(blocked.status,404);
-    assert.equal(calls[5].url,'https://arvicahealth.ir/arvica-release-nonexistent');
+    assert.equal(calls.length,5);
     assert.equal(blocked.headers.get('Cache-Control'),'no-store');
   } finally {globalThis.fetch=original;}
 });
@@ -39,7 +39,7 @@ test('CDN preserves status, rejects caching errors and rewrites same-origin redi
   const original=globalThis.fetch;
   try{
     globalThis.fetch=async()=>new Response('missing',{status:404,headers:{'Cache-Control':'public','Set-Cookie':'private=1','WWW-Authenticate':'Basic'}});
-    const missing=await worker.fetch(new Request('https://www.arvicahealth.ir/not-found'));
+    const missing=await worker.fetch(new Request('https://www.arvicahealth.ir/not-found',{headers:{Accept:'text/html'}}));
     assert.equal(missing.status,404);
     assert.equal(missing.headers.has('Set-Cookie'),false);
     assert.equal(missing.headers.has('WWW-Authenticate'),false);
@@ -50,4 +50,43 @@ test('CDN preserves status, rejects caching errors and rewrites same-origin redi
     globalThis.fetch=async()=>new Response(null,{status:302,headers:{Location:'https://untrusted.invalid/'}});
     assert.equal((await worker.fetch(new Request('https://www.arvicahealth.ir/products'))).status,502);
   }finally{globalThis.fetch=original;}
+});
+
+test('ordinary client-only query strings reuse the edge; verification and retry bypass',async()=>{
+  const original=globalThis.fetch;
+  const calls=[];
+  globalThis.fetch=async(url,options)=>{calls.push({url:url.href,options});return new Response('html',{headers:{'Cache-Control':'public, max-age=14400'}})};
+  try{
+    for(const query of ['?theme=dark','?subject=consultation','?utm_source=test']){
+      const res=await worker.fetch(new Request('https://www.arvicahealth.ir/products/'+query));
+      assert.equal(res.headers.get('Cache-Control'),'no-cache, max-age=0, must-revalidate');
+    }
+    assert.ok(calls.every(c=>c.url==='https://arvicahealth.ir/products/' && c.options.cf.cacheTtlByStatus['200-299']===30));
+    for(const query of ['?release=abc','?arvica-retry=1']){
+      const res=await worker.fetch(new Request('https://www.arvicahealth.ir/products/'+query));
+      assert.equal(res.headers.get('Cache-Control'),'no-store');
+      assert.equal(calls.at(-1).options.cf.cacheTtl,0);
+    }
+    await worker.fetch(new Request('https://www.arvicahealth.ir/arvica-release-nonexistent?release=abc'));
+    assert.equal(calls.at(-1).url,'https://arvicahealth.ir/arvica-release-nonexistent');
+  }finally{globalThis.fetch=original;}
+});
+test('one thousand irrelevant burst requests never hit the shared origin; branded 404 stays available',async()=>{
+  const original=globalThis.fetch;
+  let upstream=0;
+  globalThis.fetch=async(url,options)=>{upstream++;assert.equal(url.pathname,'/arvica-release-nonexistent');assert.equal(options.cf.cacheTtlByStatus['404'],30);return new Response('branded',{status:404})};
+  try{
+    const res=await Promise.all(Array.from({length:1000},(_,i)=>worker.fetch(new Request('https://www.arvicahealth.ir/missing-resource-'+i+'.txt'))));
+    assert.ok(res.every(r=>r.status===404 && r.headers.get('Cache-Control')==='no-store'));
+    assert.equal(upstream,0);
+    const html=await worker.fetch(new Request('https://www.arvicahealth.ir/old-page',{headers:{Accept:'text/html'}}));
+    assert.equal(html.status,404);assert.equal(await html.text(),'branded');assert.equal(upstream,1);
+    assert.equal(html.headers.get('Cache-Control'),'no-store');
+  }finally{globalThis.fetch=original;}
+});
+test('origin errors return retryable no-store responses without a separate site',async()=>{
+  const original=globalThis.fetch;
+  globalThis.fetch=async()=>{throw new Error('upstream connection failed')};
+  try{const res=await worker.fetch(new Request('https://www.arvicahealth.ir/'));assert.equal(res.status,503);assert.equal(res.headers.get('Retry-After'),'5');assert.equal(res.headers.get('Cache-Control'),'no-store')}
+  finally{globalThis.fetch=original;}
 });
