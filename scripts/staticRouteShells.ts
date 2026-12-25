@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import type { Manifest, Plugin, ResolvedConfig } from 'vite';
-import { HERO_PLATFORM_IMAGE_SIZES } from '../src/config/heroPlatformImage.ts';
+import { HERO_PLATFORM_IMAGE_SIZES, heroLayerImageSizes } from '../src/config/heroPlatformImage.ts';
 import { PRODUCT_HERO_IMAGE_SIZES, ABOUT_HERO_IMAGE_SIZES, SOLUTIONS_LAB_HERO_IMAGE_SIZES } from '../src/config/routeHeroImages.ts';
 import { getSiteMetadata } from '../src/config/siteMetadata.ts';
 import { getSitePagePath, SITE_PAGE_IDS, type SitePageId } from '../src/config/sitePages.ts';
@@ -84,12 +84,26 @@ const HERO_PRELOADS: Partial<Record<SitePageId, ResponsivePreload>> = {
 function routeHeroPreload(manifest: Manifest, base: string, page: SitePageId) {
   const hero = HERO_PRELOADS[page];
   if (!hero) return '';
-  const srcset = hero.sources.map(([key, width]) => {
-    const asset = manifest[key];
-    if (!asset) throw new Error(`Missing Vite manifest image: ${key}`);
-    return `${base}${asset.file} ${width}w`;
-  }).join(', ');
-  return `<link rel="preload" as="image" imagesrcset="${escapeAttr(srcset)}" imagesizes="${escapeAttr(hero.sizes)}" fetchpriority="high">`;
+  const render = (art: ResponsivePreload, priority: 'high' | 'auto') => {
+    const srcset = art.sources.map(([key, width]) => {
+      const asset = manifest[key];
+      if (!asset) throw new Error(`Missing Vite manifest image: ${key}`);
+      return `${base}${asset.file} ${width}w`;
+    }).join(', ');
+    return `<link rel="preload" as="image" imagesrcset="${escapeAttr(srcset)}" imagesizes="${escapeAttr(art.sizes)}" fetchpriority="${priority}">`;
+  };
+  const preloads = [render(hero, 'high')];
+  // The three independent mascot files used to start only after the React
+  // route committed. Discover the same responsive candidates in the HTML.
+  if (page === 'home') {
+    for (const [color, width] of [['blue',232],['green',188],['purple',217]] as const) {
+      preloads.push(render({sizes: heroLayerImageSizes(width), sources: [
+        [`src/assets/hero/mascot-${color}-320w.webp`, 320],
+        [`src/assets/hero/mascot-${color}-560.webp`, 560],
+      ]}, 'auto'));
+    }
+  }
+  return preloads.join('\n    ');
 }
 
 function renderShell(template: string, manifest: Manifest, page: SitePageId, base: string) {

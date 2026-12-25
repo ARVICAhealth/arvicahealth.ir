@@ -31,6 +31,7 @@ import {
   type FaqItemId,
   legacyProductLocation,
 } from './config/routeParams';
+import { finishFirstViewport } from './config/firstViewport';
 import { cachedChunk, networkAllowsIntentPrefetch, LOADING_TIMEOUT_MS } from './config/routeLoading';
 import { useViewportSize } from './hooks/useViewportSize';
 import {
@@ -177,6 +178,10 @@ function PageReady({ page, ready, isStatic }: { page: SitePageId; ready: () => v
     ready();
     const main = document.querySelector<HTMLElement>('#top > main');
     if (main && !main.id) main.id = 'main-content';
+    // On a cold load keep the original HTML overlay above the fully mounted
+    // route until its visible artwork and fonts are ready. The first route
+    // does not need a second entrance fade.
+    if (finishFirstViewport()) return;
     // Only the incoming page softly fades; the shared aurora, navigation and
     // footer stay put. No old-screen screenshot or delayed interaction.
     if (!prefersNoMotion(isStatic)) {
