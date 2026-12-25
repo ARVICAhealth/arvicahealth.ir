@@ -19,10 +19,13 @@ for (const [page, chunk] of pages) {
   const html = await read(shell);
   const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)?.[1];
   assert.ok(csp, `missing CSP: ${shell}`);
-  assert.ok(html.indexOf('http-equiv="Content-Security-Policy"') < html.indexOf('<script>'), `CSP must precede scripts: ${shell}`);
+  assert.ok(html.indexOf('http-equiv="Content-Security-Policy"') < html.search(/<script\b/i), `CSP must precede scripts: ${shell}`);
   const script = csp.split('; ').find(d => d.startsWith('script-src '));
   assert.ok(script && !script.includes('unsafe-inline') && !script.includes('unsafe-eval'), `unsafe script CSP: ${shell}`);
-  for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+  const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+  assert.equal(inlineScripts.length, 2, `expected exactly two inline boot scripts: ${shell}`);
+  assert.equal([...html.matchAll(/<script\b[^>]*>/gi)].length, 3, `unexpected additional script tag: ${shell}`);
+  for (const [, code] of inlineScripts) {
     assert.ok(script.includes(`'sha256-${createHash('sha256').update(code).digest('base64')}'`), `invalid inline hash: ${shell}`);
   }
   for (const directive of ["default-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'"]) assert.ok(csp.includes(directive), `missing ${directive}: ${shell}`);
@@ -97,7 +100,7 @@ console.log('PASS robots and sitemap');
 // Exercise the actual emitted early-boot script without a network or browser:
 // a blocked module, stalled fetch, and already-mounted app must be distinct.
 const { runInNewContext } = await import('node:vm');
-const bootScript = [...(await read('index.html')).matchAll(/<script>([\s\S]*?)<\/script>/g)]
+const bootScript = [...(await read('index.html')).matchAll(/<script>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1]).find(script => script.includes('failBoot'));
 assert.ok(bootScript, 'missing executable boot recovery');
 for (const [hostname, mode, alternate] of [

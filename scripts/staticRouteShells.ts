@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import type { Manifest, Plugin, ResolvedConfig } from 'vite';
 import { HERO_PLATFORM_IMAGE_SIZES, heroLayerImageSizes } from '../src/config/heroPlatformImage.ts';
 import { PRODUCT_HERO_IMAGE_SIZES, ABOUT_HERO_IMAGE_SIZES, SOLUTIONS_LAB_HERO_IMAGE_SIZES } from '../src/config/routeHeroImages.ts';
+import { readBootScripts } from '../src/config/bootScripts.ts';
 import { getSiteMetadata } from '../src/config/siteMetadata.ts';
 import { getSitePagePath, SITE_PAGE_IDS, type SitePageId } from '../src/config/sitePages.ts';
 
@@ -132,9 +133,8 @@ function renderShell(template: string, manifest: Manifest, page: SitePageId, bas
   html = html.replace('</head>', () => `  ${extra.join('\n    ')}\n  </head>`);
   // Hash exact emitted early-boot scripts. No unsafe-inline/eval script
   // exemptions; the allowlisted analytics host is the existing CDN beacon.
-  const scriptHashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-    .map((match) => `'sha256-${createHash('sha256').update(match[1]).digest('base64')}'`);
-  if (scriptHashes.length !== 2) throw new Error('Unexpected inline script count');
+  const scriptHashes = readBootScripts(html)
+    .map((body) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`);
   const policy = [
     "default-src 'none'",
     `script-src 'self' ${scriptHashes.join(' ')} https://static.cloudflareinsights.com`,
