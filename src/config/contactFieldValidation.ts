@@ -7,8 +7,9 @@ export function getVisibleContactErrors(
   values: DemoRequestValues,
   touched: ContactTouchedFields,
   submissionAttempted: boolean,
+  kind: 'demo' | 'contact' = 'demo',
 ): DemoRequestErrors {
-  const errors = validateDemoRequest(values);
+  const errors = validateDemoRequest(values, kind);
   if (submissionAttempted) return errors;
 
   const visible: DemoRequestErrors = {};

@@ -8,6 +8,8 @@ import {
   createEmptyDemoRequest,
   DEMO_ORGANIZATION_TYPES,
   DEMO_TOPIC_OPTIONS,
+  DEMO_DESCRIPTION_LIMIT,
+  INQUIRY_FIELD_LIMITS,
   validateDemoRequest,
   type DemoRequestField,
   type DemoRequestValues,
@@ -199,6 +201,9 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
 
     if (Object.keys(nextErrors).length) {
       const formElement = event.currentTarget;
+      if (nextErrors.organizationType || nextErrors.city || nextErrors.description) {
+        formElement.querySelector('details')?.setAttribute('open', '');
+      }
       window.requestAnimationFrame(() => {
         formElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       });
@@ -268,6 +273,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 id="demo-fullName"
                 type="text"
                 name="name"
+                maxLength={INQUIRY_FIELD_LIMITS.fullName}
                 autoComplete="off"
                 required
                 value={form.fullName}
@@ -282,6 +288,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 id="demo-roleTitle"
                 type="text"
                 name="roleTitle"
+                maxLength={INQUIRY_FIELD_LIMITS.roleTitle}
                 autoComplete="off"
                 required
                 value={form.roleTitle}
@@ -296,6 +303,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 id="demo-workEmail"
                 type="email"
                 name="email"
+                maxLength={INQUIRY_FIELD_LIMITS.workEmail}
                 autoComplete="off"
                 dir="ltr"
                 required
@@ -325,6 +333,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                   id="demo-organizationName"
                   type="text"
                   name="organization"
+                  maxLength={INQUIRY_FIELD_LIMITS.organizationName}
                   autoComplete="off"
                   required
                   value={form.organizationName}
@@ -358,6 +367,7 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                     id="demo-phone"
                     type="tel"
                     name="tel"
+                    maxLength={INQUIRY_FIELD_LIMITS.phone}
                     autoComplete="off"
                     inputMode="tel"
                     dir="ltr"
@@ -401,29 +411,30 @@ export const DemoModal: React.FC<DemoModalProps> = ({ isOpen, onClose, theme }) 
                 />
               </Field>
 
-              <Field id="demo-city" label="شهر" isDark={isDark} optional>
+              <Field id="demo-city" label="شهر" isDark={isDark} optional error={errors.city}>
                 <input
                   id="demo-city"
                   type="text"
                   name="city"
+                  maxLength={INQUIRY_FIELD_LIMITS.city}
                   autoComplete="off"
                   value={form.city}
                   onChange={(event) => updateField('city', event.target.value)}
-                  className={secondaryControlClass}
+                  className={`${secondaryControlClass} ${errorBorder('city')}`}
                   placeholder="نام شهر"
                 />
               </Field>
 
               <div className="sm:col-span-2">
-                <Field id="demo-description" label="توضیحات کوتاه" isDark={isDark} optional hint="لطفاً اطلاعات بیماران یا پرونده‌های پزشکی را وارد نکنید.">
+                <Field id="demo-description" label="توضیحات کوتاه" isDark={isDark} optional error={errors.description} hint="لطفاً اطلاعات بیماران یا پرونده‌های پزشکی را وارد نکنید.">
                   <textarea
                     id="demo-description"
                     name="description"
                     rows={3}
-                    maxLength={300}
+                    maxLength={DEMO_DESCRIPTION_LIMIT}
                     value={form.description}
                     onChange={(event) => updateField('description', event.target.value)}
-                    className={`${secondaryControlClass} h-auto min-h-24 resize-y py-3`}
+                    className={`${secondaryControlClass} h-auto min-h-24 resize-y py-3 ${errorBorder('description')}`}
                     placeholder="اگر نکته‌ای برای هماهنگی دمو دارید، کوتاه بنویسید."
                   />
                 </Field>
