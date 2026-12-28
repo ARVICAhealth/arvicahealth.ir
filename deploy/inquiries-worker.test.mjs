@@ -4,6 +4,20 @@ const env={NOTIFY:{},RATE_KEY:'test-rate-key',QUOTA:{}};const origin='https://ar
 const fields={fullName:'نام آزمایشی',workEmail:'test@example.com',organizationName:'Example Lab',roleTitle:'Lab Manager',topic:'arvica-lab',organizationType:'diagnostic-labs',city:'Tehran',description:'Synthetic test; no patient data.',preferredContact:'email',phone:''};
 const payload={id,kind:'contact',fields,honeypot:'',elapsedMs:2000,metadata:{page:'/contact/',device:'mobile',browser:'Chrome',os:'Android',language:'fa-IR',viewport:'small',ip:'1.2.3.4',userAgent:'untrusted'}};
 const req=(body=payload,extra={},url='https://inquiries.arvicahealth.ir/v1/inquiries')=>new Request(url,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1',...extra},body:JSON.stringify(body)});
+
+test('accepts demo requests with each optional organization type, city and Persian description', () => {
+  for (const organizationType of ['diagnostic-labs', 'hospitals', 'clinics', 'lab-networks']) {
+    const input = validate({
+      ...payload,
+      kind: 'demo',
+      fields: { ...fields, organizationType, city: 'تهران', description: 'لطفاً برای هماهنگی دمو تماس بگیرید.' },
+    });
+    assert.ok(input);
+    assert.equal(input.fields.organizationType, organizationType);
+    assert.equal(input.fields.city, 'تهران');
+  }
+  assert.equal(validate({ ...payload, kind: 'demo', fields: { ...fields, city: 'ش'.repeat(101) } }), null);
+});
 test('validated email has fixed sender and recipient, genuine reply-to and no sensitive technical identifiers',()=>{const input=validate(payload);assert.ok(input);assert.deepEqual(Object.keys(input.metadata),['page','device','browser','os','language','viewport']);const m=createEmail(input,'2026-12-25T12:00:00.000Z');assert.deepEqual(m.to,['info@arvicahealth.ir']);assert.match(m.from,/website@arvicahealth\.ir/);assert.equal(m.reply_to,fields.workEmail);assert.match(m.text,/Received \(Tehran\)/);assert.match(m.text,/Device: mobile/);assert.ok(!m.text.includes('1.2.3.4'));assert.ok(!m.text.includes('untrusted'));assert.notEqual(createEmail({...input,kind:'demo'},'2026-12-25T12:00:00Z').subject,m.subject);});
 test('rejects invalid required/enum fields, CRLF email, bot honeypot and oversized text',()=>{for(const b of [{...payload,id:'bad'},{...payload,honeypot:'spam'},{...payload,elapsedMs:10},{...payload,fields:{...fields,topic:'unknown'}},{...payload,fields:{...fields,workEmail:'a@x.com\r\nBcc:x@y.com'}},{...payload,fields:{...fields,description:'x'.repeat(501)}},{...payload,kind:'demo',fields:{...fields,description:'x'.repeat(301)}},{...payload,fields:{...fields,preferredContact:'phone',phone:'abc'}}])assert.equal(validate(b),null);});
 test('discards unused telephone field and normalizes Persian phone digits',()=>{assert.equal(validate({...payload,fields:{...fields,phone:'09123456789'}}).fields.phone,'');assert.equal(validate({...payload,fields:{...fields,preferredContact:'phone',phone:'۰۹۱۲۳۴۵۶۷۸۹'}}).fields.phone,'09123456789');});

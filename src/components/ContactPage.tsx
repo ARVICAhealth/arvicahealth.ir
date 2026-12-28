@@ -7,6 +7,7 @@ import {
   createEmptyDemoRequest,
   DEMO_ORGANIZATION_TYPES,
   DEMO_TOPIC_OPTIONS,
+  INQUIRY_FIELD_LIMITS,
   validateDemoRequest,
   type DemoRequestField,
   type DemoRequestValues,
@@ -65,7 +66,7 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
   }));
   const [touched, setTouched] = useState<ContactTouchedFields>({});
   const [submissionAttempted, setSubmissionAttempted] = useState(false);
-  const errors = getVisibleContactErrors(form, touched, submissionAttempted);
+  const errors = getVisibleContactErrors(form, touched, submissionAttempted, 'contact');
   const delivery = useInquirySubmission('contact');
   const successDialog = useRef<HTMLDialogElement>(null);
   const successStatus = useRef<HTMLParagraphElement>(null);
@@ -109,7 +110,7 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const nextErrors = validateDemoRequest(form);
+    const nextErrors = validateDemoRequest(form, 'contact');
     setSubmissionAttempted(true);
     if (Object.keys(nextErrors).length > 0) {
       const formElement = event.currentTarget;
@@ -227,12 +228,12 @@ export function ContactPage({ theme, initialSubject = '' }: ContactPageProps) {
                 {...errorProps('organizationType', 'contact-organizationType')}
               />
             </Field>
-            <Field id="contact-city" label="شهر">
-              <input id="contact-city" autoComplete="off" value={form.city} onChange={(event) => updateField('city', event.target.value)} className={controlClass} placeholder="نام شهر (اختیاری)" />
+            <Field id="contact-city" label="شهر" error={errors.city}>
+              <input id="contact-city" autoComplete="off" maxLength={INQUIRY_FIELD_LIMITS.city} value={form.city} onChange={(event) => updateField('city', event.target.value)} className={controlClass} placeholder="نام شهر (اختیاری)" {...errorProps('city', 'contact-city')} />
             </Field>
             <div className="sm:col-span-2">
-              <Field id="contact-description" label="پیام شما" hint="اطلاعات بیماران یا پرونده‌های پزشکی را ننویسید.">
-                <textarea id="contact-description" aria-describedby="contact-description-hint" rows={4} maxLength={500} value={form.description} onChange={(event) => updateField('description', event.target.value)} className={`${controlClass} min-h-28 resize-y py-3`} placeholder="موضوع یا پیام‌تان را بنویسید." />
+              <Field id="contact-description" label="پیام شما" hint="اطلاعات بیماران یا پرونده‌های پزشکی را ننویسید." error={errors.description}>
+                <textarea id="contact-description" {...errorProps('description', 'contact-description', 'contact-description-hint')} rows={4} maxLength={INQUIRY_FIELD_LIMITS.description} value={form.description} onChange={(event) => updateField('description', event.target.value)} className={`${controlClass} min-h-28 resize-y py-3`} placeholder="موضوع یا پیام‌تان را بنویسید." />
               </Field>
             </div>
           </fieldset>

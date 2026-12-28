@@ -4,6 +4,8 @@ import {
   createEmptyDemoRequest,
   DEMO_ORGANIZATION_TYPES,
   DEMO_TOPIC_OPTIONS,
+  DEMO_DESCRIPTION_LIMIT,
+  INQUIRY_FIELD_LIMITS,
   validateDemoRequest,
   type DemoRequestValues,
 } from './demoRequest';
@@ -63,6 +65,31 @@ test('validates topic and optional audience against the site options', () => {
   values.topic = DEMO_TOPIC_OPTIONS[0].value;
   values.organizationType = DEMO_ORGANIZATION_TYPES[0].id;
   assert.deepEqual(validateDemoRequest(values), {});
+});
+
+test('accepts complete optional information for every organization type', () => {
+  for (const organization of DEMO_ORGANIZATION_TYPES) {
+    const values = {
+      ...validRequest(),
+      organizationType: organization.id,
+      city: 'تهران',
+      description: 'لطفاً برای هماهنگی دمو تماس بگیرید.',
+    };
+    assert.deepEqual(validateDemoRequest(values), {});
+  }
+});
+
+test('validates optional field limits before sending to the worker', () => {
+  const values = validRequest();
+  values.city = 'ش'.repeat(INQUIRY_FIELD_LIMITS.city);
+  values.description = 'ت'.repeat(DEMO_DESCRIPTION_LIMIT);
+  assert.deepEqual(validateDemoRequest(values), {});
+
+  values.city += 'ش';
+  values.description += 'ت';
+  assert.ok(validateDemoRequest(values).city);
+  assert.ok(validateDemoRequest(values).description);
+  assert.equal(validateDemoRequest(values, 'contact').description, undefined);
 });
 
 test('requires a valid phone only when phone contact is selected', () => {
