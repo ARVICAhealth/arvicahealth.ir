@@ -11,8 +11,9 @@ const pages = [
   ['terms', 'LegalPage'], ['cookies', 'LegalPage'], ['404', 'NotFoundPage'],
 ];
 const origin = 'https://arvicahealth.ir';
-const card = await readFile(resolve(dist, 'og-image.jpg'));
+const card = await readFile(resolve(dist, 'og-image-cta.jpg'));
 assert.equal(card.readUInt16BE(0), 0xffd8, 'expected a JPEG preview');
+assert.ok(card.length > 20_000, 'expected the CTA preview image to be present');
 const titles = new Set();
 const descriptions = new Set();
 
@@ -44,12 +45,16 @@ for (const [page, chunk] of pages) {
   }
   assert.ok(html.includes(`name="twitter:title" content="${title}"`), shell);
   assert.ok(html.includes(`name="twitter:description" content="${description}"`), shell);
-  for (const tag of ['property="og:image"', 'name="twitter:image"']) {
-    assert.ok(html.includes(`${tag} content="${origin}/og-image.jpg"`), shell);
+  for (const tag of ['property="og:image"', 'property="og:image:secure_url"', 'name="twitter:image"']) {
+    assert.ok(html.includes(`${tag} content="${origin}/og-image-cta.jpg"`), shell);
   }
   const prefix = Buffer.from(html).subarray(0, 4096).toString('utf8');
   const tags = new Set([...prefix.matchAll(/<meta (?:property|name)="([^"]+)" content="[^"]+"[^>]*>/g)].map(match => match[1]));
-  for (const key of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card', 'twitter:title', 'twitter:description', 'twitter:image']) {
+  for (const key of [
+    'og:title', 'og:description', 'og:image', 'og:image:secure_url', 'og:image:type', 'og:image:alt',
+    'og:image:width', 'og:image:height', 'og:url', 'twitter:card', 'twitter:title', 'twitter:description',
+    'twitter:image', 'twitter:image:alt',
+  ]) {
     assert.ok(tags.has(key), `late preview tag ${key}: ${shell}`);
   }
   titles.add(title);
