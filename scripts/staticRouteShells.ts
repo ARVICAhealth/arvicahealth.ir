@@ -131,9 +131,13 @@ function renderShell(template: string, manifest: Manifest, page: SitePageId, bas
       · <a href="/contact/">تماس با آرویکا</a></div>`;
     html = html.replace('<div id="root" inert></div>', () => `<div id="root">${summary}</div>`);
   }
-  const extra = [
+  // Link unfurlers may stop reading before the inline loader CSS ends.
+  const preview = [
     `<meta name="twitter:title" content="${escapeAttr(meta.title)}" />`,
     `<meta name="twitter:description" content="${escapeAttr(meta.description)}" />`,
+  ].join('\n    ');
+  html = html.replace('<meta name="twitter:card"', () => `${preview}\n    <meta name="twitter:card"`);
+  const extra = [
     meta.noIndex ? '<meta name="robots" content="noindex" />' : '',
     arabicFontPreload(manifest, base),
     routeHeroPreload(manifest, base, page),
