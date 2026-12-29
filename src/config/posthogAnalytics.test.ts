@@ -51,3 +51,42 @@ test('public analytics sends immediately; diagnostics expose only status', () =>
   assert.equal(deliveryFailureStatus(0), 'no HTTP response');
   assert.equal(deliveryFailureStatus(NaN), 'no HTTP response');
 });
+
+test('scroll ratios survive on page changes and exits without accepting invalid values', () => {
+  for (const event of ['$pageview', '$pageleave']) {
+    const sent = sanitizeEvent({uuid:'test', event, properties: {
+      $current_url: 'https://arvicahealth.ir/',
+      $prev_pageview_max_scroll_percentage: 0.75,
+      $prev_pageview_last_scroll_percentage: 0,
+      $prev_pageview_max_content_percentage: 1,
+      $prev_pageview_last_content_percentage: 1.5,
+    }});
+    assert.equal(sent?.properties.$prev_pageview_max_scroll_percentage, 0.75);
+    assert.equal(sent?.properties.$prev_pageview_last_scroll_percentage, 0);
+    assert.equal(sent?.properties.$prev_pageview_max_content_percentage, 1);
+    assert.equal(sent?.properties.$prev_pageview_last_content_percentage, undefined);
+  }
+});
+
+test('heatmaps retain only public coordinates and exceptions omit private details', () => {
+  const url = 'https://arvicahealth.ir/';
+  const point = { x: 41, y: 82, type: 'click', target_fixed: false };
+  const heatmap = sanitizeEvent({uuid: 'test', event: '$$heatmap', properties: {
+    $current_url: url,
+    $heatmap_data: {
+      [url + '?secret']: [{...point, text: 'secret'}, {...point, x: NaN}],
+      [url + 'patient/1']: [point],
+    },
+  }});
+  assert.deepEqual(heatmap?.properties.$heatmap_data, { [url]: [point] });
+  const error = sanitizeEvent({uuid: 'test', event: '$exception', properties: {
+    $current_url: url,
+    $exception_list: [{type: 'TypeError', value: 'secret', stacktrace: {frames: [
+      {filename: url + 'assets/main.js?secret', lineno: 1, colno: 2, context_line: 'secret'},
+      {filename: 'https://secret.example/script.js', lineno: 4, colno: 5},
+    ]}}],
+  }});
+  assert.ok(error);
+  assert.match(JSON.stringify(error), /main\.js/);
+  assert.doesNotMatch(JSON.stringify(error), /secret/);
+});
