@@ -4,7 +4,7 @@ import { getSitePagePath, resolveSitePage } from './sitePages';
 const HOSTS = new Set(['arvicahealth.ir', 'www.arvicahealth.ir']);
 export const POSTHOG_ALLOWED_HOST = 'https://us.i.posthog.com';
 export function validPostHogHost(host: unknown): boolean { return host === POSTHOG_ALLOWED_HOST; }
-const EVENTS = new Set(['$pageview', '$pageleave', '$web_vitals']);
+const EVENTS = new Set(['$pageview', '$pageleave', '$web_vitals', '$$heatmap', '$exception']);
 type Privacy = { doNotTrack?: string | null; globalPrivacyControl?: boolean };
 
 export function publicPath(raw: unknown): string | null {
@@ -31,6 +31,33 @@ const SAFE_FIELDS = new Set([
   '$prev_pageview_max_scroll', '$prev_pageview_last_scroll', '$prev_pageview_max_content',
   '$prev_pageview_last_content', '$referring_domain', '$is_first_event', '$host', '$pathname',
 ]);
+function heatmapData(input: unknown) {
+  const pages: Record<string, unknown[]> = {};
+  if (!input || typeof input !== 'object') return pages;
+  for (const [href, points] of Object.entries(input)) {
+    const path = publicPath(href);
+    if (!path || !Array.isArray(points)) continue;
+    for (const point of points) {
+      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)
+        || !['click', 'mousemove', 'rageclick', 'deadclick'].includes(point.type)) continue;
+      (pages[path] ??= []).push({ x: point.x, y: point.y, type: point.type, target_fixed: point.target_fixed === true });
+    }
+  }
+  return pages;
+}
+
+// Keep only first-party bundle positions. Messages and stack context can contain form values.
+function safeFrame(frame: unknown) {
+  if (!frame || typeof frame !== 'object') return [];
+  const { filename, lineno, colno } = frame as Record<string, unknown>;
+  if (typeof filename !== 'string' || !Number.isSafeInteger(lineno) || !Number.isSafeInteger(colno)) return [];
+  try {
+    const asset = new URL(filename);
+    if (!HOSTS.has(asset.hostname) || asset.protocol !== 'https:' || !/^\/assets\/[\w.-]+\.js$/.test(asset.pathname)) return [];
+    return [{ filename: asset.origin + asset.pathname, lineno, colno, in_app: true }];
+  } catch { return []; }
+}
+
 export function sanitizeEvent(event: CaptureResult): CaptureResult | null {
   if (!event || !EVENTS.has(event.event)) return null;
   const raw = event.properties ?? {};
@@ -42,6 +69,27 @@ export function sanitizeEvent(event: CaptureResult): CaptureResult | null {
   for (const [k,v] of Object.entries(raw)) {
     if (SAFE_FIELDS.has(k) && (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')) properties[k] = v;
     if (event.event === '$web_vitals' && /^\$web_vitals_(LCP|INP|CLS|FCP|TTFB)_value$/.test(k) && typeof v === 'number' && Number.isFinite(v)) properties[k] = v;
+  }
+  for (const metric of ['max_scroll', 'last_scroll', 'max_content', 'last_content']) {
+    const key = '$prev_pageview_' + metric + '_percentage';
+    const value = raw[key];
+    if (typeof value === 'number' && value >= 0 && value <= 1) properties[key] = value;
+  }
+  if (event.event === '$$heatmap') {
+    const pages = heatmapData(raw.$heatmap_data);
+    if (!Object.keys(pages).length) return null;
+    properties.$heatmap_data = pages;
+  }
+  if (event.event === '$exception') {
+    const exception = Array.isArray(raw.$exception_list) && raw.$exception_list[0];
+    const frames = exception?.stacktrace?.frames;
+    const type = ['TypeError', 'RangeError', 'ReferenceError', 'SyntaxError', 'URIError', 'EvalError'].includes(exception?.type)
+      ? exception.type : 'Error';
+    properties.$exception_list = [{
+      type, value: 'Website error',
+      stacktrace: { type: 'raw', frames: Array.isArray(frames) ? frames.slice(0, 30).flatMap(safeFrame) : [] },
+    }];
+    properties.$exception_level = 'error';
   }
   properties.$current_url = url;
   properties.$host = new URL(url).hostname;
@@ -103,14 +151,15 @@ export function schedulePostHogAnalytics(): void {
         ...POSTHOG_PRIVACY_OPTIONS,
         autocapture: false,
         rageclick: false,
-        capture_heatmaps: false,
+        capture_heatmaps: true,
+        disable_scroll_properties: false,
         disable_session_recording: true,
         disable_surveys: true,
         disable_product_tours: true,
         disable_conversations: true,
         disable_web_experiments: true,
         disable_external_dependency_loading: true,
-        capture_exceptions: false,
+        capture_exceptions: true,
         advanced_disable_flags: true,
         capture_pageview: 'history_change',
         capture_pageleave: true,
