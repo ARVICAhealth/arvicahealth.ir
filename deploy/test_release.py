@@ -7,9 +7,9 @@ import release
 
 class ReleaseTest(unittest.TestCase):
     def test_only_static_paths(self):
-        for path in ('.htaccess','../index.html','assets/../index.js','assets/shell.php','assets/bad name.js','mail/index.html','php.ini','assets/.secret'):
+        for path in ('.htaccess','../index.html','assets/../index.js','assets/shell.php','assets/bad name.js','mail/index.html','php.ini','assets/.secret','og-image-cta.jpg'):
             self.assertFalse(release.allowed(path),path)
-        for path in ('assets/index-aBcD1234.js','assets/solutions/hero.webp','index.html','products/index.html','og-image-cta.jpg','release-manifest.json'):
+        for path in ('assets/index-aBcD1234.js','assets/solutions/hero.webp','assets/social/og-image-cta.jpg','index.html','products/index.html','release-manifest.json'):
             self.assertTrue(release.allowed(path),path)
 
     def test_manifest_integrity(self):

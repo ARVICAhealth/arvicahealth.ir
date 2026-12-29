@@ -11,7 +11,7 @@ const pages = [
   ['terms', 'LegalPage'], ['cookies', 'LegalPage'], ['404', 'NotFoundPage'],
 ];
 const origin = 'https://arvicahealth.ir';
-const card = await readFile(resolve(dist, 'og-image-cta.jpg'));
+const card = await readFile(resolve(dist, 'assets/social/og-image-cta.jpg'));
 assert.equal(card.readUInt16BE(0), 0xffd8, 'expected a JPEG preview');
 assert.ok(card.length > 20_000, 'expected the CTA preview image to be present');
 const titles = new Set();
@@ -46,7 +46,7 @@ for (const [page, chunk] of pages) {
   assert.ok(html.includes(`name="twitter:title" content="${title}"`), shell);
   assert.ok(html.includes(`name="twitter:description" content="${description}"`), shell);
   for (const tag of ['property="og:image"', 'property="og:image:secure_url"', 'name="twitter:image"']) {
-    assert.ok(html.includes(`${tag} content="${origin}/og-image-cta.jpg"`), shell);
+    assert.ok(html.includes(`${tag} content="${origin}/assets/social/og-image-cta.jpg"`), shell);
   }
   const prefix = Buffer.from(html).subarray(0, 4096).toString('utf8');
   const tags = new Set([...prefix.matchAll(/<meta (?:property|name)="([^"]+)" content="[^"]+"[^>]*>/g)].map(match => match[1]));

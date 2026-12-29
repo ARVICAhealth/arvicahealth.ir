@@ -13,7 +13,7 @@ Point the selected static host at the **entire** build directory, preserving rel
 | Any unknown route (including `/404/`) | HTTP **404** with the build's `404.html` document and its initial `noindex`; optional `X-Robots-Tag: noindex` only for error documents. Do not convert errors to 200 or redirect to home. |
 | Fingerprinted Vite assets only | `Cache-Control: public, max-age=31536000, immutable`. Match build-manifest files with content hashes (e.g. `assets/index-ABCD1234.js`), not the whole `/assets/` prefix. |
 | HTML | `Cache-Control: no-cache` to revalidate; ETag/Last-Modified where supported. Publish atomically and retain prior fingerprinted assets during rollout and rollback where supported. |
-| Unfingerprinted files | Short explicit cache or revalidation. This includes `/assets/solutions/`, `/assets/brand/`, `/og-image-cta.jpg`, `/og-image.jpg` (retained for compatibility), `/robots.txt`, and `/sitemap.xml`. |
+| Unfingerprinted files | Short explicit cache or revalidation. This includes `/assets/solutions/`, `/assets/brand/`, `/assets/social/og-image-cta.jpg`, `/og-image.jpg` (retained for compatibility), `/robots.txt`, and `/sitemap.xml`. |
 | Compressible text | Prefer Brotli with gzip/identity negotiation on the host for HTML, CSS, JS, SVG, XML and text. Verify `Vary: Accept-Encoding` or the host's equivalent cache variation. Do not recompress WebP, JPEG or WOFF2. |
 
 Keep staging out of search indexes via staging-only access controls or noindex. Do not add a production-wide noindex. No host configuration, deployment, DNS, CDN, or analytics installation has been made from this repository.
