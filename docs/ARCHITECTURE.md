@@ -132,4 +132,4 @@ Where everything lives. Keep this file in sync when you add, move or remove a pa
 - Import every image from `src/assets` (or use `new URL('../assets/x.webp', import.meta.url)` in plain config files) so the build hashes and caches it. Raw `/src/assets/...` URLs are no longer copied into `dist`.
 - Ship WebP at about 2x the largest displayed size, with `srcSet` variants for large art.
 - Inner pages (Products, Solutions, About, Contact, legal) are lazy-loaded; Home stays in the main bundle.
-- `public/robots.txt`, `public/sitemap.xml` and `public/og-image.jpg` back the SEO and share tags in `index.html`.
+- `public/robots.txt`, `public/sitemap.xml` and `public/og-image-cta.jpg` back the SEO and share tags in `index.html`. The previous `public/og-image.jpg` remains available for compatibility.
