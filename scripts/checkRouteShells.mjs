@@ -47,6 +47,11 @@ for (const [page, chunk] of pages) {
   for (const tag of ['property="og:image"', 'name="twitter:image"']) {
     assert.ok(html.includes(`${tag} content="${origin}/og-image.jpg"`), shell);
   }
+  const prefix = Buffer.from(html).subarray(0, 4096).toString('utf8');
+  const tags = new Set([...prefix.matchAll(/<meta (?:property|name)="([^"]+)" content="[^"]+"[^>]*>/g)].map(match => match[1]));
+  for (const key of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card', 'twitter:title', 'twitter:description', 'twitter:image']) {
+    assert.ok(tags.has(key), `late preview tag ${key}: ${shell}`);
+  }
   titles.add(title);
   descriptions.add(description);
   assert.ok(html.includes(`property="og:url" content="${canonical}"`), shell);
