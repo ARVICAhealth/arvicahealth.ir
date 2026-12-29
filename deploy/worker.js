@@ -4,7 +4,7 @@ const ORIGIN = 'https://arvicahealth.ir';
 const ROUTE = /^\/(?:products|solutions|about|contact|privacy|terms|cookies)\/?$/;
 const ASSET = /^\/assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:js|css|woff2?|webp|png|svg|jpe?g)$/;
 const HASHED = /^\/assets\/[A-Za-z0-9_-]+[-_][A-Za-z0-9_-]{8}\.(?:js|css|woff2?|webp|png|svg|jpe?g)$/;
-const PUBLIC = new Set(['/robots.txt','/sitemap.xml','/og-image.jpg','/og-image-cta.jpg','/release-manifest.json']);
+const PUBLIC = new Set(['/robots.txt','/sitemap.xml','/og-image.jpg','/release-manifest.json']);
 const NOT_FOUND = '/arvica-release-nonexistent';
 const baseline = {'X-ARVICA-Origin':'hidata','Strict-Transport-Security':'max-age=31536000','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Cross-Origin-Opener-Policy':'same-origin'};
 const noStore = (message,status,extra={}) => new Response(message,{status,headers:{...baseline,...extra,'Cache-Control':'no-store'}});
