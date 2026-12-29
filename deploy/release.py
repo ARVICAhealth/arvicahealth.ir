@@ -27,7 +27,7 @@ CDN = 'https://www.arvicahealth.ir'
 FTP_HOST = 'ir2cp.routedns.net'
 FTP_USER = 'github-deploy@arvicahealth.ir'
 ROUTES = ('', 'products/', 'solutions/', 'about/', 'contact/', 'privacy/', 'terms/', 'cookies/')
-PUBLIC = {'robots.txt', 'sitemap.xml', 'og-image.jpg', '404.html', 'release-manifest.json', *(p+'index.html' for p in ROUTES)}
+PUBLIC = {'robots.txt', 'sitemap.xml', 'og-image.jpg', 'og-image-cta.jpg', '404.html', 'release-manifest.json', *(p+'index.html' for p in ROUTES)}
 ASSET = re.compile(r'assets/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:js|css|woff2?|webp|png|svg|jpe?g)$')
 HASHED = re.compile(r'assets/[^/]+[-_][A-Za-z0-9_-]{8}\.(?:js|css|woff2?|webp|png|svg|jpe?g)$')
 SHA = re.compile(r'[a-f0-9]{64}')
@@ -220,7 +220,7 @@ def response_matches(origin, path, actual, expected):
 def verify_host(origin, files):
     targets=[('/'+route,route+'index.html',200) for route in ROUTES]
     targets += [('/arvica-release-nonexistent','404.html',404),('/release-manifest.json','release-manifest.json',200)]
-    targets += [('/'+p,p,200) for p in files if p.startswith('assets/') or p in {'robots.txt','sitemap.xml','og-image.jpg'}]
+    targets += [('/'+p,p,200) for p in files if p.startswith('assets/') or p in {'robots.txt','sitemap.xml','og-image.jpg','og-image-cta.jpg'}]
     def check(t):
         url,p,code=t
         # Release verification bypasses the CDN's brief public HTML cache.
