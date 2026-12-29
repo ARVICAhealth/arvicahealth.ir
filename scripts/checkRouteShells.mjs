@@ -11,6 +11,8 @@ const pages = [
   ['terms', 'LegalPage'], ['cookies', 'LegalPage'], ['404', 'NotFoundPage'],
 ];
 const origin = 'https://arvicahealth.ir';
+const card = await readFile(resolve(dist, 'og-image.jpg'));
+assert.equal(card.readUInt16BE(0), 0xffd8, 'expected a JPEG preview');
 const titles = new Set();
 const descriptions = new Set();
 
@@ -34,6 +36,17 @@ for (const [page, chunk] of pages) {
   const description = html.match(/name="description" content="([^"]+)"/)?.[1];
   const canonical = `${origin}/${page ? `${page}/` : ''}`;
   assert.ok(title && description, `missing metadata: ${shell}`);
+  if (page === 'products' || page === 'solutions') {
+    assert.ok(html.includes(`<h1>${title.split(' | ')[0]}</h1>`), shell);
+    assert.ok(html.includes(`<p>${description}</p>`), shell);
+    const related = page === 'products' ? 'solutions' : 'products';
+    assert.ok(html.includes(`href="/${related}/"`), shell);
+  }
+  assert.ok(html.includes(`name="twitter:title" content="${title}"`), shell);
+  assert.ok(html.includes(`name="twitter:description" content="${description}"`), shell);
+  for (const tag of ['property="og:image"', 'name="twitter:image"']) {
+    assert.ok(html.includes(`${tag} content="${origin}/og-image.jpg"`), shell);
+  }
   titles.add(title);
   descriptions.add(description);
   assert.ok(html.includes(`property="og:url" content="${canonical}"`), shell);
@@ -79,7 +92,8 @@ for (const [page, chunk] of pages) {
   if (page === '') for (const color of ['blue','green','purple']) assert.ok(imagePreloads.some(link => link.includes('mascot-'+color+'-320w-') && link.includes('mascot-'+color+'-560-')), 'missing responsive mascot preload: '+color);
   if (heroMarker) assert.ok(imagePreloads[0].includes(heroMarker), `incorrect hero priority: ${shell}`);
   for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"]+)"/g)) {
-    assert.ok((await stat(resolve(dist, `.${url}`))).isFile(), `missing emitted file ${url} referenced by ${shell}`);
+    const target = url.endsWith('/') ? url + 'index.html' : url;
+    assert.ok((await stat(resolve(dist, `.${target}`))).isFile(), `missing emitted file ${url} referenced by ${shell}`);
   }
   for (const [, srcset] of html.matchAll(/imagesrcset="([^"]+)"/g)) {
     for (const candidate of srcset.split(',')) {
@@ -110,17 +124,25 @@ for (const [hostname, mode, alternate] of [
   ['arvicahealth.ir', 'mounted', null],
 ]) {
   let onError, timer, failed = false;
-  const attributes = {};
+  const attributes = { 'aria-busy': 'true' };
+  const retry = { href: '' };
+  const root = { inert: true, querySelector: () => true };
   const status = { setAttribute: (name, value) => { attributes[name] = value; } };
+  class HTMLLinkElement {}
   class HTMLScriptElement {}
   const boot = {
     classList: { add: value => { failed = value === 'arvica-loader-failed'; } },
     setAttribute: (name, value) => { attributes[name] = value; },
-    querySelector: () => status,
+    getAttribute: name => attributes[name],
+    querySelector: selector => selector === '.arvica-loader-retry' ? retry : status,
   };
   runInNewContext(bootScript, {
-    document: { getElementById: () => mode === 'mounted' ? null : boot },
-    location: { hostname, pathname: '/products/', search: '?theme=dark', hash: '#product-platform' },
+    document: {
+      body: {style: {}},
+      getElementById: id => id === 'root' ? root : mode === 'mounted' ? null : boot,
+    },
+    URL, HTMLLinkElement,
+    location: { href: `https://${hostname}/products/?theme=dark#product-platform`, hostname, pathname: '/products/', search: '?theme=dark', hash: '#product-platform' },
     HTMLScriptElement,
     window: { addEventListener: (_event, fn) => { onError = fn; } },
     setTimeout: (fn, ms) => { assert.equal(ms, 18000); timer = fn; },
@@ -129,6 +151,13 @@ for (const [hostname, mode, alternate] of [
     const target = new HTMLScriptElement(); target.type = 'module'; onError({ target });
   } else timer();
   assert.equal(failed, mode !== 'mounted');
+  if (failed) {
+    assert.equal(root.inert, false);
+    const link = new URL(retry.href);
+    assert.equal(link.searchParams.get('theme'), 'dark');
+    assert.ok(link.searchParams.has('arvica-retry'));
+    assert.equal(link.hash, '#product-platform');
+  }
   if (mode !== 'mounted') { assert.equal(attributes['aria-busy'], 'false'); assert.equal(attributes.role, 'alert'); }
   console.log(`PASS boot recovery ${hostname} (${mode})`);
 }

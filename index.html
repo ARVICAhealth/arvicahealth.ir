@@ -40,6 +40,9 @@
           radial-gradient(ellipse at 78% 56%, rgba(216, 246, 245, .52), transparent 63%),
           #f9f8ff;
       }
+      .arvica-route-summary { margin: 2rem auto; max-width: 38rem; padding: 1rem; line-height: 1.9; }
+      .arvica-route-summary h1 { font-size: 1.3rem; }
+      #arvica-boot-loader.arvica-loader-failed { position: relative; height: auto; min-height: 0; padding: 1rem; touch-action: auto; }
       #arvica-boot-loader { position: fixed; inset: 0; z-index: 1000; touch-action: none; }
       .dark .arvica-loading-screen {
         color: #f8f5ff;
@@ -156,6 +159,15 @@
         function failBoot() {
           var boot = document.getElementById('arvica-boot-loader');
           if (!boot) return;
+          if (boot.getAttribute('aria-busy') !== 'true') return;
+          var root = document.getElementById('root');
+          if (root.querySelector('.arvica-route-summary')) {
+            root.inert = false;
+            document.body.style.overflow = 'auto';
+          }
+          var retry = new URL(location.href);
+          retry.searchParams.set('arvica-retry', Date.now().toString());
+          boot.querySelector('.arvica-loader-retry').href = retry.href;
           boot.classList.add('arvica-loader-failed');
           boot.setAttribute('aria-busy', 'false');
           var status = boot.querySelector('.arvica-loader-status');
@@ -163,31 +175,41 @@
           status.textContent = 'بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.';
         }
         window.addEventListener('error', function (event) {
-          if (event.target instanceof HTMLScriptElement && event.target.type === 'module') failBoot();
+          // CSS can fail before the entry module has attached its listeners.
+          if (event.target instanceof HTMLLinkElement && event.target.hasAttribute('data-arvica-entry-style')) {
+            event.target.dataset.loadFailed = 'true';
+          }
+          if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', failBoot, {once: true});
+            else failBoot();
+          }
         }, true);
         setTimeout(failBoot, 18000);
       })();
     </script>
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/brand/arvica-mark-48.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/arvica-mark-180.png" />
-    <title>سلامت هوشمند آرویکا — زیرساخت دیجیتال برای آینده آزمایشگاه</title>
+    <title>آرویکا | پلتفرم دیجیتال آزمایشگاه و دستیارهای هوشمند</title>
     <meta
       name="description"
-      content="آرویکا زیرساخت دیجیتال آزمایشگاه و دستیارهای هوشمند را متناسب با گردش‌کار و نیاز هر مجموعه کنار هم می‌چیند."
+      content="پذیرش دیجیتال و پیگیری درخواست‌ها در آزمایشگاه چگونه انجام می‌شود؟ با پلتفرم آرویکا و دستیارهای هوشمند آن آشنا شوید و برای آزمایشگاه خود دمو بخواهید."
     />
-    <meta property="og:title" content="سلامت هوشمند آرویکا — زیرساخت دیجیتال برای آینده آزمایشگاه" />
+    <meta property="og:title" content="آرویکا | پلتفرم دیجیتال آزمایشگاه و دستیارهای هوشمند" />
     <meta
       property="og:description"
-      content="آرویکا زیرساخت دیجیتال آزمایشگاه و دستیارهای هوشمند را متناسب با گردش‌کار و نیاز هر مجموعه کنار هم می‌چیند."
+      content="پذیرش دیجیتال و پیگیری درخواست‌ها در آزمایشگاه چگونه انجام می‌شود؟ با پلتفرم آرویکا و دستیارهای هوشمند آن آشنا شوید و برای آزمایشگاه خود دمو بخواهید."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ARVICA Health" />
     <meta property="og:locale" content="fa_IR" />
     <meta property="og:url" content="https://arvicahealth.ir/" />
     <meta property="og:image" content="https://arvicahealth.ir/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="نشان آرویکا و سه دستیار هوشمند آزمایشگاه در مدار پلتفرم دیجیتال" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content="نشان آرویکا و سه دستیار هوشمند آزمایشگاه در مدار پلتفرم دیجیتال" />
     <meta name="twitter:image" content="https://arvicahealth.ir/og-image.jpg" />
     <meta name="theme-color" content="#6740cf" />
     <link rel="canonical" href="https://arvicahealth.ir/" />

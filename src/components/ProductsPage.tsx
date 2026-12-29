@@ -239,14 +239,14 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onR
         <div className="prod-orbit__hero-copy prod-reveal" data-prod-reveal>
           <p className="prod-orbit__kicker"><span aria-hidden="true" />محصولات آرویکا</p>
           <h1 id="products-title" className="signature-heading">
-            <span className="signature-heading-lead signature-phrase">یک پایه دیجیتال،</span>
+            <span className="signature-heading-lead signature-phrase">پلتفرم دیجیتال آزمایشگاه</span>
             <span className="signature-accent-line signature-phrase">
-              <span className="signature-underline"><span className="signature-aurora" data-aurora-text>و دستیارهایی که کار را پیش می‌برند</span></span>
+              <span className="signature-underline"><span className="signature-aurora" data-aurora-text>و دستیارهای هوشمند آرویکا</span></span>
             </span>
           </h1>
           <p className="prod-orbit__lede">
-            پلتفرم دیجیتال آزمایشگاه مرکز این مدار است و دستیارهای هوشمند دور آن کار می‌کنند؛ ساخته‌شده برای کنار هم بودن،
-            و هر کدام قابل استفاده به‌تنهایی.
+            با آرویکا می‌توانید بسته به امکانات طرح، پذیرش و پیگیری درخواست‌ها را از طریق سایت آزمایشگاه انجام دهید.
+            دستیار بیمار به پرسش‌های عمومی مراجعان پاسخ می‌دهد و گام بعدی را توضیح می‌دهد.
           </p>
           <div className="prod-orbit__actions">
             <button type="button" className="prod-orbit__button" onClick={onRequestDemo}>
@@ -286,7 +286,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ theme, isStatic, onR
           <div className="prod-orbit__product-actions">
             <ProductDetails product={LAB_PLATFORM_CONTENT} onRequestDemo={onRequestDemo} />
             <a className="prod-orbit__link prod-orbit__link--small" href="/solutions/">
-              ویژگی‌ها در صفحه راهکارها <ArrowUpLeft aria-hidden="true" size={15} />
+              راهکارهای پذیرش آزمایشگاه <ArrowUpLeft aria-hidden="true" size={15} />
             </a>
           </div>
         </div>

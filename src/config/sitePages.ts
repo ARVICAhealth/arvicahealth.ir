@@ -38,9 +38,9 @@ export function getSitePagePath(page: SitePageId): string {
 
 /** Browser tab title per route. */
 export const SITE_PAGE_TITLES: Record<SitePageId, string> = {
-  home: 'سلامت هوشمند آرویکا | صفحه اصلی',
-  products: 'محصولات | سلامت هوشمند آرویکا',
-  solutions: 'راهکارها | سلامت هوشمند آرویکا',
+  home: 'آرویکا | پلتفرم دیجیتال آزمایشگاه و دستیارهای هوشمند',
+  products: 'پلتفرم دیجیتال آزمایشگاه و دستیارهای هوشمند | آرویکا',
+  solutions: 'راهکارهای پذیرش و پیگیری مراجعان آزمایشگاه | آرویکا',
   about: 'درباره ما | سلامت هوشمند آرویکا',
   contact: 'تماس با ما | سلامت هوشمند آرویکا',
   privacy: 'حریم خصوصی | سلامت هوشمند آرویکا',
