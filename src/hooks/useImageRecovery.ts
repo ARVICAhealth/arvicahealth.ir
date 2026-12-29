@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useLayoutEffect, type RefObject } from 'react';
 
 const RETRY_PARAM = 'arvica-retry';
 
@@ -37,7 +37,7 @@ export function retryArtworkImage(img: HTMLImageElement): boolean {
 /** Covers ordinary lazy artwork whose first request fails on a weak link.
  * Explicit image-error handlers can use retryArtworkImage directly. */
 export function useImageRecovery(rootRef: RefObject<HTMLElement | null>) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const pending = new Map<HTMLImageElement, {src: string | null; srcset: string | null; timer?: number}>();
@@ -48,9 +48,7 @@ export function useImageRecovery(rootRef: RefObject<HTMLElement | null>) {
           image.getAttribute('src') !== previous.src || image.getAttribute('srcset') !== previous.srcset) return;
       retryArtworkImage(image);
     };
-    const onError = (event: Event) => {
-      if (!(event.target instanceof HTMLImageElement)) return;
-      const image = event.target;
+    const queueRetry = (image: HTMLImageElement) => {
       if (pending.has(image) || !retryAssetUrl(image.getAttribute('src') || '', window.location.origin)) return;
       const entry = { src: image.getAttribute('src'), srcset: image.getAttribute('srcset'), timer: undefined as number | undefined };
       pending.set(image, entry);
@@ -61,7 +59,14 @@ export function useImageRecovery(rootRef: RefObject<HTMLElement | null>) {
         if (entry.timer === undefined) entry.timer = window.setTimeout(() => attempt(image), 250);
       }
     };
+    const onError = (event: Event) => {
+      if (event.target instanceof HTMLImageElement) queueRetry(event.target);
+    };
     root.addEventListener('error', onError, true);
+    // A failed preload can finish before React installs the capture listener.
+    root.querySelectorAll('img').forEach(image => {
+      if (image.complete && !image.naturalWidth && image.currentSrc) queueRetry(image);
+    });
     window.addEventListener('online', onOnline);
     return () => {
       root.removeEventListener('error', onError, true);

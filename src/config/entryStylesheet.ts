@@ -13,13 +13,24 @@ export function waitForEntryStylesheet(link: HTMLLinkElement | null): Promise<vo
       link.media = 'all';
       resolve();
     };
+    // Retry a failed transfer once with the existing edge cache bypass.
+    // Keep a slow but still progressing download intact.
     const fail = () => {
+      if (link.href && link.dataset.retrying !== 'true') {
+        link.dataset.retrying = 'true';
+        delete link.dataset.loadFailed;
+        const retry = new URL(link.href);
+        retry.searchParams.set('arvica-retry', '1');
+        link.href = retry.href;
+        return;
+      }
       cleanup();
       reject(new Error('Application stylesheet unavailable'));
     };
     link.addEventListener('load', finish, { once: true });
-    link.addEventListener('error', fail, { once: true });
+    link.addEventListener('error', fail);
     // Same-origin CSS may already have finished while the JS was downloading.
     if (link.sheet) finish();
+    else if (link.dataset?.loadFailed) fail();
   });
 }

@@ -112,7 +112,7 @@ function renderShell(template: string, manifest: Manifest, page: SitePageId, bas
   // The boot screen has its own inline CSS. Preload the application CSS
   // without blocking the loader's first paint; main.tsx waits before mounting.
   let html = template.replace(/<link rel="stylesheet"([^>]*?)href="([^"]+)"([^>]*?)>/,
-    (_tag, before, href, after) => `<link rel="preload" as="style" crossorigin href="${href}">\n    <link rel="stylesheet"${before}href="${href}"${after} media="print" data-arvica-entry-style>`);
+    (_tag, before, href, after) => `<link rel="preload" as="style" crossorigin href="${href}" fetchpriority="high">\n    <link rel="stylesheet"${before}href="${href}"${after} media="print" data-arvica-entry-style>`);
   if (page !== 'home') html = html.replace(/<link\b[^>]*\bdata-home-only\b[^>]*>\s*/g, '');
   // A 404 must be excluded before the app executes. Don't issue a competing
   // canonical signal for the error page.
@@ -122,6 +122,15 @@ function renderShell(template: string, manifest: Manifest, page: SitePageId, bas
     .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/, () => `<meta name="description" content="${escapeAttr(meta.description)}" />`)
     .replace(/<meta\s+property="og:(title|description|url)"\s+content="[^"]*"\s*\/?\s*>/g, (_tag, field: 'title' | 'description' | 'url') => `<meta property="og:${field}" content="${escapeAttr(meta[field])}" />`)
     .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?\s*>/, () => canonical);
+  // Public links remain usable on slow connections even if the route module fails.
+  if (page === 'products' || page === 'solutions') {
+    const related = page === 'products' ? 'solutions' : 'products';
+    const summary = `<div class="arvica-route-summary"><h1>${escapeAttr(meta.title.split(' | ')[0])}</h1>
+      <p>${escapeAttr(meta.description)}</p>
+      <a href="${getSitePagePath(related)}">${escapeAttr(getSiteMetadata(related).title.split(' | ')[0])}</a>
+      · <a href="/contact/">تماس با آرویکا</a></div>`;
+    html = html.replace('<div id="root" inert></div>', () => `<div id="root">${summary}</div>`);
+  }
   const extra = [
     `<meta name="twitter:title" content="${escapeAttr(meta.title)}" />`,
     `<meta name="twitter:description" content="${escapeAttr(meta.description)}" />`,
