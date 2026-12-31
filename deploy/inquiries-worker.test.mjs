@@ -38,8 +38,8 @@ test('actual SQLite schema enforces per-IP, global and confirmation recipient li
   const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('./inquiries-schema.sql',import.meta.url),'utf8'));
   const QUOTA={prepare(sql){return {bind(...args){const s=db.prepare(sql);return {first:async()=>s.get(...args)||null,all:async()=>({results:s.all(...args)}),run:async()=>s.run(...args)}}}}};
   const configured={NOTIFY:{},QUOTA,RATE_KEY:'test-hmac-key',RESEND_API_KEY:'not-a-live-key'};
-  let sent=0,confirmations=0;
-  const h=createHandler({now:()=> '2026-12-25T12:00:00.000Z',send:async()=>{sent++;return true},confirm:async()=>{confirmations++;return true}});
+  let sent=0,confirmations=0;const alerts=[];
+  const h=createHandler({report:event=>alerts.push(event),now:()=> '2026-12-25T12:00:00.000Z',send:async()=>{sent++;return true},confirm:async()=>{confirmations++;return true}});
   const submission=(i,ip,email='test@example.com')=>req({...payload,id:`00000000-0000-4000-8000-${String(i).padStart(12,'0')}`,fields:{...fields,workEmail:email}},{'CF-Connecting-IP':ip});
   for(let i=1;i<=4;i++)assert.equal((await h.fetch(submission(i,'192.0.2.1'),configured)).status,200);
   assert.equal((await h.fetch(submission(5,'192.0.2.1'),configured)).status,429);
@@ -50,5 +50,35 @@ test('actual SQLite schema enforces per-IP, global and confirmation recipient li
   assert.equal(sent,20);assert.equal(confirmations,17);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM submissions').get().n,20);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM confirmations').get().n,17);
+  assert.ok(alerts.some(e=>e.scope==='inquiry'&&e.used===16&&e.threshold==='near_limit'));
+  assert.ok(alerts.some(e=>e.scope==='inquiry'&&e.used===20&&e.threshold==='exhausted'));
+  assert.ok(alerts.some(e=>e.scope==='confirmation'&&e.used===16));
+  assert.equal(alerts.filter(e=>e.scope==='inquiry').length,5);
+  assert.doesNotMatch(JSON.stringify(alerts),/test@example|192\\.0\\.2|00000000/);
+  const later=createHandler({report:()=>{},now:()=> '2026-12-28T12:00:00.000Z',send:async()=>{throw Error('expired ID must never send')}});
+  assert.equal((await later.fetch(submission(1,'192.0.2.1'),configured)).status,409);
   db.close();
 });
+
+test('malformed structured submission IDs fail closed without throwing or reserving quota',async()=>{
+  for(const bad of [[id],{id},null,1,true,[],{},'bad']){
+    assert.equal(validate({...payload,id:bad}),null);
+    const h=createHandler({reserve:async()=>{throw Error('must not reserve')},send:async()=>{throw Error('must not send')}});
+    assert.equal((await h.fetch(req({...payload,id:bad}),env)).status,400);
+  }
+  assert.equal(validate({...payload,metadata:{...payload.metadata,language:'en-x-secret'}}).metadata.language,'unknown');
+});
+
+test('aggregate operational failure signals contain no inquiry identifiers or provider content',async()=>{
+  const reports=[];
+  const h=createHandler({report:event=>reports.push(event),reserve:async()=>({state:'new',receivedAt:'2026-12-25T12:00:00Z'}),send:async()=>{throw Error('secret workEmail test@example.com '+id)}});
+  assert.equal((await h.fetch(req(),env)).status,503);
+  assert.deepEqual(reports,[{event:'arvica_inquiry_issue',stage:'internal_delivery'}]);
+  const receiptReports=[];
+  const success=createHandler({report:event=>receiptReports.push(event),reserve:async()=>({state:'new',receivedAt:'2026-12-25T12:00:00Z'}),send:async()=>true,markSent:async()=>{},claimConfirmation:async()=>true,confirm:async()=>false});
+  assert.equal((await success.fetch(req(),env)).status,200);
+  assert.deepEqual(receiptReports,[{event:'arvica_inquiry_issue',stage:'confirmation_delivery'}]);
+  const noisy=createHandler({report:()=>{throw Error('log sink offline')},reserve:async()=>({state:'new',receivedAt:'2026-12-25T12:00:00Z'}),send:async()=>false});
+  assert.equal((await noisy.fetch(req(),env)).status,503);
+});
+

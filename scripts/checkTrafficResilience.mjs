@@ -82,7 +82,11 @@ try{
     return performance.now()-begin;
   }));
   const expected=plans.reduce((sum,p)=>sum+p.stages.reduce((n,s)=>n+s.length,0),0);
-  assert.equal(requests,expected);assert.ok(requests>=14000,'realistic trace replay should cover more than minimal preload model');
+  assert.equal(requests,expected);
+  // The actual browser trace is the workload. A historical minimum request
+  // count would punish successful chunk/image consolidation.
+  assert.equal(plans.length,1000);
+  assert.ok(trace.some(t=>t.full.some(path=>!t.first.includes(path))), 'scroll trace must include real below-fold resources');
   const pct=(values,p)=>Math.round(values.sort((a,b)=>a-b)[Math.ceil(values.length*p)-1]);
   const avoided=plans.reduce((s,p)=>s+p.avoided,0);
   const elapsed=((performance.now()-start)/1000).toFixed(2);

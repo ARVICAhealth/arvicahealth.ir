@@ -47,6 +47,8 @@ test('failed entry CSS stays inactive so the boot recovery stays visible', async
   link.dispatchEvent(new Event('error'));
   assert.equal(link.href, 'https://arvicahealth.ir/assets/index-12345678.css?arvica-retry=1');
   link.dispatchEvent(new Event('error'));
+  assert.equal(link.href, 'https://arvicahealth.ir/assets/index-12345678.css?arvica-retry=2');
+  link.dispatchEvent(new Event('error'));
   await assert.rejects(waiting, /unavailable/);
   assert.equal(link.media, 'print');
   link.dispatchEvent(new Event('load'));

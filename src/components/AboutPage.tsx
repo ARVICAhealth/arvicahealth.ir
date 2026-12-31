@@ -16,6 +16,8 @@ import visionConnection400 from '../assets/about/lab-from-above/vision-connectio
 import visionConnection800 from '../assets/about/lab-from-above/vision-connection-800.webp';
 import visionInfrastructure400 from '../assets/about/lab-from-above/vision-infrastructure-400.webp';
 import visionInfrastructure800 from '../assets/about/lab-from-above/vision-infrastructure-800.webp';
+import { FOUNDERS } from '../config/founders';
+import founderPortraits from '../assets/about/founders.webp';
 import './AboutPage.css';
 
 interface AboutPageProps {
@@ -172,6 +174,51 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, isStatic = false, o
         </figure>
       </section>
 
+      {/* Meet the founders, without changing the existing About journey. */}
+      <EnergySectionDivider isStatic={isStatic} />
+      <section className="about-founders" aria-labelledby="about-founders-title">
+        <header className="about-lab__heading about-reveal" data-about-reveal>
+          <p className="about-lab__kicker about-lab__kicker--center">آشنایی با تیم آرویکا</p>
+          <h2 id="about-founders-title">دو بنیان‌گذار، <span>یک هدف مشترک</span></h2>
+          <p>
+            آرویکا از همکاری دو دانشجو شکل گرفت؛ پیوند دانش علوم آزمایشگاهی و میکروبیولوژی با فناوری و هوش مصنوعی،
+            با تمرکز بر ساخت راهکارهای دیجیتال برای آزمایشگاه‌ها.
+          </p>
+        </header>
+        <div className="about-founders__grid">
+          {FOUNDERS.map((founder) => (
+            <article key={founder.id} className={`about-founders__card about-founders__card--${founder.id} about-reveal`} data-about-reveal>
+              <div className="about-founders__orbit" aria-hidden="true">
+                <div className="about-founders__portrait">
+                  <img src={founderPortraits} alt="" width={1200} height={472} loading="lazy" decoding="async" />
+                </div>
+              </div>
+              <div className="about-founders__content">
+                <span className="about-founders__role">{founder.role}</span>
+                <h3>{founder.name}</h3>
+                <span className="about-founders__english" dir="ltr">{founder.englishName}</span>
+                <p className="about-founders__education">تحصیلات: {founder.education}</p>
+                <p>{founder.bio}</p>
+                <ul className="about-founders__tags">
+                  {founder.interests.map((interest) => <li key={interest}>{interest}</li>)}
+                </ul>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="about-founders__shared about-reveal" data-about-reveal>
+          <span className="about-founders__shared-icon" aria-hidden="true">✦</span>
+          <div>
+            <h3>تخصص‌های متفاوت، مسئولیت مشترک</h3>
+            <p>با شناخت گردش‌کار آزمایشگاه، انتخاب امکانات و دسترسی‌ها و راه‌اندازی مرحله‌ای شروع می‌کنیم. شیوه بازبینی و پشتیبانی بر اساس نیاز هر مجموعه در گفت‌وگوی نیازسنجی مشخص می‌شود.</p>
+            <div className="about-founders__links">
+              <a className="about-lab__link" href="/solutions/">شیوه همکاری و راه‌اندازی <ArrowUpLeft aria-hidden="true" size={16} /></a>
+              <a className="about-lab__link" href="/contact/">گفت‌وگو با تیم آرویکا <ArrowLeft aria-hidden="true" size={16} /></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 2 · Two viewpoints */}
       <EnergySectionDivider isStatic={isStatic} />
       <section className="about-lab__views" aria-labelledby="about-views-title">
@@ -317,3 +364,4 @@ export const AboutPage: React.FC<AboutPageProps> = ({ theme, isStatic = false, o
     </main>
   );
 };
+

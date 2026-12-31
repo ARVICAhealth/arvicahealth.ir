@@ -26,3 +26,12 @@ export function networkAllowsIntentPrefetch() {
 
 // A stalled fetch gets a retry action, without automatic reloads or forced navigation.
 export const LOADING_TIMEOUT_MS = 18_000;
+
+// The canonical origin bypasses the unreliable www transport on explicit
+// recovery. No automatic reload or navigation; preserve the route and options.
+export function retryPageUrl(href: string, timestamp: number = Date.now()): string {
+  const url = new URL(href);
+  if (url.origin === 'https://www.arvicahealth.ir') url.hostname = 'arvicahealth.ir';
+  url.searchParams.set('arvica-retry', String(timestamp));
+  return url.href;
+}

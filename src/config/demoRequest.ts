@@ -56,7 +56,8 @@ export function createEmptyDemoRequest(): DemoRequestValues {
   };
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Match the worker's deliberately restricted ASCII mailbox syntax.
+const EMAIL_PATTERN = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
 const PHONE_PATTERN = /^(?:\+?98|0)?9\d{9}$|^\d{8,14}$/;
 const validTopics = new Set<string>(DEMO_TOPIC_OPTIONS.map(({ value }) => value));
 const validOrganizationTypes = new Set<string>(DEMO_ORGANIZATION_TYPES.map(({ id }) => id));
@@ -69,7 +70,7 @@ export function validateDemoRequest(values: DemoRequestValues, kind: 'demo' | 'c
   const workEmail = values.workEmail.trim();
 
   if (fullName.length < 2) errors.fullName = 'نام و نام خانوادگی را وارد کنید.';
-  if (!EMAIL_PATTERN.test(workEmail)) errors.workEmail = 'یک ایمیل کاری معتبر وارد کنید.';
+  if (!EMAIL_PATTERN.test(workEmail) || workEmail.includes('..')) errors.workEmail = 'یک ایمیل کاری معتبر وارد کنید.';
   if (organizationName.length < 2) errors.organizationName = 'نام آزمایشگاه یا سازمان را وارد کنید.';
   if (roleTitle.length < 2) errors.roleTitle = 'نقش یا سمت خود را وارد کنید.';
   if (!validTopics.has(values.topic)) errors.topic = 'یک موضوع معتبر انتخاب کنید.';
@@ -94,3 +95,4 @@ export function validateDemoRequest(values: DemoRequestValues, kind: 'demo' | 'c
 
   return errors;
 }
+

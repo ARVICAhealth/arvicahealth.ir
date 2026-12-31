@@ -6,6 +6,12 @@ BLOCK = b'''# BEGIN ARVICA MANAGED SECURITY
   Header always set Strict-Transport-Security "max-age=31536000"
   Header always set Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
   Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header unset X-Content-Type-Options
+  Header always set X-Content-Type-Options "nosniff"
+  Header unset X-Frame-Options
+  Header always set X-Frame-Options "DENY"
+  Header unset Permissions-Policy
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   Header unset Referrer-Policy
   Header always set Referrer-Policy "no-referrer"
 </IfModule>
@@ -37,6 +43,10 @@ def assert_security_headers(headers):
               'X-Frame-Options':'DENY',
               'Referrer-Policy':'no-referrer',
               'Permissions-Policy':'camera=()'}
+    for directive in ('microphone=()', 'geolocation=()'):
+        if directive not in headers.get('Permissions-Policy', '').lower():
+            raise RuntimeError('Required security header not verified: Permissions-Policy '+directive)
     for name, value in checks.items():
         if value.lower() not in headers.get(name,'').lower():
             raise RuntimeError('Required security header not verified: '+name)
+

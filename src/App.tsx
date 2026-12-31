@@ -6,7 +6,7 @@ import { useOffscreenMotion } from './hooks/useOffscreenMotion';
 import { useImageRecovery } from './hooks/useImageRecovery';
 import { useSignaturePointer } from './hooks/useSignaturePointer';
 import { Navbar } from './components/Navbar';
-import arvicaMark from './assets/brand/arvica-mark-256.webp';
+import { bootLogo, bootWebp, fallbackBrandMark as arvicaMark } from './config/bootMark';
 import { LivingAurora } from './components/LivingAurora';
 import { EnergySectionDivider } from './components/EnergySectionDivider';
 import { SiteFooter } from './components/footer/SiteFooter';
@@ -32,7 +32,8 @@ import {
   legacyProductLocation,
 } from './config/routeParams';
 import { finishFirstViewport } from './config/firstViewport';
-import { cachedChunk, networkAllowsIntentPrefetch, LOADING_TIMEOUT_MS } from './config/routeLoading';
+import { recordDemoCTA } from './config/posthogAnalytics';
+import { cachedChunk, networkAllowsIntentPrefetch, LOADING_TIMEOUT_MS, retryPageUrl } from './config/routeLoading';
 import { useViewportSize } from './hooks/useViewportSize';
 import {
   getSitePagePath,
@@ -41,6 +42,7 @@ import {
 } from './config/sitePages';
 import type { SitePageId } from './config/sitePages';
 import { getSiteMetadata } from './config/siteMetadata';
+import { serializeSiteStructuredData, SITE_JSON_LD_ID } from './config/siteSearch';
 
 import './components/SignatureTypography.css';
 import './components/SignatureButtons.css';
@@ -87,11 +89,6 @@ class ChunkBoundary extends React.Component<{ children: React.ReactNode; fallbac
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-// Reuse the self-contained HTML logo after React takes over, avoiding an
-// extra request (or a duplicate base64 copy in the JavaScript bundle).
-const bootLogo = typeof document === 'undefined' ? null : document.querySelector<HTMLImageElement>('#arvica-boot-loader .arvica-loader-mark')?.src;
-const bootWebp = typeof document === 'undefined' ? null : document.querySelector<HTMLSourceElement>('#arvica-boot-loader picture source')?.srcset;
-
 function RouteLoading({ failed = false }: { failed?: boolean }) {
   const [timedOut, setTimedOut] = useState(false);
   useEffect(() => {
@@ -114,7 +111,7 @@ function RouteLoading({ failed = false }: { failed?: boolean }) {
         {unavailable ? (
           <>
             <p role="alert" className="arvica-loader-status">بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.</p>
-            <button type="button" className="arvica-loader-retry min-h-11 focus-visible:outline-2 focus-visible:outline-violet-400" onClick={() => window.location.reload()}>تلاش دوباره</button>
+            <button type="button" className="arvica-loader-retry min-h-11 focus-visible:outline-2 focus-visible:outline-violet-400" onClick={() => window.location.assign(retryPageUrl(window.location.href))}>تلاش دوباره</button>
           </>
         ) : (
           <p className="arvica-loader-status" role="status">در حال بارگذاری...</p>
@@ -164,7 +161,7 @@ function PendingDialog({ onClose, theme, failed = false }: { onClose: () => void
       <div className={`w-full max-w-sm rounded-3xl border p-6 text-center shadow-xl ${theme === 'dark' ? 'border-violet-300/20 bg-[#151238] text-white' : 'border-indigo-100 bg-white text-[#110D3C]'}`}>
         <p id="pending-dialog-title" role={failed ? 'alert' : 'status'} className="text-sm font-semibold">{failed ? 'بارگذاری پنجره کامل نشد.' : 'در حال بارگذاری...'}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          {failed && <button type="button" className="min-h-11 rounded-full bg-violet-700 px-4 text-sm text-white" onClick={() => window.location.reload()}>بارگذاری دوباره صفحه</button>}
+          {failed && <button type="button" className="min-h-11 rounded-full bg-violet-700 px-4 text-sm text-white" onClick={() => window.location.assign(retryPageUrl(window.location.href))}>بارگذاری دوباره صفحه</button>}
           <button ref={cancelRef} type="button" className="min-h-11 rounded-full border border-violet-400/40 px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-violet-500" onClick={onClose}>بستن</button>
         </div>
       </div>
@@ -243,11 +240,16 @@ export default function App() {
   );
   const [activeNavId, setActiveNavId] = useState<string>(sitePage);
   const [isDemoOpen, setIsDemoOpen] = useState(false);
+  const demoOpenRef = useRef(false);
   const openDemo = useCallback(() => {
+    if (!demoOpenRef.current) {
+      demoOpenRef.current = true;
+      recordDemoCTA();
+    }
     void loadDemoModal().catch(() => {});
     setIsDemoOpen(true);
   }, []);
-  const closeDemo = useCallback(() => setIsDemoOpen(false), []);
+  const closeDemo = useCallback(() => { demoOpenRef.current = false; setIsDemoOpen(false); }, []);
   const selectThemePreference = useCallback((preference: ThemePreference) => {
     setThemePreference(preference);
     saveThemePreference(preference);
@@ -288,6 +290,7 @@ export default function App() {
     setSitePage('contact');
     setActiveNavId('contact');
     setContactSubject('consultation');
+    demoOpenRef.current = false;
     setIsDemoOpen(false);
   }, [pushRoute, scrollTop]);
 
@@ -389,6 +392,18 @@ export default function App() {
   useEffect(() => {
     const meta = getSiteMetadata(sitePage);
     document.title = meta.title;
+    const structuredData = serializeSiteStructuredData(sitePage);
+    let structured = document.getElementById(SITE_JSON_LD_ID);
+    if (!structuredData) structured?.remove();
+    else {
+      if (!structured) {
+        structured = document.createElement('script');
+        structured.id = SITE_JSON_LD_ID;
+        structured.setAttribute('type', 'application/ld+json');
+        document.head.appendChild(structured);
+      }
+      structured.textContent = structuredData;
+    }
     let robots = document.querySelector('meta[name="robots"]');
     if (meta.noIndex) {
       if (!robots) {
@@ -534,3 +549,5 @@ export default function App() {
     </div>
   );
 }
+
+

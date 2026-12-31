@@ -27,21 +27,25 @@ for (const [page, chunk] of pages) {
   assert.ok(script && !script.includes('unsafe-inline') && !script.includes('unsafe-eval'), `unsafe script CSP: ${shell}`);
   const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
   assert.equal(inlineScripts.length, 2, `expected exactly two inline boot scripts: ${shell}`);
-  assert.equal([...html.matchAll(/<script\b[^>]*>/gi)].length, 3, `unexpected additional script tag: ${shell}`);
+  assert.equal([...html.matchAll(/<script\b[^>]*>/gi)].length, page === '404' ? 3 : 4, `unexpected additional script tag: ${shell}`);
   for (const [, code] of inlineScripts) {
     assert.ok(script.includes(`'sha256-${createHash('sha256').update(code).digest('base64')}'`), `invalid inline hash: ${shell}`);
   }
   for (const directive of ["default-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'"]) assert.ok(csp.includes(directive), `missing ${directive}: ${shell}`);
+  assert.ok(csp.includes("img-src 'self' data: https://arvicahealth.ir"), "Expected narrowly scoped canonical image recovery");
   assert.doesNotMatch(html, /\son[a-z]+="/i, `inline event handler in emitted shell: ${shell}`);
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const description = html.match(/name="description" content="([^"]+)"/)?.[1];
   const canonical = `${origin}/${page ? `${page}/` : ''}`;
   assert.ok(title && description, `missing metadata: ${shell}`);
-  if (page === 'products' || page === 'solutions') {
+  {
     assert.ok(html.includes(`<h1>${title.split(' | ')[0]}</h1>`), shell);
     assert.ok(html.includes(`<p>${description}</p>`), shell);
-    const related = page === 'products' ? 'solutions' : 'products';
-    assert.ok(html.includes(`href="/${related}/"`), shell);
+    const summary = html.match(/<div class="arvica-route-summary">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(summary, `missing route summary: ${shell}`);
+    const links = [...summary.matchAll(/<a href="([^"]+)">[^<]+<\/a>/g)].map(match => match[1]);
+    assert.ok(links.length >= 3 && new Set(links).size === links.length, `missing unique contextual links: ${shell}`);
+    assert.ok(!links.includes(new URL(canonical).pathname), `self-link in route summary: ${shell}`);
   }
   assert.ok(html.includes(`name="twitter:title" content="${title}"`), shell);
   assert.ok(html.includes(`name="twitter:description" content="${description}"`), shell);
@@ -65,6 +69,23 @@ for (const [page, chunk] of pages) {
   assert.equal(html.includes('name="robots" content="noindex"'), page === '404', shell);
   assert.equal(html.includes(`rel="canonical" href="${canonical}"`), page !== '404', shell);
   if (page === '404') assert.ok(!html.includes('rel="canonical"'), shell);
+
+  const schemaTags = [...html.matchAll(/<script type="application\/ld\+json" id="arvica-site-structured-data">([\s\S]*?)<\/script>/g)];
+  assert.equal(schemaTags.length, page === '404' ? 0 : 1, `invalid JSON-LD count: ${shell}`);
+  if (page !== '404') {
+    const data = JSON.parse(schemaTags[0][1]);
+    assert.equal(data['@context'], 'https://schema.org', shell);
+    const webPage = data['@graph'].find(node => node.url === canonical && node['@id'] === canonical + '#webpage');
+    assert.ok(webPage, `missing canonical WebPage schema: ${shell}`);
+    assert.equal(webPage.name, title, shell);
+    assert.equal(webPage.description, description, shell);
+    assert.equal(webPage.inLanguage, 'fa-IR', shell);
+    const org = data['@graph'].find(node => node['@type'] === 'Organization');
+    assert.equal(org.url, origin + '/', shell);
+    assert.ok((await stat(resolve(dist, new URL(org.logo).pathname.slice(1)))).isFile(), `missing schema logo: ${shell}`);
+    assert.equal(org.founder?.length ?? 0, page === 'about' ? 2 : 0, shell);
+  }
+
 
   assert.match(html, /id="arvica-boot-loader"[^>]*aria-busy="true"/, `missing boot loader: ${shell}`);
   const inlineMark = html.match(/class="arvica-loader-mark" src="data:image\/png;base64,([^"]+)"/)?.[1];
@@ -146,6 +167,7 @@ for (const [hostname, mode, alternate] of [
     getAttribute: name => attributes[name],
     querySelector: selector => selector === '.arvica-loader-retry' ? retry : status,
   };
+  const windowStub = { addEventListener: (_event, fn) => { onError = fn; } };
   runInNewContext(bootScript, {
     document: {
       body: {style: {}},
@@ -154,16 +176,22 @@ for (const [hostname, mode, alternate] of [
     URL, HTMLLinkElement,
     location: { href: `https://${hostname}/products/?theme=dark#product-platform`, hostname, pathname: '/products/', search: '?theme=dark', hash: '#product-platform' },
     HTMLScriptElement,
-    window: { addEventListener: (_event, fn) => { onError = fn; } },
+    window: windowStub,
     setTimeout: (fn, ms) => { assert.equal(ms, 18000); timer = fn; },
   });
   if (mode === 'error') {
-    const target = new HTMLScriptElement(); target.type = 'module'; onError({ target });
+    const target = new HTMLScriptElement(); target.type = 'module';
+    target.src = 'https://' + hostname + '/assets/index-ABCD1234.js?private=secret';
+    onError({ target });
   } else timer();
   assert.equal(failed, mode !== 'mounted');
+  assert.equal(windowStub.__arvicaDeliveryHealth.boot_failed, mode !== 'mounted');
+  assert.equal(windowStub.__arvicaDeliveryHealth.asset_failed, mode === 'error');
+  assert.deepEqual(Object.keys(windowStub.__arvicaDeliveryHealth).sort(), ['asset_failed', 'boot_failed']);
   if (failed) {
     assert.equal(root.inert, false);
     const link = new URL(retry.href);
+    assert.equal(link.hostname, hostname === 'www.arvicahealth.ir' ? 'arvicahealth.ir' : hostname);
     assert.equal(link.searchParams.get('theme'), 'dark');
     assert.ok(link.searchParams.has('arvica-retry'));
     assert.equal(link.hash, '#product-platform');
@@ -171,3 +199,4 @@ for (const [hostname, mode, alternate] of [
   if (mode !== 'mounted') { assert.equal(attributes['aria-busy'], 'false'); assert.equal(attributes.role, 'alert'); }
   console.log(`PASS boot recovery ${hostname} (${mode})`);
 }
+

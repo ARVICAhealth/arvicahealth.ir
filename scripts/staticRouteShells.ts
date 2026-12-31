@@ -6,6 +6,7 @@ import { HERO_PLATFORM_IMAGE_SIZES, heroLayerImageSizes } from '../src/config/he
 import { PRODUCT_HERO_IMAGE_SIZES, ABOUT_HERO_IMAGE_SIZES, SOLUTIONS_LAB_HERO_IMAGE_SIZES } from '../src/config/routeHeroImages.ts';
 import { readBootScripts } from '../src/config/bootScripts.ts';
 import { getSiteMetadata } from '../src/config/siteMetadata.ts';
+import { getRouteSummary, serializeSiteStructuredData, SITE_JSON_LD_ID } from '../src/config/siteSearch.ts';
 import { getSitePagePath, SITE_PAGE_IDS, type SitePageId } from '../src/config/sitePages.ts';
 
 export const MANIFEST = '.vite/manifest.json';
@@ -122,15 +123,14 @@ function renderShell(template: string, manifest: Manifest, page: SitePageId, bas
     .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/, () => `<meta name="description" content="${escapeAttr(meta.description)}" />`)
     .replace(/<meta\s+property="og:(title|description|url)"\s+content="[^"]*"\s*\/?\s*>/g, (_tag, field: 'title' | 'description' | 'url') => `<meta property="og:${field}" content="${escapeAttr(meta[field])}" />`)
     .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?\s*>/, () => canonical);
-  // Public links remain usable on slow connections even if the route module fails.
-  if (page === 'products' || page === 'solutions') {
-    const related = page === 'products' ? 'solutions' : 'products';
-    const summary = `<div class="arvica-route-summary"><h1>${escapeAttr(meta.title.split(' | ')[0])}</h1>
+  // The same honest page-specific summary is available to every visitor when
+  // scripts are disabled or delivery fails. React replaces it after mounting.
+  const content = getRouteSummary(page);
+  const summary = `<div class="arvica-route-summary"><h1>${escapeAttr(meta.title.split(' | ')[0])}</h1>
       <p>${escapeAttr(meta.description)}</p>
-      <a href="${getSitePagePath(related)}">${escapeAttr(getSiteMetadata(related).title.split(' | ')[0])}</a>
-      · <a href="/contact/">تماس با آرویکا</a></div>`;
-    html = html.replace('<div id="root" inert></div>', () => `<div id="root">${summary}</div>`);
-  }
+      ${content.sections.map(section => `<h2>${escapeAttr(section.title)}</h2><p>${escapeAttr(section.text)}</p>`).join('\n      ')}
+      <nav aria-label="صفحات مرتبط">${content.links.map(link => `<a href="${escapeAttr(link.href)}">${escapeAttr(link.label)}</a>`).join(' · ')}</nav></div>`;
+  html = html.replace('<div id="root" inert></div>', () => `<div id="root">${summary}</div>`);
   // Link unfurlers may stop reading before the inline loader CSS ends.
   const preview = [
     `<meta name="twitter:title" content="${escapeAttr(meta.title)}" />`,
@@ -148,10 +148,13 @@ function renderShell(template: string, manifest: Manifest, page: SitePageId, bas
   // exemptions; the allowlisted analytics host is the existing CDN beacon.
   const scriptHashes = readBootScripts(html)
     .map((body) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`);
+  const structuredData = serializeSiteStructuredData(page);
+  // Insert the non-executable JSON-LD only after exact boot-script validation.
+  if (structuredData) html = html.replace('</head>', () => `<script type="application/ld+json" id="${SITE_JSON_LD_ID}">${structuredData}</script>\n  </head>`);
   const policy = [
     "default-src 'none'",
     `script-src 'self' ${scriptHashes.join(' ')} https://static.cloudflareinsights.com`,
-    "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
+    "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https://arvicahealth.ir", "font-src 'self'",
     "connect-src 'self' https://cloudflareinsights.com https://inquiries.arvicahealth.ir https://us.i.posthog.com",
     "object-src 'none'", "base-uri 'none'", "form-action 'none'",
     "frame-src 'none'", "worker-src 'none'", "manifest-src 'self'",
@@ -186,3 +189,4 @@ export function staticRouteShells(): Plugin {
     },
   };
 }
+

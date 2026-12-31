@@ -1,7 +1,7 @@
 name: Website verification and release
 on:
   pull_request:
-    branches: [master]
+    branches: [master, 'fix/**']
   push:
     branches: [master]
   workflow_dispatch:

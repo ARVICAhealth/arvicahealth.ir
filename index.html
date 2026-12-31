@@ -179,16 +179,25 @@
       // Keep a usable recovery state even if a script or stylesheet hangs.
       // Never reload automatically: a slow transfer can still finish normally.
       (function () {
+        // Keep only coarse delivery flags in memory, never failed URLs or text.
+        var health = window.__arvicaDeliveryHealth = { asset_failed: false, boot_failed: false };
+        function signalDeliveryFailure() {
+          if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('arvica-delivery-failure'));
+        }
         function failBoot() {
           var boot = document.getElementById('arvica-boot-loader');
           if (!boot) return;
           if (boot.getAttribute('aria-busy') !== 'true') return;
+          health.boot_failed = true;
+          signalDeliveryFailure();
           var root = document.getElementById('root');
           if (root.querySelector('.arvica-route-summary')) {
             root.inert = false;
             document.body.style.overflow = 'auto';
           }
           var retry = new URL(location.href);
+          // If the CDN transfer failed, retry the same page directly at the canonical origin.
+          if (retry.origin === 'https://www.arvicahealth.ir') retry.hostname = 'arvicahealth.ir';
           retry.searchParams.set('arvica-retry', Date.now().toString());
           boot.querySelector('.arvica-loader-retry').href = retry.href;
           boot.classList.add('arvica-loader-failed');
@@ -198,6 +207,21 @@
           status.textContent = 'بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.';
         }
         window.addEventListener('error', function (event) {
+          // Count only public first-party asset failures. Do not retain the URL,
+          // request contents, error text, user agent, or any form information.
+          try {
+            var target = event.target;
+            var url = new URL(target && (target.currentSrc || target.src || target.href) || '', location.href);
+            var firstParty = url.origin === new URL(location.href).origin ||
+              (new URL(location.href).origin === 'https://www.arvicahealth.ir' &&
+               url.origin === 'https://arvicahealth.ir');
+            if (firstParty && /^\/assets\/(?:[\w-]+\/)*[\w-]+\.(?:js|css|woff2?|webp|png|jpe?g|svg)$/i.test(url.pathname)) {
+              if (!health.asset_failed) {
+                health.asset_failed = true;
+                signalDeliveryFailure();
+              }
+            }
+          } catch {}
           // CSS can fail before the entry module has attached its listeners.
           if (event.target instanceof HTMLLinkElement && event.target.hasAttribute('data-arvica-entry-style')) {
             event.target.dataset.loadFailed = 'true';
