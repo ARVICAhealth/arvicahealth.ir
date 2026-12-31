@@ -32,6 +32,7 @@ import {
   legacyProductLocation,
 } from './config/routeParams';
 import { finishFirstViewport } from './config/firstViewport';
+import { recordDemoCTA } from './config/posthogAnalytics';
 import { cachedChunk, networkAllowsIntentPrefetch, LOADING_TIMEOUT_MS, retryPageUrl } from './config/routeLoading';
 import { useViewportSize } from './hooks/useViewportSize';
 import {
@@ -239,11 +240,16 @@ export default function App() {
   );
   const [activeNavId, setActiveNavId] = useState<string>(sitePage);
   const [isDemoOpen, setIsDemoOpen] = useState(false);
+  const demoOpenRef = useRef(false);
   const openDemo = useCallback(() => {
+    if (!demoOpenRef.current) {
+      demoOpenRef.current = true;
+      recordDemoCTA();
+    }
     void loadDemoModal().catch(() => {});
     setIsDemoOpen(true);
   }, []);
-  const closeDemo = useCallback(() => setIsDemoOpen(false), []);
+  const closeDemo = useCallback(() => { demoOpenRef.current = false; setIsDemoOpen(false); }, []);
   const selectThemePreference = useCallback((preference: ThemePreference) => {
     setThemePreference(preference);
     saveThemePreference(preference);
@@ -284,6 +290,7 @@ export default function App() {
     setSitePage('contact');
     setActiveNavId('contact');
     setContactSubject('consultation');
+    demoOpenRef.current = false;
     setIsDemoOpen(false);
   }, [pushRoute, scrollTop]);
 
@@ -542,4 +549,5 @@ export default function App() {
     </div>
   );
 }
+
 

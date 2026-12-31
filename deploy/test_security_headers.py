@@ -14,8 +14,10 @@ class SecurityTests(unittest.TestCase):
         for val in [None,b'\x00',BEGIN,END,END+b'\n'+BEGIN,BEGIN+b'\n'+END+b'\n'+BEGIN+b'\n'+END,b'x'*65537]:
             with self.assertRaises(ValueError):managed_htaccess(val)
     def test_required_headers(self):
-        headers={'Strict-Transport-Security':'max-age=31536000','Content-Security-Policy':"frame-ancestors 'none'",'Cross-Origin-Opener-Policy':'same-origin','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), geolocation=()'}
+        headers={'Strict-Transport-Security':'max-age=31536000','Content-Security-Policy':"frame-ancestors 'none'",'Cross-Origin-Opener-Policy':'same-origin','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=()'}
         assert_security_headers(headers)
+        for directive in ['camera=()', 'microphone=()', 'geolocation=()']:
+            with self.assertRaises(RuntimeError):assert_security_headers({**headers,'Permissions-Policy':headers['Permissions-Policy'].replace(directive,'')})
         for name in headers:
             with self.assertRaises(RuntimeError):assert_security_headers({k:v for k,v in headers.items() if k!=name})
     def test_origin_header_failure_rolls_back_exact_configuration(self):
@@ -47,3 +49,4 @@ class SecurityTests(unittest.TestCase):
             release.ftp_stage(None,{'assets/a-AbCd1234.js':b'new','index.html':b'new-page'})
         self.assertEqual(writes,[('assets/a-AbCd1234.js',b'new')])
 if __name__=='__main__':unittest.main()
+

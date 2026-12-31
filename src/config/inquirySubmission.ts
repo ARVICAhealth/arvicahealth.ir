@@ -1,4 +1,5 @@
 import type { DemoRequestValues } from './demoRequest';
+import { getSitePagePath, resolveSitePage } from './sitePages';
 export type InquiryKind = 'contact' | 'demo';
 const ENDPOINT = 'https://inquiries.arvicahealth.ir/v1/inquiries';
 export type InquiryResult = { ok: true; id: string } | { ok: false; error: 'limited' | 'invalid' | 'pending' | 'unavailable' | 'conflict' };
@@ -7,7 +8,9 @@ export function inquiryMetadata(nav: Pick<Navigator, 'userAgent' | 'language' | 
   const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && nav.maxTouchPoints > 1) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Macintosh|Mac OS X/i.test(ua) ? 'macOS' : /Linux/i.test(ua) ? 'Linux' : 'Other';
   const browser = /Edg(?:A|iOS)?\//i.test(ua) ? 'Edge' : /OPR\/|Opera/i.test(ua) ? 'Opera' : /Firefox|FxiOS/i.test(ua) ? 'Firefox' : /Chrome|CriOS/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : 'Other';
   const device = /iPad/i.test(ua) || (os === 'iOS' && !/iPhone|iPod/i.test(ua)) || (os === 'Android' && !/Mobile/i.test(ua)) ? 'tablet' : /Mobile|iPhone|iPod/i.test(ua) ? 'mobile' : ua ? 'desktop' : 'unknown';
-  return { page: pathname, device, browser, os, language: nav.language || 'unknown', viewport: width < 640 ? 'small' : width < 1024 ? 'medium' : width < 1600 ? 'large' : 'xlarge' };
+  const route=resolveSitePage(pathname);
+  const language=/^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-[A-Za-z]{2}|-\d{3})?$/.test(nav.language || '') ? nav.language : 'unknown';
+  return { page: route === 'notfound' ? '/' : getSitePagePath(route), device, browser, os, language, viewport: width < 640 ? 'small' : width < 1024 ? 'medium' : width < 1600 ? 'large' : 'xlarge' };
 }
 export async function submitInquiry(kind: InquiryKind, form: DemoRequestValues, id: string, honeypot: string, elapsedMs: number, metadata = inquiryMetadata(navigator, window.innerWidth, window.location.pathname)): Promise<InquiryResult> {
   try {
@@ -19,3 +22,4 @@ export async function submitInquiry(kind: InquiryKind, form: DemoRequestValues, 
     return {ok:false,error:'unavailable'};
   } catch { return {ok:false,error:'unavailable'}; }
 }
+
