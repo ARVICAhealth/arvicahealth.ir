@@ -142,19 +142,25 @@ assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => matc
 assert.ok((await read('robots.txt')).includes(`Sitemap: ${origin}/sitemap.xml`));
 console.log('PASS robots and sitemap');
 
-// Exercise the actual emitted early-boot script without a network or browser:
-// a blocked module, stalled fetch, and already-mounted app must be distinct.
+// Exercise emitted bytes: bounded automatic recovery, preserved URL, late
+// successful mount, offline and permanent failure, plus user interaction.
 const { runInNewContext } = await import('node:vm');
 const bootScript = [...(await read('index.html')).matchAll(/<script>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1]).find(script => script.includes('failBoot'));
 assert.ok(bootScript, 'missing executable boot recovery');
-for (const [hostname, mode, alternate] of [
-  ['arvicahealth.ir', 'timeout', 'www.arvicahealth.ir'],
-  ['www.arvicahealth.ir', 'error', 'arvicahealth.ir'],
-  ['localhost', 'timeout', null],
-  ['arvicahealth.ir', 'mounted', null],
+for (const [hostname, mode, marker, alternate] of [
+  ['arvicahealth.ir', 'timeout', '', 'www.arvicahealth.ir'],
+  ['www.arvicahealth.ir', 'error', '', 'arvicahealth.ir'],
+  ['www.arvicahealth.ir', 'error', '&arvica-retry=auto1-10', 'arvicahealth.ir'],
+  ['arvicahealth.ir', 'error', '&arvica-retry=auto2-10', null],
+  ['localhost', 'timeout', '', 'localhost'],
+  ['arvicahealth.ir', 'mounted', '', null],
+  ['arvicahealth.ir', 'late-mount', '', null],
+  ['arvicahealth.ir', 'interacted', '', null],
+  ['arvicahealth.ir', 'offline', '', null],
 ]) {
-  let onError, timer, failed = false;
+  const handlers = {}, timers = [];
+  let failed = false, removed = mode === 'mounted', replaced = null;
   const attributes = { 'aria-busy': 'true' };
   const retry = { href: '' };
   const root = { inert: true, querySelector: () => true };
@@ -167,23 +173,21 @@ for (const [hostname, mode, alternate] of [
     getAttribute: name => attributes[name],
     querySelector: selector => selector === '.arvica-loader-retry' ? retry : status,
   };
-  const windowStub = { addEventListener: (_event, fn) => { onError = fn; } };
+  const windowStub = { navigator: { onLine: mode !== 'offline' }, addEventListener: (event, fn) => { handlers[event] = fn; } };
+  const href = `https://${hostname}/products/?theme=dark${marker}#product-platform`;
   runInNewContext(bootScript, {
-    document: {
-      body: {style: {}},
-      getElementById: id => id === 'root' ? root : mode === 'mounted' ? null : boot,
-    },
-    URL, HTMLLinkElement,
-    location: { href: `https://${hostname}/products/?theme=dark#product-platform`, hostname, pathname: '/products/', search: '?theme=dark', hash: '#product-platform' },
-    HTMLScriptElement,
+    document: { readyState: 'complete', body: {style: {}}, getElementById: id => id === 'root' ? root : removed ? null : boot },
+    URL, HTMLLinkElement, HTMLScriptElement,
+    location: { href, hostname, replace: value => { replaced = value; } },
     window: windowStub,
-    setTimeout: (fn, ms) => { assert.equal(ms, 18000); timer = fn; },
+    setTimeout: (fn, ms) => { timers.push({fn,ms}); },
   });
+  assert.equal(timers[0].ms,18000);
   if (mode === 'error') {
     const target = new HTMLScriptElement(); target.type = 'module';
     target.src = 'https://' + hostname + '/assets/index-ABCD1234.js?private=secret';
-    onError({ target });
-  } else timer();
+    handlers.error({ target });
+  } else timers[0].fn();
   assert.equal(failed, mode !== 'mounted');
   assert.equal(windowStub.__arvicaDeliveryHealth.boot_failed, mode !== 'mounted');
   assert.equal(windowStub.__arvicaDeliveryHealth.asset_failed, mode === 'error');
@@ -195,8 +199,25 @@ for (const [hostname, mode, alternate] of [
     assert.equal(link.searchParams.get('theme'), 'dark');
     assert.ok(link.searchParams.has('arvica-retry'));
     assert.equal(link.hash, '#product-platform');
+    assert.equal(attributes['aria-busy'], 'false');
+    assert.equal(attributes.role, 'alert');
   }
-  if (mode !== 'mounted') { assert.equal(attributes['aria-busy'], 'false'); assert.equal(attributes.role, 'alert'); }
-  console.log(`PASS boot recovery ${hostname} (${mode})`);
+  if (mode === 'late-mount') attributes['data-recovery-pending'] = '';
+  if (mode === 'interacted') handlers.pointerdown();
+  for (const t of timers.slice(1)) {assert.equal(t.ms,1200); t.fn();}
+  if (alternate) {
+    const target = new URL(replaced);
+    assert.equal(target.hostname, alternate);
+    assert.equal(target.pathname,'/products/');
+    assert.equal(target.searchParams.get('theme'),'dark');
+    assert.match(target.searchParams.get('arvica-retry'), marker.includes('auto1') ? /^auto2-/ : /^auto1-/);
+    assert.equal(target.hash,'#product-platform');
+  } else assert.equal(replaced,null);
+  if (mode === 'offline') {
+    windowStub.navigator.onLine=true;
+    handlers.online();
+    timers.at(-1).fn();
+    assert.match(new URL(replaced).searchParams.get('arvica-retry'), /^auto1-/);
+  }
+  console.log(`PASS boot recovery ${hostname} (${mode} ${marker})`);
 }
-

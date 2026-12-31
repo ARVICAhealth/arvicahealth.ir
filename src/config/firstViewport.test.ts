@@ -16,6 +16,7 @@ test('route becomes interactive even when the outgoing fade stalls', async () =>
   const loader = {
     style: { pointerEvents: '' },
     setAttribute: (key:string, value:string) => attributes.set(key,value),
+    removeAttribute: (key:string) => attributes.delete(key),
     animate: () => ({ finished: new Promise(() => {}) }),
     remove: () => { removed=true; },
   };

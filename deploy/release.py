@@ -65,7 +65,7 @@ def current_manifest(files, commit):
     return {'commit':commit, 'assets':{p:digest(b) for p,b in files.items() if HASHED.fullmatch(p)}}
 
 
-def https_read(url, status=200, *, require_security=False):
+def https_read(url, status=200, *, require_security=False, require_no_store=False):
     req = urllib.request.Request(url, headers={'Cache-Control':'no-cache','Accept-Encoding':'identity','User-Agent':'ARVICA-release-verifier/1.0'})
     try:
         with urllib.request.urlopen(req, timeout=40, context=TLS) as res:
@@ -75,6 +75,8 @@ def https_read(url, status=200, *, require_security=False):
                 raise RuntimeError('CDN is not serving the configured HiData origin')
             if require_security:
                 assert_security_headers(res.headers)
+            if require_no_store and 'no-store' not in res.headers.get('Cache-Control', '').lower():
+                raise RuntimeError('Mutable response missing no-store cache policy')
             data=res.read(33*1024*1024+1)
             if len(data)>33*1024*1024:
                 raise RuntimeError('Response exceeds release limit')
@@ -241,6 +243,13 @@ def verify_host(origin, files):
             time.sleep(5)
 
 
+def verify_mutable_cache_headers(origin):
+    # Check ordinary URLs, not release-bypass URLs, so deploy cannot pass
+    # while normal browser HTML or the release manifest can still be stored.
+    for route in ['/', '/products/', '/about/', '/release-manifest.json']:
+        https_read(origin+route, require_no_store=True)
+
+
 def remote_master_sha():
     # The Git transport is not subject to the unauthenticated REST API's
     # shared-runner hourly rate limit. No credentials are necessary.
@@ -286,6 +295,8 @@ def main():
     try:
         verify_host(PRIMARY,files)
         verify_host(CDN,files)
+        verify_mutable_cache_headers(PRIMARY)
+        verify_mutable_cache_headers(CDN)
     except Exception:
         print('Live verification failed: restoring prior route shells, manifest and managed header configuration',flush=True)
         with ftp_connect(os.environ['HIDATA_FTPS_PASSWORD']) as ftp:

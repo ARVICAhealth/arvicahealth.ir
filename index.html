@@ -177,12 +177,43 @@
     </style>
     <script>
       // Keep a usable recovery state even if a script or stylesheet hangs.
-      // Never reload automatically: a slow transfer can still finish normally.
+      // A failed boot may recover twice across the two public hostnames.
+      // Do not reload a healthy or still-progressing page before the deadline.
       (function () {
         // Keep only coarse delivery flags in memory, never failed URLs or text.
         var health = window.__arvicaDeliveryHealth = { asset_failed: false, boot_failed: false };
         function signalDeliveryFailure() {
           if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('arvica-delivery-failure'));
+        }
+        var recoveryScheduled = false, waitingOnline = false, interacted = false;
+        function cancelRecovery() { interacted = true; }
+        function retryAutomatically() {
+          if (recoveryScheduled || interacted || !document.getElementById('arvica-boot-loader')) return;
+          var retry = new URL(location.href);
+          var previous = /^auto([12])-/.exec(retry.searchParams.get('arvica-retry') || '');
+          var attempt = previous ? Number(previous[1]) + 1 : 1;
+          if (attempt > 2) return;
+          if (window.navigator && window.navigator.onLine === false) {
+            if (!waitingOnline) {
+              waitingOnline = true;
+              window.addEventListener('online', function () { waitingOnline = false; retryAutomatically(); }, { once: true });
+            }
+            return;
+          }
+          // A different hostname also bypasses stale immutable module caches.
+          if (retry.origin === 'https://arvicahealth.ir') retry.hostname = 'www.arvicahealth.ir';
+          else if (retry.origin === 'https://www.arvicahealth.ir') retry.hostname = 'arvicahealth.ir';
+          if (!retry.searchParams.has('theme') && document.documentElement) {
+            retry.searchParams.set('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+          }
+          retry.searchParams.set('arvica-retry', 'auto' + attempt + '-' + Date.now());
+          recoveryScheduled = true;
+
+          setTimeout(function () {
+            var boot = document.getElementById('arvica-boot-loader');
+            // A late successful mount wins. Never replace a live interactive page.
+            if (!interacted && boot && boot.getAttribute('data-recovery-pending') === 'true') location.replace(retry.href);
+          }, 1200);
         }
         function failBoot() {
           var boot = document.getElementById('arvica-boot-loader');
@@ -202,9 +233,13 @@
           boot.querySelector('.arvica-loader-retry').href = retry.href;
           boot.classList.add('arvica-loader-failed');
           boot.setAttribute('aria-busy', 'false');
+          boot.setAttribute('data-recovery-pending', 'true');
           var status = boot.querySelector('.arvica-loader-status');
           status.setAttribute('role', 'alert');
           status.textContent = 'بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.';
+          window.addEventListener('pointerdown', cancelRecovery, { once: true, capture: true });
+          window.addEventListener('keydown', cancelRecovery, { once: true, capture: true });
+          retryAutomatically();
         }
         window.addEventListener('error', function (event) {
           // Count only public first-party asset failures. Do not retain the URL,
@@ -231,6 +266,8 @@
             else failBoot();
           }
         }, true);
+        // A lazy route or exhausted CSS retry can report a failed cold boot.
+        window.addEventListener('arvica-boot-failed', failBoot);
         setTimeout(failBoot, 18000);
       })();
     </script>

@@ -57,7 +57,7 @@ export default { async fetch(request) {
   // The edge TTL does not determine browser freshness. HTML must revalidate
   // and release manifests and explicit recovery requests must not be stored.
   if(response.status>=400||!allowed||versionCheck||source.pathname==='/release-manifest.json')out.set('Cache-Control','no-store');
-  else if(route)out.set('Cache-Control','no-cache, max-age=0, must-revalidate');
+  else if(route)out.set('Cache-Control','no-store, max-age=0, must-revalidate');
   const status=allowed?response.status:404;
   return new Response(response.body,{status,headers:out});
 }};

@@ -7,4 +7,4 @@ import { waitForEntryStylesheet } from './config/entryStylesheet';
 // stylesheet is available. A failed first transfer gets one fresh request.
 void waitForEntryStylesheet(document.querySelector<HTMLLinkElement>('link[data-arvica-entry-style]')).then(() => {
   createRoot(document.getElementById('root')!).render(<App />);
-}).catch(() => { /* the inline boot watchdog offers retry */ });
+}).catch(() => { window.dispatchEvent(new Event('arvica-boot-failed')); });

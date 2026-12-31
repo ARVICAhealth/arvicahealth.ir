@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cachedChunk, allowsIntentPrefetch, LOADING_TIMEOUT_MS, retryPageUrl } from './routeLoading';
+import { cachedChunk, allowsIntentPrefetch, LOADING_TIMEOUT_MS, retryPageUrl, automaticRetryPageUrl } from './routeLoading';
 import { FAQ_IDS, PRODUCT_ROUTE_HASHES, resolveFaqParam, resolveProductByHash, getProductPath, legacyProductLocation } from './routeParams';
 import { FAQ_ITEMS } from './faqConfig';
 import { LAB_PLATFORM_CONTENT, AI_AGENTS_CONTENT } from './ecosystemConfig';
@@ -63,4 +63,12 @@ test('explicit CDN recovery preserves path, theme, fragment and bypasses the fai
   assert.equal(retryPageUrl('https://arvicahealth.ir/about/?arvica-retry=1', 123),
     'https://arvicahealth.ir/about/?arvica-retry=123');
   assert.equal(retryPageUrl('http://127.0.0.1:3000/', 123), 'http://127.0.0.1:3000/?arvica-retry=123');
+});
+test('automatic recovery alternates the known hosts, preserves URL and stops after two attempts', () => {
+  const first = automaticRetryPageUrl('https://www.arvicahealth.ir/products/?theme=dark#product-platform', 100)!;
+  assert.equal(first, 'https://arvicahealth.ir/products/?theme=dark&arvica-retry=auto1-100#product-platform');
+  const second = automaticRetryPageUrl(first, 200)!;
+  assert.equal(second, 'https://www.arvicahealth.ir/products/?theme=dark&arvica-retry=auto2-200#product-platform');
+  assert.equal(automaticRetryPageUrl(second, 300), null);
+  assert.equal(automaticRetryPageUrl('http://127.0.0.1:3000/about/', 100), 'http://127.0.0.1:3000/about/?arvica-retry=auto1-100');
 });
