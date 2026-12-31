@@ -41,6 +41,7 @@ import {
 } from './config/sitePages';
 import type { SitePageId } from './config/sitePages';
 import { getSiteMetadata } from './config/siteMetadata';
+import { serializeSiteStructuredData, SITE_JSON_LD_ID } from './config/siteSearch';
 
 import './components/SignatureTypography.css';
 import './components/SignatureButtons.css';
@@ -384,6 +385,18 @@ export default function App() {
   useEffect(() => {
     const meta = getSiteMetadata(sitePage);
     document.title = meta.title;
+    const structuredData = serializeSiteStructuredData(sitePage);
+    let structured = document.getElementById(SITE_JSON_LD_ID);
+    if (!structuredData) structured?.remove();
+    else {
+      if (!structured) {
+        structured = document.createElement('script');
+        structured.id = SITE_JSON_LD_ID;
+        structured.setAttribute('type', 'application/ld+json');
+        document.head.appendChild(structured);
+      }
+      structured.textContent = structuredData;
+    }
     let robots = document.querySelector('meta[name="robots"]');
     if (meta.noIndex) {
       if (!robots) {
@@ -529,3 +542,4 @@ export default function App() {
     </div>
   );
 }
+

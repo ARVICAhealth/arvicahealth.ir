@@ -93,8 +93,22 @@ try {
     await until(()=>run(`return location.pathname===${JSON.stringify(route)} && location.search===${JSON.stringify('?theme='+theme)} && !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && document.querySelector('[data-arvica-entry-style]')?.media==='all' && document.documentElement.classList.contains('dark')===${theme==='dark'};`));
     assert.deepEqual(await run('return window.__arvicaCspViolations;'),[],`Unexpected security policy violation on ${route}`);
     assert.equal(await run("return Boolean(document.querySelector('script[src*=\"cloudflareinsights.com\"]'));"),false,'Preview must not send real analytics');
+    const metadata = await run("const canonical=document.querySelector('link[rel=canonical]')?.href;const schema=[...document.querySelectorAll('script[type=\"application/ld+json\"]')];const data=schema.length===1?JSON.parse(schema[0].textContent):null;const page=data?.['@graph'].find(node=>node['@id']===canonical+'#webpage');return {count:schema.length,canonical,url:page?.url,title:page?.name,documentTitle:document.title};");
+    assert.equal(metadata.count, 1, route);
+    assert.equal(metadata.canonical, 'https://arvicahealth.ir'+route);
+    assert.equal(metadata.url, metadata.canonical);
+    assert.equal(metadata.title, metadata.documentTitle);
     console.log('PASS browser',route,theme);
   }
+  // A real internal link must update the single structured-data block and
+  // canonical metadata after client-side navigation, without extra scripts.
+  await send('POST','/url',{url:url+'/about/?theme=light&qa=seo'});
+  await until(()=>run("return location.pathname==='/about/' && new URLSearchParams(location.search).get('qa')==='seo' && document.querySelectorAll('.about-founders__card').length===2 && !document.querySelector('#arvica-boot-loader');"));
+  assert.equal(await run("return document.querySelector('.about-founders').textContent.includes('عرشیا فرمهینی فراهانی') && document.querySelector('.about-founders').textContent.includes('علوم آزمایشگاهی');"),true);
+  await run("document.querySelector('.about-founders__links a[href=\"/solutions/\"]').click();return true;");
+  await until(()=>run("return location.pathname==='/solutions/' && !!document.querySelector('#solutions-title') && document.querySelectorAll('script[type=\"application/ld+json\"]').length===1 && JSON.parse(document.getElementById('arvica-site-structured-data').textContent)['@graph'].some(n=>n['@id']==='https://arvicahealth.ir/solutions/#webpage');"));
+  assert.deepEqual(await run('return window.__arvicaCspViolations;'),[]);
+  console.log('PASS founder content and client-navigation structured data');
   // On a partial network failure, recover without replacing artwork or using
   // a production origin. The exact canonical-host retry is verified separately
   // against the emitted inline bootstrap by the route-shell test.
@@ -295,3 +309,4 @@ try {
   server.closeAllConnections();
   await new Promise(resolve=>server.close(resolve));
 }
+
