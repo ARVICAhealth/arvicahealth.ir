@@ -101,8 +101,8 @@ export function CharacterTeamSection({ theme, isStatic, onRequestDemo, onFreeAdv
             </svg>
           </div>
           <div className="character-team__platform" />
-          <img className="character-team__rack" src={sampleRack} width={429} height={297} alt="" />
-          <img className="character-team__flask" src={flask} width={237} height={297} alt="" />
+          <img className="character-team__rack" src={sampleRack} width={429} height={297} alt="" loading={isStatic ? 'eager' : 'lazy'} decoding="async" fetchPriority="low" />
+          <img className="character-team__flask" src={flask} width={237} height={297} alt="" loading={isStatic ? 'eager' : 'lazy'} decoding="async" fetchPriority="low" />
         </div>
         <img className="character-team__manager" src={manager} srcSet={`${manager440} 440w, ${manager} 804w`} sizes={teamImageSizes(0.335)} width={804} height={741} alt="دستیار بنفش با عینک و نمودار" loading={isStatic ? 'eager' : 'lazy'} decoding="async" />
         <img className="character-team__reception" src={reception} srcSet={`${reception440} 440w, ${reception} 654w`} sizes={teamImageSizes(0.2725)} width={654} height={771} alt="دستیار سبز در حال دست تکان دادن با تبلت" loading={isStatic ? 'eager' : 'lazy'} decoding="async" />

@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from 'react';
-import brandMark from '../assets/brand/arvica-mark-256.webp';
+import { brandMark } from '../config/bootMark';
 import './ProductOptionsComparison.css';
 
 /** Illustrative workflow schematic. Connections and assistant roles depend on the selected plan. */

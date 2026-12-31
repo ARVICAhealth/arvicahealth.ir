@@ -35,3 +35,26 @@ Home font requests: 10 → 4; compressed/encoded font body 176 → 105 KB. Initi
 - Responsive geometry matrix: all 378 combinations passed (nine routes × 21 viewports × both themes, 280 CSS px through 7680 × 4320 and portrait equivalents). No reported text/control overflow, missing meaningful artwork, background-coverage failures, or console exceptions. All 189 corresponding light/dark pairs matched in semantic heading content, controls, artwork and divider counts. Two headless resize waits were retried by direct navigation at the same viewport; the resulting layouts passed. This is emulated geometry, not physical-device testing.
 
 No hosting/DNS or production deployment was performed. Demo and contact forms still validate locally and do not deliver submissions. Real-world field metrics and host caching/compression need to be verified against the eventual deployed site.
+
+## 2026-12-31 Phase 1 follow-up
+
+Baseline is the verified, undeployed reliability PR #69. This pass preserves all art bytes, layout, copy and typography. Small eligible shared chunks are inlined with a duplication bound; the inline boot logo is reused in the navbar and product preview; two offscreen team illustrations now load lazily. The existing font subsets and responsive art were retained, avoiding unnecessary recompression or type changes.
+
+Controlled cold Chromium, disposable local gzip origin, immutable hashed-asset caching, new browser context per route. Mobile: 390 CSS px / DPR 2, 1.6 Mbps, 150 ms latency and CPU 2x; desktop: 1440 CSS px / DPR 1. Initial encoded network body, excluding memory-cache transfers, rounded to KiB. Laptop CPU timing is noisy; these are not field LCP/INP results or a CDN test. File naming was subsequently normalized without changing artwork or logic.
+
+| Route | Mobile KiB before → after | Mobile requests before → after | Desktop KiB before → after | Desktop requests before → after |
+|---|---:|---:|---:|---:|
+| Home | 522 → 465 | 28 → 21 | 918 → 746 | 37 → 27 |
+| Products | 470 → 443 | 21 → 15 | 548 → 443 | 22 → 15 |
+| Solutions | 595 → 567 | 24 → 20 | 662 → 567 | 31 → 20 |
+| About | 443 → 414 | 18 → 13 | 447 → 363 | 22 → 14 |
+| Contact | 309 → 281 | 15 → 14 | 309 → 281 | 15 → 14 |
+| Privacy | 301 → 272 | 12 → 10 | 301 → 272 | 12 → 10 |
+| Terms | 301 → 272 | 12 → 10 | 301 → 272 | 12 → 10 |
+| Cookies | 301 → 272 | 12 → 10 | 301 → 272 | 12 → 10 |
+
+All 16 candidate visits completed without JavaScript exceptions, horizontal overflow, or broken completed images. The mobile homepage screenshot is byte-identical to baseline (SHA-256 begins 673993f78d5d). The home module preloads fell from nine to five in the experimental build, with no route/closed-dialog eager loading. The existing gzip JS/CSS gate remains enforced. The browser CI now covers all eight real routes in both device layouts/themes, includes whole-route body/request budgets and intentionally repeated CSS, artwork and entry-module failures. Traffic replay retains its 1,000 sessions, validating actual browser request counts rather than imposing a historical request floor.
+
+Existing anonymous Web Vitals already distinguish apex/www. The optional PostHog SDK now reports at most one coarse delivery-health event per document when a first-party static asset or boot fails or the user explicitly retries. Only booleans and the sanitized current public route are sent; no raw failed URLs, form content, persistent identifiers, new vendors, or telemetry for privacy opt-outs. A document that cannot reach the server or initialize analytics cannot report itself, so failed-visitor rates are a lower bound. Review field metrics after an authorized deployment before drawing conclusions about p75 LCP/INP/CLS or Shecan/VPN reachability.
+
+No hosting/DNS, deployment, paid tools, customer proof, form flow, design or business content changes. User requested review-only PRs.

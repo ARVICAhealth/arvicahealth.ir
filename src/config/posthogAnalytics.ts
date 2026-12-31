@@ -4,7 +4,7 @@ import { getSitePagePath, resolveSitePage } from './sitePages';
 const HOSTS = new Set(['arvicahealth.ir', 'www.arvicahealth.ir']);
 export const POSTHOG_ALLOWED_HOST = 'https://us.i.posthog.com';
 export function validPostHogHost(host: unknown): boolean { return host === POSTHOG_ALLOWED_HOST; }
-const EVENTS = new Set(['$pageview', '$pageleave', '$web_vitals', '$$heatmap', '$exception']);
+const EVENTS = new Set(['$pageview', '$pageleave', '$web_vitals', '$$heatmap', '$exception', 'arvica_delivery_health']);
 type Privacy = { doNotTrack?: string | null; globalPrivacyControl?: boolean };
 
 export function publicPath(raw: unknown): string | null {
@@ -80,6 +80,14 @@ export function sanitizeEvent(event: CaptureResult): CaptureResult | null {
     if (!Object.keys(pages).length) return null;
     properties.$heatmap_data = pages;
   }
+  if (event.event === 'arvica_delivery_health') {
+    // At most a coarse document-level flag per category. No asset paths or
+    // raw errors survive this event-specific allowlist.
+    properties.asset_failed = raw.asset_failed === true;
+    properties.boot_failed = raw.boot_failed === true;
+    properties.retry_navigation = raw.retry_navigation === true;
+    if (!properties.asset_failed && !properties.boot_failed && !properties.retry_navigation) return null;
+  }
   if (event.event === '$exception') {
     const exception = Array.isArray(raw.$exception_list) && raw.$exception_list[0];
     const frames = exception?.stacktrace?.frames;
@@ -127,6 +135,30 @@ export function deliveryFailureStatus(statusCode: number): string {
     ? `HTTP ${statusCode}` : 'no HTTP response';
 }
 
+type DeliveryWindow = Window & { __arvicaDeliveryHealth?: { asset_failed?: unknown; boot_failed?: unknown } };
+
+// Use the existing anonymous SDK, only when a delivery problem occurred.
+// A completely unreachable document cannot report itself; track this event
+// against pageviews as a lower bound, not a full network-failure rate.
+function reportDeliveryHealth(capture: (event: string, properties: Record<string, boolean>) => void) {
+  let reported = false;
+  const report = () => {
+    if (reported || !eligible(location.href, navigator as Navigator & Privacy)) return;
+    const health = (window as DeliveryWindow).__arvicaDeliveryHealth;
+    const flags = {
+      asset_failed: health?.asset_failed === true,
+      boot_failed: health?.boot_failed === true,
+      retry_navigation: new URLSearchParams(location.search).has('arvica-retry'),
+    };
+    if (!flags.asset_failed && !flags.boot_failed && !flags.retry_navigation) return;
+    reported = true;
+    window.removeEventListener('arvica-delivery-failure', report);
+    capture('arvica_delivery_health', flags);
+  };
+  window.addEventListener('arvica-delivery-failure', report);
+  report();
+}
+
 let started = false;
 export function schedulePostHogAnalytics(): void {
   if (started || typeof window === 'undefined' || document.documentElement.hasAttribute('data-static-preview') || !eligible(location.href, navigator as Navigator & Privacy)) return;
@@ -166,6 +198,7 @@ export function schedulePostHogAnalytics(): void {
         capture_performance: { web_vitals: true, web_vitals_attribution: false },
         respect_dnt: true,
         before_send: event => eligible(location.href, navigator as Navigator & Privacy) ? sanitizeEvent(event) : null,
+        loaded: client => reportDeliveryHealth((event, properties) => client.capture(event, properties)),
       });
     }).catch(() => { /* analytics failures must not break the website */ });
   };

@@ -13,6 +13,7 @@ _Rewrite this file (don't append) whenever the project's state changes. Last upd
 - **Checks:** `npm run check` (lint + 60 unit tests + build + delivery checks) passes as of 2026-12-24.
 
 ## Recent changes
+- 2026-12-31 — Phase 1 performance pass: fewer independent static transfers, reuse inline brand artwork, defer offscreen decoration, whole-route/browser failure gates and privacy-safe coarse delivery diagnostics. Controlled 16-route/device comparison passed; desktop home initial payload 918 to 746 KiB and mobile 522 to 465 KiB. Visual/content unchanged. Review-only changes.
 - 2026-12-31 — Shecan regression: www transport reset public CSS/JS and images while the direct origin loaded. Added bounded static artwork/CSS retries, first-party canonical recovery on explicit page retry, plain fallback summaries on all routes, and cross-platform test-script quoting. No DNS, deployment architecture, inquiry or design changes.
 - 2026-12-23 — Owner-approved site-wide performance optimization: responsive image candidates, route-aware loading and static delivery metadata, stable Aurora geometry, variable Persian fonts, batched viewport/rendering work and regression budgets. See [performance QA](PERFORMANCE-QA.md).
 - 2026-12-23 — Site-wide responsive and interaction audit, with page-level repairs, contrast and focus fixes, original artwork preserved, and bounded large-display sizing. See [responsive audit](RESPONSIVE-QA.md).

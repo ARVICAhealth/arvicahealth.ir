@@ -90,3 +90,18 @@ test('heatmaps retain only public coordinates and exceptions omit private detail
   assert.match(JSON.stringify(error), /main\.js/);
   assert.doesNotMatch(JSON.stringify(error), /secret/);
 });
+
+test('delivery diagnostics allow only boolean flags and canonical public route', () => {
+  const event = {uuid: 'test', event: 'arvica_delivery_health', properties: {
+    $current_url: 'https://www.arvicahealth.ir/products/?email=private@example.com',
+    asset_failed: true, boot_failed: 'secret', retry_navigation: true,
+    failed_url: 'https://secret.example/patient/1', raw_error: 'secret',
+  }};
+  const safe = sanitizeEvent(event);
+  assert.equal(safe?.properties.$current_url, 'https://www.arvicahealth.ir/products/');
+  assert.equal(safe?.properties.asset_failed, true);
+  assert.equal(safe?.properties.boot_failed, false);
+  assert.equal(safe?.properties.retry_navigation, true);
+  assert.doesNotMatch(JSON.stringify(safe), /secret|private@example|failed_url|raw_error/);
+  assert.equal(sanitizeEvent({...event, properties: {$current_url: 'https://arvicahealth.ir/'}}), null);
+});

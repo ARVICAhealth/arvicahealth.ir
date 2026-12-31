@@ -11,7 +11,28 @@ export default defineConfig(() => {
       tailwindcss(),
       staticRouteShells(),
     ],
-    build: { manifest: MANIFEST },
+    build: {
+      manifest: MANIFEST,
+      // On unreliable connections, many tiny shared icon modules impose more
+      // independent transfers than the bytes they save. Inline only eligible
+      // small common chunks; keep route and dialog boundaries lazy.
+      rolldownOptions: {
+        output: {
+          codeSplitting: { inlineChunks: { maxSize: 2048, maxDuplicatedSize: 8192 } },
+          // Rolldown can label the shared entry chunk with the checkout name.
+          // Keep filenames stable and within the existing CDN/release allowlist.
+          assetFileNames: asset => {
+            const name = path.parse(asset.names[0] ?? 'asset').name;
+            const stable = name === path.basename(import.meta.dirname) ? 'site-shell' : name.replace(/[^A-Za-z0-9_-]/g, '-');
+            return 'assets/' + stable + '-[hash][extname]';
+          },
+          chunkFileNames: chunk => {
+            const name = chunk.name === path.basename(import.meta.dirname) ? 'site-shell' : chunk.name;
+            return `assets/${name.replace(/[^A-Za-z0-9_-]/g, '-')}-[hash].js`;
+          },
+        },
+      },
+    },
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
     optimizeDeps: {

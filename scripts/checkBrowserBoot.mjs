@@ -8,8 +8,12 @@ import { readFile, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, resolve, sep } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { createPayloadBudgetChecker } from './checkRoutePayloadBudget.mjs';
 const dist = resolve(process.argv[2] ?? 'dist');
 const html = await readFile(resolve(dist,'index.html'),'utf8');
+const checkPayload = createPayloadBudgetChecker(dist);
+const entryScript = html.match(/<script type="module" crossorigin src="([^"]+)">/)?.[1];
+assert.ok(entryScript);
 const entryCss = html.match(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*data-arvica-entry-style>/)?.[1];
 assert.ok(entryCss);
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.txt':'text/plain','.xml':'application/xml'};
@@ -18,10 +22,21 @@ let holdHero = false;
 let heroRequested = false;
 let cssRequested = false;
 let posts = 0;
+let failAsset = null;
+const failedAttempts = new Set();
 const server = createServer(async (req,res) => {
   try {
     if(req.method==='POST') posts++;
-    const path = new URL(req.url,'http://127.0.0.1').pathname;
+    const requestUrl = new URL(req.url,'http://127.0.0.1');
+    const path = requestUrl.pathname;
+    const retry = requestUrl.searchParams.get('arvica-retry');
+    if ((failAsset === 'script' && path === entryScript) ||
+        (failAsset === 'css' && path === entryCss && retry !== '2') ||
+        (failAsset === 'hero' && path.startsWith('/assets/hero-platform-') && path.endsWith('.webp') && retry !== '2')) {
+      failedAttempts.add(retry || 'initial');
+      res.writeHead(503, {'Cache-Control':'no-store'}).end();
+      return;
+    }
     const file = resolve(dist,'.'+(path.endsWith('/') ? path+'index.html' : path));
     if(!file.startsWith(dist+sep) || !(await stat(file)).isFile()) throw new Error('not found');
     if(path===entryCss && holdCss) {
@@ -80,6 +95,28 @@ try {
     assert.equal(await run("return Boolean(document.querySelector('script[src*=\"cloudflareinsights.com\"]'));"),false,'Preview must not send real analytics');
     console.log('PASS browser',route,theme);
   }
+  // On a partial network failure, recover without replacing artwork or using
+  // a production origin. The exact canonical-host retry is verified separately
+  // against the emitted inline bootstrap by the route-shell test.
+  failAsset='css'; failedAttempts.clear();
+  await send('POST','/url',{url:url+'/?theme=light&qa=css'});
+  await until(()=>run("return location.pathname==='/' && new URLSearchParams(location.search).get('qa')==='css' && !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader');"),25000);
+  assert.ok(failedAttempts.has('initial') && failedAttempts.has('1'),'CSS failed twice before recovering');
+  console.log('PASS two interrupted CSS transfers recover');
+  failAsset='hero'; failedAttempts.clear();
+  await send('POST','/url',{url:url+'/?theme=light&qa=hero'});
+  await until(()=>run("return new URLSearchParams(location.search).get('qa')==='hero' && !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && [...document.images].some(img=>img.currentSrc.includes('hero-platform-') && img.currentSrc.includes('arvica-retry=2') && img.naturalWidth>0);"),25000);
+  assert.ok(failedAttempts.has('initial') && failedAttempts.has('1'),'hero failed twice before recovering');
+  console.log('PASS two interrupted artwork transfers recover');
+  failAsset='script'; failedAttempts.clear();
+  await send('POST','/url',{url:url+'/?theme=dark&qa=script'});
+  await until(()=>run("return new URLSearchParams(location.search).get('qa')==='script' && !!document.querySelector('#arvica-boot-loader.arvica-loader-failed') && !!document.querySelector('.arvica-route-summary h1') && !document.querySelector('#root').inert;"),25000);
+  failAsset=null;
+  await run("document.querySelector('.arvica-loader-retry').click();return true;");
+  await until(()=>run("return !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && new URLSearchParams(location.search).has('arvica-retry') && document.documentElement.classList.contains('dark');"),25000);
+  console.log('PASS unavailable module leaves usable summary and explicit retry restores route');
+  await send('POST','/url',{url:url+'/contact/?theme=dark'});
+  await until(()=>run("return location.pathname==='/contact/' && !!document.querySelector('form.contact-form') && !document.querySelector('#arvica-boot-loader');"),25000);
   // The browser must block a newly inserted inline script even though the
   // legitimate hashed bootstrap ran, and prevent native form submission.
   assert.equal(await run("return document.querySelector('form.contact-form')?.method;"),'post');
@@ -196,7 +233,9 @@ try {
   // Heavy traffic is replayed against a disposable local origin in the next
   // CI step. No load generation targets the production shared host.
   const traffic=[];
-  const routes=['/','/products/','/solutions/','/about/','/contact/'];
+  const replayRoutes=['/','/products/','/solutions/','/about/','/contact/'];
+  const routes=[...replayRoutes,'/privacy/','/terms/','/cookies/'];
+  const actualTransfers=()=>run("return performance.getEntriesByType('resource').filter(e=>e.transferSize>0).map(e=>new URL(e.name)).filter(u=>u.origin===location.origin).map(u=>u.pathname);");
   const resources=()=>run("return [...new Set(performance.getEntriesByType('resource').map(e=>new URL(e.name)).filter(u=>u.origin===location.origin).map(u=>u.pathname))];");
   await send('POST','/goog/cdp/execute',{cmd:'Network.enable',params:{}});
   for(const device of ['mobile','desktop']){
@@ -211,7 +250,13 @@ try {
       await send('POST','/url',{url:url+route+'?theme=light'});
       await until(()=>run(`return location.pathname===${JSON.stringify(route)} && !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && !document.querySelector('#root').inert;`),25000);
       const first=await resources();
-      const metrics=await run("return {ready:Math.round(performance.now()),fcp:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0),lcp:Math.round(window.__arvicaLcp||0),cls:Number((window.__arvicaCls||0).toFixed(3))};");
+      const ready=await run('return Math.round(performance.now())');
+      // Preserve the ready-time metric above, but allow visible artwork/font requests
+      // to finish before checking the whole initial viewport payload.
+      await until(()=>run("return [...document.images].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;}).every(e=>e.complete&&e.naturalWidth>0);"),25000);
+      const firstTransfers=await actualTransfers();
+      const metrics=await run("return {fcp:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0),lcp:Math.round(window.__arvicaLcp||0),cls:Number((window.__arvicaCls||0).toFixed(3))};");
+      metrics.ready=ready;
       if(slow){
         console.log('PASS controlled slow-mobile first viewport',JSON.stringify(metrics));
         await send('POST','/goog/cdp/execute',{cmd:'Network.emulateNetworkConditions',params:{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1}});
@@ -228,8 +273,16 @@ try {
       await run("window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});return true;");
       await sleep(750);
       const full=await resources();
+      const fullTransfers=await actualTransfers();
+      await checkPayload(route, device, firstTransfers, fullTransfers);
+      const geometry=await run("return {overflow:document.documentElement.scrollWidth>innerWidth+2,rtl:document.documentElement.dir==='rtl',missing:[...document.images].filter(x=>x.complete&&x.currentSrc&&!x.naturalWidth).length,csp:window.__arvicaCspViolations};");
+      assert.deepEqual(geometry,{overflow:false,rtl:true,missing:0,csp:[]},device+' '+route);
+      await send('POST','/url',{url:url+route+'?theme=dark'});
+      await until(()=>run("return location.pathname===" + JSON.stringify(route) + " && !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && document.documentElement.classList.contains('dark');"),25000);
+      assert.equal(await run("return document.documentElement.scrollWidth<=innerWidth+2 && document.documentElement.dir==='rtl';"),true);
+      assert.deepEqual(await run('return window.__arvicaCspViolations'),[]);
       assert.ok(first.some(p=>p.endsWith('.js'))&&full.some(p=>p.endsWith('.css')),'Missing real browser request trace');
-      traffic.push({device,route,first,full:[...new Set([...first,...full])],metrics});
+      if(replayRoutes.includes(route)) traffic.push({device,route,first,full:[...new Set([...first,...full])],metrics});
       console.log('PASS browser traffic trace',device,route,first.length,full.length);
     }
   }

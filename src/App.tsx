@@ -6,7 +6,7 @@ import { useOffscreenMotion } from './hooks/useOffscreenMotion';
 import { useImageRecovery } from './hooks/useImageRecovery';
 import { useSignaturePointer } from './hooks/useSignaturePointer';
 import { Navbar } from './components/Navbar';
-import arvicaMark from './assets/brand/arvica-mark-256.webp';
+import { bootLogo, bootWebp, fallbackBrandMark as arvicaMark } from './config/bootMark';
 import { LivingAurora } from './components/LivingAurora';
 import { EnergySectionDivider } from './components/EnergySectionDivider';
 import { SiteFooter } from './components/footer/SiteFooter';
@@ -86,11 +86,6 @@ class ChunkBoundary extends React.Component<{ children: React.ReactNode; fallbac
   static getDerivedStateFromError() { return { failed: true }; }
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
-
-// Reuse the self-contained HTML logo after React takes over, avoiding an
-// extra request (or a duplicate base64 copy in the JavaScript bundle).
-const bootLogo = typeof document === 'undefined' ? null : document.querySelector<HTMLImageElement>('#arvica-boot-loader .arvica-loader-mark')?.src;
-const bootWebp = typeof document === 'undefined' ? null : document.querySelector<HTMLSourceElement>('#arvica-boot-loader picture source')?.srcset;
 
 function RouteLoading({ failed = false }: { failed?: boolean }) {
   const [timedOut, setTimedOut] = useState(false);

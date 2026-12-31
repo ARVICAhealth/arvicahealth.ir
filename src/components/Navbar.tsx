@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Menu, Monitor, Moon, Sun, X } from 'lucide-react';
 import { NAV_LINKS, type ThemeMode, type ThemePreference } from '../config/heroConfig';
 import { RESPONSIVE_LAYOUT_BREAKPOINTS } from '../config/layout';
-import arvicaMark from '../assets/brand/arvica-mark-256.webp';
+import { brandMark as arvicaMark } from '../config/bootMark';
 import { getMenuRevealGeometry } from '../config/menuReveal';
 import './Navbar.css';
 import { SlidingHighlight } from './SlidingHighlight';

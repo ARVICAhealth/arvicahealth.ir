@@ -147,6 +147,7 @@ for (const [hostname, mode, alternate] of [
     getAttribute: name => attributes[name],
     querySelector: selector => selector === '.arvica-loader-retry' ? retry : status,
   };
+  const windowStub = { addEventListener: (_event, fn) => { onError = fn; } };
   runInNewContext(bootScript, {
     document: {
       body: {style: {}},
@@ -155,13 +156,18 @@ for (const [hostname, mode, alternate] of [
     URL, HTMLLinkElement,
     location: { href: `https://${hostname}/products/?theme=dark#product-platform`, hostname, pathname: '/products/', search: '?theme=dark', hash: '#product-platform' },
     HTMLScriptElement,
-    window: { addEventListener: (_event, fn) => { onError = fn; } },
+    window: windowStub,
     setTimeout: (fn, ms) => { assert.equal(ms, 18000); timer = fn; },
   });
   if (mode === 'error') {
-    const target = new HTMLScriptElement(); target.type = 'module'; onError({ target });
+    const target = new HTMLScriptElement(); target.type = 'module';
+    target.src = 'https://' + hostname + '/assets/index-ABCD1234.js?private=secret';
+    onError({ target });
   } else timer();
   assert.equal(failed, mode !== 'mounted');
+  assert.equal(windowStub.__arvicaDeliveryHealth.boot_failed, mode !== 'mounted');
+  assert.equal(windowStub.__arvicaDeliveryHealth.asset_failed, mode === 'error');
+  assert.deepEqual(Object.keys(windowStub.__arvicaDeliveryHealth).sort(), ['asset_failed', 'boot_failed']);
   if (failed) {
     assert.equal(root.inert, false);
     const link = new URL(retry.href);
