@@ -83,6 +83,25 @@ class ReleaseTest(unittest.TestCase):
         self.assertFalse(release.response_matches(release.CDN,'index.html',wrapped.replace(b'cloudflareinsights.com',b'evil.example'),base))
         self.assertFalse(release.response_matches(release.CDN,'index.html',base.replace(b'</body>',beacon+beacon+b'</body>'),base))
 
+    def test_mutable_browser_cache_policy(self):
+        from unittest.mock import MagicMock
+        response=MagicMock()
+        response.__enter__.return_value=response
+        response.status=200
+        response.geturl.return_value=release.PRIMARY+'/'
+        response.read.return_value=b'html'
+        response.headers={'Cache-Control':'no-cache'}
+        with patch.object(release.urllib.request,'urlopen',return_value=response):
+            with self.assertRaisesRegex(RuntimeError,'no-store'):
+                release.https_read(release.PRIMARY+'/',require_no_store=True)
+            response.headers={'Cache-Control':'no-store, max-age=0, must-revalidate'}
+            self.assertEqual(release.https_read(release.PRIMARY+'/',require_no_store=True),b'html')
+        with patch.object(release,'https_read') as read:
+            release.verify_mutable_cache_headers(release.CDN)
+            self.assertEqual(read.call_count,4)
+            self.assertTrue(all(call.kwargs.get('require_no_store') for call in read.call_args_list))
+            self.assertTrue(all('?' not in call.args[0] for call in read.call_args_list))
+
     def test_master_verification_without_rest_rate_limit(self):
         from subprocess import CompletedProcess
         expected='a'*40

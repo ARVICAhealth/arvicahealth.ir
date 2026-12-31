@@ -30,7 +30,9 @@ const server = createServer(async (req,res) => {
     const requestUrl = new URL(req.url,'http://127.0.0.1');
     const path = requestUrl.pathname;
     const retry = requestUrl.searchParams.get('arvica-retry');
+    if (failAsset === 'stale-shell' && path === '/' && retry) failAsset = null;
     if ((failAsset === 'script' && path === entryScript) ||
+        (failAsset === 'stale-shell' && path === entryScript) ||
         (failAsset === 'css' && path === entryCss && retry !== '2') ||
         (failAsset === 'hero' && path.startsWith('/assets/hero-platform-') && path.endsWith('.webp') && retry !== '2')) {
       failedAttempts.add(retry || 'initial');
@@ -122,9 +124,17 @@ try {
   await until(()=>run("return new URLSearchParams(location.search).get('qa')==='hero' && !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && [...document.images].some(img=>img.currentSrc.includes('hero-platform-') && img.currentSrc.includes('arvica-retry=2') && img.naturalWidth>0);"),25000);
   assert.ok(failedAttempts.has('initial') && failedAttempts.has('1'),'hero failed twice before recovering');
   console.log('PASS two interrupted artwork transfers recover');
+  failAsset='stale-shell'; failedAttempts.clear();
+  await send('POST','/url',{url:url+'/?theme=dark&qa=stale'});
+  await until(()=>run("return new URLSearchParams(location.search).get('qa')==='stale' && /^auto1-/.test(new URLSearchParams(location.search).get('arvica-retry')||'') && !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && document.documentElement.classList.contains('dark');"),25000);
+  assert.ok(failedAttempts.has('initial'));
+  console.log('PASS stale entry transfer recovers automatically using a fresh route');
   failAsset='script'; failedAttempts.clear();
   await send('POST','/url',{url:url+'/?theme=dark&qa=script'});
-  await until(()=>run("return new URLSearchParams(location.search).get('qa')==='script' && !!document.querySelector('#arvica-boot-loader.arvica-loader-failed') && !!document.querySelector('.arvica-route-summary h1') && !document.querySelector('#root').inert;"),25000);
+  await until(()=>run("return new URLSearchParams(location.search).get('qa')==='script' && /^auto2-/.test(new URLSearchParams(location.search).get('arvica-retry')||'') && !!document.querySelector('#arvica-boot-loader.arvica-loader-failed') && !!document.querySelector('.arvica-route-summary h1') && !document.querySelector('#root').inert;"),25000);
+  const permanentFailureUrl = await run('return location.href;');
+  await sleep(1800);
+  assert.equal(await run('return location.href;'),permanentFailureUrl,'automatic recovery must stop after two attempts');
   failAsset=null;
   await run("document.querySelector('.arvica-loader-retry').click();return true;");
   await until(()=>run("return !!document.querySelector('#top h1') && !document.querySelector('#arvica-boot-loader') && new URLSearchParams(location.search).has('arvica-retry') && document.documentElement.classList.contains('dark');"),25000);

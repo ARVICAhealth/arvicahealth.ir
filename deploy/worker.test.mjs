@@ -17,7 +17,8 @@ test('CDN uses only HiData, caches immutable files and briefly caches public rou
     assert.equal(calls[0].options.headers.has('Cookie'),false);
     assert.equal(calls[0].options.headers.has('Authorization'),false);
     assert.equal(calls[0].options.cf.cacheTtlByStatus['200-299'],31536000);
-    await worker.fetch(new Request('https://www.arvicahealth.ir/products/'));
+    const route = await worker.fetch(new Request('https://www.arvicahealth.ir/products/'));
+    assert.equal(route.headers.get('Cache-Control'),'no-store, max-age=0, must-revalidate');
     assert.equal(calls[1].options.cf.cacheTtlByStatus['200-299'],30);
     await worker.fetch(new Request('https://www.arvicahealth.ir/products/?release=123'));
     assert.equal(calls[2].options.cf.cacheTtl,0);
@@ -59,7 +60,7 @@ test('ordinary client-only query strings reuse the edge; verification and retry 
   try{
     for(const query of ['?theme=dark','?subject=consultation','?utm_source=test']){
       const res=await worker.fetch(new Request('https://www.arvicahealth.ir/products/'+query));
-      assert.equal(res.headers.get('Cache-Control'),'no-cache, max-age=0, must-revalidate');
+      assert.equal(res.headers.get('Cache-Control'),'no-store, max-age=0, must-revalidate');
     }
     assert.ok(calls.every(c=>c.url==='https://arvicahealth.ir/products/' && c.options.cf.cacheTtlByStatus['200-299']===30));
     for(const query of ['?release=abc','?arvica-retry=1']){

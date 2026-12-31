@@ -9,6 +9,8 @@ class SecurityTests(unittest.TestCase):
         new=managed_htaccess(old)
         self.assertTrue(new.startswith(old+b'\n'))
         self.assertEqual(managed_htaccess(new),new)
+        self.assertIn(b'Header always set Cache-Control "no-store, max-age=0, must-revalidate"', new)
+        self.assertIn(b'release-manifest', new)
         self.assertEqual(managed_htaccess(b'before\n'+BEGIN+b'\nobsolete\n'+END+b'\nafter\n'),b'before\n'+BLOCK+b'after\n')
     def test_refuses_missing_or_bad_markers(self):
         for val in [None,b'\x00',BEGIN,END,END+b'\n'+BEGIN,BEGIN+b'\n'+END+b'\n'+BEGIN+b'\n'+END,b'x'*65537]:

@@ -1,7 +1,7 @@
 """Small, fixed security block; never replace unrelated cPanel configuration."""
 BEGIN = b'# BEGIN ARVICA MANAGED SECURITY'
 END = b'# END ARVICA MANAGED SECURITY'
-BLOCK = b'''# BEGIN ARVICA MANAGED SECURITY
+BLOCK = br'''# BEGIN ARVICA MANAGED SECURITY
 <IfModule mod_headers.c>
   Header always set Strict-Transport-Security "max-age=31536000"
   Header always set Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
@@ -14,6 +14,11 @@ BLOCK = b'''# BEGIN ARVICA MANAGED SECURITY
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   Header unset Referrer-Policy
   Header always set Referrer-Policy "no-referrer"
+  # Mutable release shells and manifest must not survive in browser caches.
+  <FilesMatch "(?i)^(index\.html|404\.html|release-manifest\.json)$">
+    Header unset Cache-Control
+    Header always set Cache-Control "no-store, max-age=0, must-revalidate"
+  </FilesMatch>
 </IfModule>
 # END ARVICA MANAGED SECURITY
 '''

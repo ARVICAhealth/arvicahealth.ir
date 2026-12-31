@@ -18,6 +18,7 @@ export function finishFirstViewport(): boolean {
   // The committed route is immediately usable. The short outgoing fade is
   // purely decorative and cannot intercept pointer input or trap focus.
   root.inert = false;
+  loader.removeAttribute('data-recovery-pending');
   loader.style.pointerEvents = 'none';
   loader.setAttribute('aria-busy', 'false');
   loader.setAttribute('aria-hidden', 'true');

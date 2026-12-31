@@ -24,7 +24,7 @@ export function networkAllowsIntentPrefetch() {
   return allowsIntentPrefetch(connection);
 }
 
-// A stalled fetch gets a retry action, without automatic reloads or forced navigation.
+// A stalled fetch gets a bounded recovery action after this deadline.
 export const LOADING_TIMEOUT_MS = 18_000;
 
 // The canonical origin bypasses the unreliable www transport on explicit
@@ -33,5 +33,18 @@ export function retryPageUrl(href: string, timestamp: number = Date.now()): stri
   const url = new URL(href);
   if (url.origin === 'https://www.arvicahealth.ir') url.hostname = 'arvicahealth.ir';
   url.searchParams.set('arvica-retry', String(timestamp));
+  return url.href;
+}
+/** Two automatic cold/route recovery attempts, never an unbounded reload loop.
+ * Switching only between the two known HTTPS origins bypasses browser module
+ * caches as well as a temporarily broken CDN transport. */
+export function automaticRetryPageUrl(href: string, timestamp: number = Date.now()): string | null {
+  const url = new URL(href);
+  const previous = /^auto([12])-/.exec(url.searchParams.get('arvica-retry') ?? '');
+  const attempt = previous ? Number(previous[1]) + 1 : 1;
+  if (attempt > 2) return null;
+  if (url.origin === 'https://arvicahealth.ir') url.hostname = 'www.arvicahealth.ir';
+  else if (url.origin === 'https://www.arvicahealth.ir') url.hostname = 'arvicahealth.ir';
+  url.searchParams.set('arvica-retry', 'auto' + attempt + '-' + timestamp);
   return url.href;
 }

@@ -33,7 +33,7 @@ import {
 } from './config/routeParams';
 import { finishFirstViewport } from './config/firstViewport';
 import { recordDemoCTA } from './config/posthogAnalytics';
-import { cachedChunk, networkAllowsIntentPrefetch, LOADING_TIMEOUT_MS, retryPageUrl } from './config/routeLoading';
+import { cachedChunk, networkAllowsIntentPrefetch, LOADING_TIMEOUT_MS, retryPageUrl, automaticRetryPageUrl } from './config/routeLoading';
 import { useViewportSize } from './hooks/useViewportSize';
 import {
   getSitePagePath,
@@ -97,6 +97,38 @@ function RouteLoading({ failed = false }: { failed?: boolean }) {
     return () => window.clearTimeout(timer);
   }, [failed]);
   const unavailable = failed || timedOut;
+  useEffect(() => {
+    if (!unavailable) return;
+    if (document.getElementById('arvica-boot-loader')) {
+      window.dispatchEvent(new Event('arvica-boot-failed'));
+      return;
+    }
+    const original = window.location.href;
+    const candidate = automaticRetryPageUrl(original);
+    if (!candidate) return;
+    const retry = new URL(candidate);
+    // A client-side navigation may have stripped the initial theme query.
+    // Preserve the actual theme when the other hostname has a separate cache.
+    if (!retry.searchParams.has('theme')) retry.searchParams.set('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    let timer: number | undefined, interacted = false;
+    const cancel = () => { interacted = true; };
+    const recover = () => {
+      if (interacted || timer !== undefined || navigator.onLine === false) return;
+      timer = window.setTimeout(() => {
+        if (!interacted && window.location.href === original) window.location.replace(retry.href);
+      }, 1200);
+    };
+    window.addEventListener('pointerdown', cancel, { once: true, capture: true });
+    window.addEventListener('keydown', cancel, { once: true, capture: true });
+    window.addEventListener('online', recover);
+    recover();
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', cancel, true);
+      window.removeEventListener('keydown', cancel, true);
+      window.removeEventListener('online', recover);
+    };
+  }, [unavailable]);
   // The permanent footer must stay outside the viewport even on a short
   // landscape screen while a route chunk is being fetched.
   return (
