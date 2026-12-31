@@ -32,12 +32,13 @@ for (const [page, chunk] of pages) {
     assert.ok(script.includes(`'sha256-${createHash('sha256').update(code).digest('base64')}'`), `invalid inline hash: ${shell}`);
   }
   for (const directive of ["default-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'"]) assert.ok(csp.includes(directive), `missing ${directive}: ${shell}`);
+  assert.ok(csp.includes("img-src 'self' data: https://arvicahealth.ir"), "Expected narrowly scoped canonical image recovery");
   assert.doesNotMatch(html, /\son[a-z]+="/i, `inline event handler in emitted shell: ${shell}`);
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const description = html.match(/name="description" content="([^"]+)"/)?.[1];
   const canonical = `${origin}/${page ? `${page}/` : ''}`;
   assert.ok(title && description, `missing metadata: ${shell}`);
-  if (page === 'products' || page === 'solutions') {
+  {
     assert.ok(html.includes(`<h1>${title.split(' | ')[0]}</h1>`), shell);
     assert.ok(html.includes(`<p>${description}</p>`), shell);
     const related = page === 'products' ? 'solutions' : 'products';
@@ -164,6 +165,7 @@ for (const [hostname, mode, alternate] of [
   if (failed) {
     assert.equal(root.inert, false);
     const link = new URL(retry.href);
+    assert.equal(link.hostname, hostname === 'www.arvicahealth.ir' ? 'arvicahealth.ir' : hostname);
     assert.equal(link.searchParams.get('theme'), 'dark');
     assert.ok(link.searchParams.has('arvica-retry'));
     assert.equal(link.hash, '#product-platform');

@@ -1,6 +1,6 @@
 # Project state
 
-_Rewrite this file (don't append) whenever the project's state changes. Last updated: 2026-12-25._
+_Rewrite this file (don't append) whenever the project's state changes. Last updated: 2026-12-31._
 
 ## Where things stand
 - **Site:** React 19 + TypeScript + Vite + Tailwind app in `src/`, canonical in `ARVICAhealth/arvicahealth.ir` on `master` since 2026-12-19.
@@ -13,6 +13,7 @@ _Rewrite this file (don't append) whenever the project's state changes. Last upd
 - **Checks:** `npm run check` (lint + 60 unit tests + build + delivery checks) passes as of 2026-12-24.
 
 ## Recent changes
+- 2026-12-31 — Shecan regression: www transport reset public CSS/JS and images while the direct origin loaded. Added bounded static artwork/CSS retries, first-party canonical recovery on explicit page retry, plain fallback summaries on all routes, and cross-platform test-script quoting. No DNS, deployment architecture, inquiry or design changes.
 - 2026-12-23 — Owner-approved site-wide performance optimization: responsive image candidates, route-aware loading and static delivery metadata, stable Aurora geometry, variable Persian fonts, batched viewport/rendering work and regression budgets. See [performance QA](PERFORMANCE-QA.md).
 - 2026-12-23 — Site-wide responsive and interaction audit, with page-level repairs, contrast and focus fixes, original artwork preserved, and bounded large-display sizing. See [responsive audit](RESPONSIVE-QA.md).
 - 2026-12-23 — Owner-approved signature typography and controls: one cursor-responsive hero accent per page, RTL gradient underlines, readable whole-phrase entrances, consistent Vazirmatn hierarchy, shared CTA/secondary/link and icon motion, sliding navigation and product selection highlights. Mouse effects do not run on touch or reduced-motion/static previews.

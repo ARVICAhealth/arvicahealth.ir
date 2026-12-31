@@ -189,6 +189,8 @@
             document.body.style.overflow = 'auto';
           }
           var retry = new URL(location.href);
+          // If the CDN transfer failed, retry the same page directly at the canonical origin.
+          if (retry.origin === 'https://www.arvicahealth.ir') retry.hostname = 'arvicahealth.ir';
           retry.searchParams.set('arvica-retry', Date.now().toString());
           boot.querySelector('.arvica-loader-retry').href = retry.href;
           boot.classList.add('arvica-loader-failed');

@@ -123,7 +123,7 @@ function renderShell(template: string, manifest: Manifest, page: SitePageId, bas
     .replace(/<meta\s+property="og:(title|description|url)"\s+content="[^"]*"\s*\/?\s*>/g, (_tag, field: 'title' | 'description' | 'url') => `<meta property="og:${field}" content="${escapeAttr(meta[field])}" />`)
     .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?\s*>/, () => canonical);
   // Public links remain usable on slow connections even if the route module fails.
-  if (page === 'products' || page === 'solutions') {
+  {
     const related = page === 'products' ? 'solutions' : 'products';
     const summary = `<div class="arvica-route-summary"><h1>${escapeAttr(meta.title.split(' | ')[0])}</h1>
       <p>${escapeAttr(meta.description)}</p>
@@ -151,7 +151,7 @@ function renderShell(template: string, manifest: Manifest, page: SitePageId, bas
   const policy = [
     "default-src 'none'",
     `script-src 'self' ${scriptHashes.join(' ')} https://static.cloudflareinsights.com`,
-    "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'",
+    "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https://arvicahealth.ir", "font-src 'self'",
     "connect-src 'self' https://cloudflareinsights.com https://inquiries.arvicahealth.ir https://us.i.posthog.com",
     "object-src 'none'", "base-uri 'none'", "form-action 'none'",
     "frame-src 'none'", "worker-src 'none'", "manifest-src 'self'",

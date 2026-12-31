@@ -13,14 +13,15 @@ export function waitForEntryStylesheet(link: HTMLLinkElement | null): Promise<vo
       link.media = 'all';
       resolve();
     };
-    // Retry a failed transfer once with the existing edge cache bypass.
+    // Retry a failed transfer at most twice with the existing edge cache bypass.
     // Keep a slow but still progressing download intact.
+    let retryCount = 0;
     const fail = () => {
-      if (link.href && link.dataset.retrying !== 'true') {
-        link.dataset.retrying = 'true';
+      if (link.href && retryCount < 2) {
+        retryCount += 1;
         delete link.dataset.loadFailed;
         const retry = new URL(link.href);
-        retry.searchParams.set('arvica-retry', '1');
+        retry.searchParams.set('arvica-retry', String(retryCount));
         link.href = retry.href;
         return;
       }

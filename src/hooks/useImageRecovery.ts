@@ -1,15 +1,26 @@
 import { useLayoutEffect, type RefObject } from 'react';
 
 const RETRY_PARAM = 'arvica-retry';
+const MAX_RETRIES = 2;
+const CDN_ORIGIN = 'https://www.arvicahealth.ir';
+const DIRECT_ORIGIN = 'https://arvicahealth.ir';
 
-/** Re-request only a same-origin static artwork URL, once. Keep all responsive
- * candidates instead of replacing them with a single oversized image. */
+/** Retry only public, first-party static artwork. The final CDN retry uses
+ * the same site's canonical origin, not an arbitrary external host. */
 export function retryAssetUrl(input: string, origin: string): string | null {
   try {
     const url = new URL(input, origin);
-    if (url.origin !== origin || !/^\/assets\/(?:[\w-]+\/)*[\w-]+\.(?:webp|png|jpe?g|svg)$/i.test(url.pathname) ||
-        url.searchParams.has(RETRY_PARAM)) return null;
-    url.searchParams.set(RETRY_PARAM, '1');
+    if (url.origin !== origin || url.username || url.password ||
+        !/^\/assets\/(?:[\w-]+\/)*[\w-]+\.(?:webp|png|jpe?g|svg)$/i.test(url.pathname)) return null;
+    const raw = url.searchParams.get(RETRY_PARAM);
+    const attempt = raw === null ? 0 : raw === '1' ? 1 : MAX_RETRIES;
+    if (attempt >= MAX_RETRIES) return null;
+    if (origin === CDN_ORIGIN && attempt === MAX_RETRIES - 1) {
+      // Preserve the hashed path but never forward arbitrary query strings to
+      // the alternate first-party host.
+      return DIRECT_ORIGIN + url.pathname + '?' + RETRY_PARAM + '=2';
+    }
+    url.searchParams.set(RETRY_PARAM, String(attempt + 1));
     return url.href;
   } catch { return null; }
 }
@@ -52,7 +63,10 @@ export function useImageRecovery(rootRef: RefObject<HTMLElement | null>) {
       if (pending.has(image) || !retryAssetUrl(image.getAttribute('src') || '', window.location.origin)) return;
       const entry = { src: image.getAttribute('src'), srcset: image.getAttribute('srcset'), timer: undefined as number | undefined };
       pending.set(image, entry);
-      if (navigator.onLine) entry.timer = window.setTimeout(() => attempt(image), 750);
+      if (navigator.onLine) {
+        const retrying = new URL(entry.src || '', window.location.origin).searchParams.has(RETRY_PARAM);
+        entry.timer = window.setTimeout(() => attempt(image), retrying ? 1800 : 750);
+      }
     };
     const onOnline = () => {
       for (const [image, entry] of pending) {

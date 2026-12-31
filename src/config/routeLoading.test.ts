@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cachedChunk, allowsIntentPrefetch, LOADING_TIMEOUT_MS } from './routeLoading';
+import { cachedChunk, allowsIntentPrefetch, LOADING_TIMEOUT_MS, retryPageUrl } from './routeLoading';
 import { FAQ_IDS, PRODUCT_ROUTE_HASHES, resolveFaqParam, resolveProductByHash, getProductPath, legacyProductLocation } from './routeParams';
 import { FAQ_ITEMS } from './faqConfig';
 import { LAB_PLATFORM_CONTENT, AI_AGENTS_CONTENT } from './ecosystemConfig';
@@ -55,4 +55,12 @@ test('product links use dedicated sections and legacy popup URLs preserve their 
 
 test('stalled-load recovery offers retry after the deadline', () => {
   assert.equal(LOADING_TIMEOUT_MS, 18_000);
+});
+
+test('explicit CDN recovery preserves path, theme, fragment and bypasses the failing host', () => {
+  assert.equal(retryPageUrl('https://www.arvicahealth.ir/products/?theme=dark#product-platform', 123),
+    'https://arvicahealth.ir/products/?theme=dark&arvica-retry=123#product-platform');
+  assert.equal(retryPageUrl('https://arvicahealth.ir/about/?arvica-retry=1', 123),
+    'https://arvicahealth.ir/about/?arvica-retry=123');
+  assert.equal(retryPageUrl('http://127.0.0.1:3000/', 123), 'http://127.0.0.1:3000/?arvica-retry=123');
 });

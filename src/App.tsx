@@ -32,7 +32,7 @@ import {
   legacyProductLocation,
 } from './config/routeParams';
 import { finishFirstViewport } from './config/firstViewport';
-import { cachedChunk, networkAllowsIntentPrefetch, LOADING_TIMEOUT_MS } from './config/routeLoading';
+import { cachedChunk, networkAllowsIntentPrefetch, LOADING_TIMEOUT_MS, retryPageUrl } from './config/routeLoading';
 import { useViewportSize } from './hooks/useViewportSize';
 import {
   getSitePagePath,
@@ -114,7 +114,7 @@ function RouteLoading({ failed = false }: { failed?: boolean }) {
         {unavailable ? (
           <>
             <p role="alert" className="arvica-loader-status">بارگذاری صفحه کامل نشد. اتصال خود را بررسی کنید.</p>
-            <button type="button" className="arvica-loader-retry min-h-11 focus-visible:outline-2 focus-visible:outline-violet-400" onClick={() => window.location.reload()}>تلاش دوباره</button>
+            <button type="button" className="arvica-loader-retry min-h-11 focus-visible:outline-2 focus-visible:outline-violet-400" onClick={() => window.location.assign(retryPageUrl(window.location.href))}>تلاش دوباره</button>
           </>
         ) : (
           <p className="arvica-loader-status" role="status">در حال بارگذاری...</p>
@@ -164,7 +164,7 @@ function PendingDialog({ onClose, theme, failed = false }: { onClose: () => void
       <div className={`w-full max-w-sm rounded-3xl border p-6 text-center shadow-xl ${theme === 'dark' ? 'border-violet-300/20 bg-[#151238] text-white' : 'border-indigo-100 bg-white text-[#110D3C]'}`}>
         <p id="pending-dialog-title" role={failed ? 'alert' : 'status'} className="text-sm font-semibold">{failed ? 'بارگذاری پنجره کامل نشد.' : 'در حال بارگذاری...'}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          {failed && <button type="button" className="min-h-11 rounded-full bg-violet-700 px-4 text-sm text-white" onClick={() => window.location.reload()}>بارگذاری دوباره صفحه</button>}
+          {failed && <button type="button" className="min-h-11 rounded-full bg-violet-700 px-4 text-sm text-white" onClick={() => window.location.assign(retryPageUrl(window.location.href))}>بارگذاری دوباره صفحه</button>}
           <button ref={cancelRef} type="button" className="min-h-11 rounded-full border border-violet-400/40 px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-violet-500" onClick={onClose}>بستن</button>
         </div>
       </div>
